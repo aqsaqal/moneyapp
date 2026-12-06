@@ -88,6 +88,10 @@ function doSeed({ restoreOriginal }: { restoreOriginal: boolean }): SeedResult {
   const profile = createProfile({ name: DEMO_NAME, color: '#A78BFA', icon: 'flask-outline' });
   switchActiveProfile(profile.id);
   try {
+    // The sample amounts are written in dollars. Pin the Demo profile's
+    // own currency so a main currency chosen in onboarding (tenge, yen)
+    // is not applied to them through the inherited setting.
+    kv.set('currency', 'USD');
     seedAll();
     kv.set('demoLocale', getLocale());
   } finally {

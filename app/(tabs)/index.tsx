@@ -17,7 +17,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Redirect, useRouter } from 'expo-router';
+import { useRouter } from 'expo-router';
 import { useOncePress } from '@/hooks/useOncePress';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { theme, spacing, font, sizes, radii } from '@/constants/theme';
@@ -54,9 +54,6 @@ import { type CurrencyCode } from '@/constants/currency';
 import { kv } from '@/utils/kv';
 
 export default function Home() {
-  if (!kv.getBool('onboardingCompleted', false)) {
-    return <Redirect href="/onboarding" />;
-  }
   const router = useRouter();
   // Recent → "View all" — drop the user into Activity's LIST view
   // anchored to the current month (mirrors MonthGlance's handoff but

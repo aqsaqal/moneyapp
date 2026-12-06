@@ -7,6 +7,7 @@
 
 import React, { useMemo, useState } from 'react';
 import {
+  DeviceEventEmitter,
   FlatList,
   I18nManager,
   Keyboard,
@@ -88,6 +89,11 @@ function detectCurrency(localeOverride?: LocaleCode): CurrencyCode {
   return defaultCurrencyForRegion(sys?.regionCode);
 }
 
+// Root layout shows this screen in place of the navigator until
+// onboarding is finished, then swaps the navigator in (see app/_layout).
+let onDone: (() => void) | null = null;
+export function setOnboardingDoneHandler(fn: (() => void) | null) { onDone = fn; }
+
 export default function Onboarding() {
   const router = useRouter();
   const t = useT();
@@ -125,7 +131,13 @@ export default function Onboarding() {
     setStep('currency');
   }
 
+  // Runs once: a second call (double tap) would create a second account,
+  // and after the switch into the Demo profile would write the chosen
+  // currency over the Demo profile's own.
+  const finished = React.useRef(false);
   async function finish(account: FirstAccount | null, demo = false) {
+    if (finished.current) return;
+    finished.current = true;
     kv.set('locale', locale);
     kv.set('currency', currency);
     if (account) {
@@ -173,8 +185,18 @@ export default function Onboarding() {
         }
       }
     }
-    router.replace('/');
+    if (onDone) onDone();
+    else router.replace('/');
   }
+
+  // Dev: the screenshot controller can finish onboarding without taps
+  // (`onboarding:skip` / `onboarding:demo`), to exercise the hand-off to Home.
+  React.useEffect(() => {
+    if (!__DEV__) return;
+    const sub = DeviceEventEmitter.addListener('dev:onboarding', (how: string) => { void finish(null, how === 'demo'); });
+    return () => sub.remove();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [locale, currency]);
 
   if (step === 'language') {
     return (

@@ -139,7 +139,7 @@ const config: ExpoConfig = {
             '-keep class com.tencent.mmkv.** { *; }',
             '-keep class com.google.mlkit.** { *; }',
             '-dontwarn com.google.mlkit.**',
-            '-keep class com.shopify.reactnative.skia.** { *; }',
+            '-keep class com.reactnative.skia.** { *; }',
             '-keep class expo.modules.** { *; }',
           ].join('\n'),
         },

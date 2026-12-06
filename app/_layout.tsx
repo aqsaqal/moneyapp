@@ -65,6 +65,11 @@ function ScreenshotController() {
             if (demo && demo.id !== P.getActiveProfileId()) P.switchActiveProfile(demo.id);
             console.log(`[screenshot-ctl] demo rebuilt → ${JSON.stringify(r)}`);
           }
+          else if (txt.startsWith('onboarding:')) {
+            // onboarding:skip | onboarding:demo — finish onboarding from its last step.
+            // eslint-disable-next-line @typescript-eslint/no-require-imports
+            (require('react-native') as typeof import('react-native')).DeviceEventEmitter.emit('dev:onboarding', txt.slice('onboarding:'.length));
+          }
           else if (txt.startsWith('kv:')) {
             // kv:<key> logs a value; kv:<key>=<value> sets it; kv:<key>= deletes it.
             // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -142,6 +147,7 @@ function ScreenshotController() {
   return null;
 }
 import { ErrorBoundary } from '@/components/ErrorBoundary';
+import OnboardingScreen, { setOnboardingDoneHandler } from './onboarding';
 import { HomeSkeleton } from '@/components/Skeleton';
 import { setLocale, type LocaleCode } from '@/utils/i18n';
 import { ensureDefaultProfile, listProfiles, switchActiveProfile, getActiveProfileId } from '@/utils/profiles';
@@ -160,6 +166,15 @@ export default function RootLayout() {
       ? // eslint-disable-next-line @typescript-eslint/no-require-imports
         require('@expo-google-fonts/ibm-plex-sans-arabic')
       : {};
+
+  // Onboarding is shown in place of the navigator, not as a route inside
+  // it: with a route, a fresh install starts the stack on the onboarding
+  // screen and Home then arrives on top of it as a sheet.
+  const [onboarded, setOnboarded] = useState(() => kv.getBool('onboardingCompleted', false));
+  useEffect(() => {
+    setOnboardingDoneHandler(() => setOnboarded(true));
+    return () => setOnboardingDoneHandler(null);
+  }, []);
 
   const [fontsLoaded] = useFonts({
     Outfit_700Bold,
@@ -197,6 +212,7 @@ export default function RootLayout() {
           if (!kv.get('locale')) kv.set('locale', 'en-US');
           if (!kv.get('currency')) kv.set('currency', 'USD');
         }
+        setOnboarded(true);
         // EXPO_PUBLIC_DEV_PROFILE=<name> → start in that profile (e.g.
         // "Demo" for store screenshots). Dev-only, same DCE as above.
         const wanted = process.env.EXPO_PUBLIC_DEV_PROFILE;
@@ -253,6 +269,7 @@ export default function RootLayout() {
         <StatusBar style={activeThemeIsLight() ? 'dark' : 'light'} />
         <ErrorBoundary>
           <LockGate>
+            {!onboarded ? <OnboardingScreen /> : (
             <Stack
               screenOptions={{
                 headerShown: false,
@@ -280,6 +297,7 @@ export default function RootLayout() {
               <Stack.Screen name="categories-manage" options={{ presentation: 'modal', animation: 'slide_from_bottom', animationDuration: 75 }} />
               <Stack.Screen name="onboarding" options={{ presentation: 'fullScreenModal' }} />
             </Stack>
+            )}
             <ToastHost />
             <WidgetSync />
             <ScreenshotController />
