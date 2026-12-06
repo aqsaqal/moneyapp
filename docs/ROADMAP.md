@@ -40,8 +40,13 @@ First minute and ratings:
     install: onboarding, straight into sample data in the chosen language,
     back to the own profile with the card at 0 of 4, the income row opening
     the new-income sheet.
-  - Not checked: the same path by tap on the S26 (needs the demo app's
-    data cleared), and the card ticking off row by row with real entries.
+  - Seen working: S26 demo build, Expo 58.1.1, after clearing the demo
+    app: onboarding in German with euros, the sample-data link, sample
+    data in German and dollars, back to the own profile at 0 of 4; adding
+    an account ticks the first row and unlocks the rest; the income row
+    opens "new recurring income" on Plan.
+  - Not checked: the bill and purchase rows ticking, and the card
+    retiring itself at 4 of 4.
   - Changed on the way: the Demo profile always uses USD (its amounts were
     relabelled with the currency picked in onboarding); onboarding finish
     runs once; the Demo profile is rebuilt when the app language differs
