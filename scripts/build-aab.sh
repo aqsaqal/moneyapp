@@ -39,6 +39,9 @@ APP_FLAVOR="$FLAVOR" npx expo prebuild --platform android --no-install --clean
 
 # expo prebuild doesn't write local.properties; ensure it exists.
 echo "sdk.dir=$ANDROID_HOME" > android/local.properties
+# SDK 58 builds run out of class space with the template's 512m (KSP dies with
+# "OutOfMemoryError: Metaspace"); give Gradle more room.
+sed -i '' 's/^org.gradle.jvmargs=.*/org.gradle.jvmargs=-Xmx4096m -XX:MaxMetaspaceSize=1536m/' android/gradle.properties
 # Phase 7 carryover: @react-native-voice/voice still ships pre-AndroidX deps.
 grep -q '^android.enableJetifier=' android/gradle.properties || \
   echo 'android.enableJetifier=true' >> android/gradle.properties

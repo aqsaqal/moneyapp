@@ -29,6 +29,9 @@ echo "[demo] regenerating android/ as ${APP_BUNDLE_ID}…"
 rm -rf android
 npx expo prebuild --platform android --no-install --clean
 echo "sdk.dir=$ANDROID_HOME" > android/local.properties
+# SDK 58 builds run out of class space with the template's 512m (KSP dies with
+# "OutOfMemoryError: Metaspace"); give Gradle more room.
+sed -i '' 's/^org.gradle.jvmargs=.*/org.gradle.jvmargs=-Xmx4096m -XX:MaxMetaspaceSize=1536m/' android/gradle.properties
 grep -q '^android.enableJetifier=' android/gradle.properties || echo 'android.enableJetifier=true' >> android/gradle.properties
 
 source "$ROOT/scripts/android-signing.sh"
