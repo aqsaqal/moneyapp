@@ -50,14 +50,6 @@ Platform work:
   patched libraries (draggable-flatlist, reanimated, gesture-handler,
   MMKV), run through both platforms. Also clears the deprecated
   edge-to-edge warning on Play.
-- Don't break in landscape on large screens. Android 16 ignores the
-  portrait lock on screens 600dp and wider (tablets, unfolded foldables),
-  so the phone layout rotates and stretches there. Not a tablet layout:
-  cap content width around 600dp and center it, check modals and sheets
-  in landscape, check the Plan segment row, Home tiles and the category
-  grid, which do their own width math. Test by lifting the portrait lock
-  and rotating the S26. Rides along with the SDK upgrade's full
-  run-through of every screen.
 
 Last, and only when Saken says to start it:
 
