@@ -281,20 +281,26 @@ for code changes, the manifest receivers merge from the module). Test on
 the S26: Settings → Home screen widgets pins one, or long-press the home
 screen → Widgets → Flow.
 
-### iOS simulator dev build (known issue, 2026-11-28)
+### iOS simulator dev build
 
-The simulator dev client cannot currently be rebuilt: the ML Kit
-text-recognition pods ship plain fat frameworks whose arm64 slice is the
-device one and set `EXCLUDED_ARCHS[sdk=iphonesimulator*] = arm64`, so the
-simulator must be x86_64, and the prebuilt React Native core (SDK 54) fails
-to link x86_64 in Debug (`facebook::react::Sealable` undefined). Ways out,
-when it matters: build React Native from source
-(`ios.buildReactNativeFromSource` in `ios/Podfile.properties.json`, slow
-first build), or make the receipt-scanner pod conditional on device
-builds. Until then the old simulator client keeps working with Metro;
-native modules added later (expo-iap) are loaded lazily so a missing one
-only shows as "store unavailable". `xcodebuild` also cannot list concrete
-simulators here; use `-destination 'generic/platform=iOS Simulator'`.
+Works again since SDK 58 (2026-12-06). ML Kit ships no arm64 simulator
+slice, so the simulator build leaves the receipt scanner out:
+
+```bash
+export SCREENSHOT_SIM=1 APP_FLAVOR=generic APP_NAME=Flow APP_BUNDLE_ID=com.moneyflow.generic APP_SCHEME=flow PRIMARY_COLOR='#00E09E'
+npx expo prebuild --platform ios --clean        # after native or package changes
+(cd ios && pod install)                         # with SCREENSHOT_SIM=1 set
+xcodebuild -workspace ios/Flow.xcworkspace -scheme Flow -configuration Debug \
+  -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+  -derivedDataPath build/sim ARCHS=arm64 ONLY_ACTIVE_ARCH=NO CODE_SIGNING_ALLOWED=NO build
+xcrun simctl install <device> build/sim/Build/Products/Debug-iphonesimulator/Flow.app
+```
+
+Run `pod install` again without `SCREENSHOT_SIM` before a device archive.
+The screenshot controller also takes `onboarding:skip` and
+`onboarding:demo` to finish onboarding without taps. Xcode 27 has no
+Simulator window; drive it with the controller and `simctl io screenshot`
+(the iPhone Duo has two displays: pass `--display=1`).
 
 ## 6a. Listings and captioned screenshots in twelve languages
 

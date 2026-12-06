@@ -26,30 +26,58 @@ Waiting on:
 
 ## Next build — 1.4, early 2027
 
-First minute and ratings (what the closed-test report and the growth list
-both point at):
+Work is on branch `sdk-58` (the three features were written on `dev`
+first; the branch carries them plus the SDK upgrade).
 
-- First-run guide: "Try with sample data" at the end of onboarding (one tap
-  into the Demo profile) and a three-step card on the empty Home (add
-  income, add a bill, log a purchase) that ticks off and disappears.
-- Rating prompt, native, once, after a success moment (first month Home
-  says "On track").
-- Share Flow: a row in Settings that opens the system share sheet with the
-  store link. Asked for by the testers; small.
+First minute and ratings:
+
+- First-run guide. "Try with sample data first" on the last onboarding
+  step, a getting-started card on Home (account, income, a bill, a first
+  purchase; each row opens the right sheet; retires itself when done or
+  closed), and a "This is sample data" card inside the Demo profile with
+  the way back. New installs only (`kv.startGuide`).
+  - Seen working: iOS simulator (iPhone 17 Pro Max, Expo 58.1.1), fresh
+    install: onboarding, straight into sample data in the chosen language,
+    back to the own profile with the card at 0 of 4, the income row opening
+    the new-income sheet.
+  - Not checked: the same path by tap on the S26 (needs the demo app's
+    data cleared), and the card ticking off row by row with real entries.
+  - Changed on the way: the Demo profile always uses USD (its amounts were
+    relabelled with the currency picked in onboarding); onboarding finish
+    runs once; the Demo profile is rebuilt when the app language differs
+    from the one it was seeded in.
+- Rating prompt, native, once: two weeks after first run, ten or more
+  entries this month, Home on track, not in the Demo profile.
+  - Not checked: cannot be shown on demand; the OS decides. Code only.
+- Share Flow: Settings → About, system share sheet with the store link.
+  - Seen working: S26 demo build, Expo 58.1.1: the row opens Android's
+    share chooser; Back returns to Settings.
 - Considered and left out: a confirmation on Android Back from Home.
   Testers suggested it; it goes against the platform's own behaviour and
   nothing is lost on exit, since every entry is saved as it is made.
 
 Platform work:
 
-- Expo SDK upgrade, built with Xcode 27. The one item with a deadline:
-  from April 2027 App Store Connect accepts only uploads built with the
-  iOS 27 SDK. Xcode 27.2 is installed on the build machine (2026-12-06,
-  macOS 27); what is left is the app side. Today: Expo SDK 54 / RN 0.81.5;
-  current Expo is SDK 58. Plan: move up one SDK at a time, re-check the
-  patched libraries (draggable-flatlist, reanimated, gesture-handler,
-  MMKV), run through both platforms. Also clears the deprecated
-  edge-to-edge warning on Play.
+- Expo SDK 54 → 58.1.1 (React Native 0.88), built with Xcode 27.2. From
+  April 2027 App Store Connect accepts only uploads built with the iOS 27
+  SDK, and the SDK 54 project no longer compiled with Xcode 27 at all.
+  Minimum iOS goes from 15.5 to 16.4.
+  - Seen working, iOS: unsigned release archive against the iOS 27.2 SDK
+    with the scene life cycle and the widget extension; simulator build
+    runs on iOS 26.4 and 27.1; every screen opened in the Demo profile.
+  - Seen working, Android: S26 demo build (release, R8 on): opens over the
+    old install with its data intact, Recreate demo profile, the four
+    tabs, charts, add an expense, swipe to delete.
+  - Not checked: purchases and Restore (store builds only), widgets on
+    both platforms, receipt scanning, notifications, PDF export, the
+    islamic flavor, the launch screen (its config moved to the
+    expo-splash-screen plugin), an iPhone in the hand.
+  - Changed on the way: Nitro modules / MMKV / expo-iap updated (startup
+    crash); victory-native 44 on the renamed `react-native-skia` (area
+    charts threw); onboarding is rendered in place of the navigator
+    rather than as a route (Home arrived as a sheet on top of it); tab
+    bar and swipe rows moved to the new APIs; Gradle memory raised in the
+    build scripts; the simulator build works again (`SCREENSHOT_SIM=1`).
 
 Last, and only when Saken says to start it:
 
@@ -77,8 +105,8 @@ Done with 1.3.0: captioned screenshots (eight per language, composed by
 `scripts/store-shots.py`), localized listings in twelve languages, and the
 listing copy rewritten around search terms. Left:
 
-1. **Rating prompt** — in 1.4.
-2. **Onboarding → first minute** — in 1.4.
+1. **Rating prompt** — built for 1.4.
+2. **Onboarding → first minute** — built for 1.4.
 3. **Community posts** where people compare finance apps (personal-finance
    and privacy communities): "no accounts, no tracking, works offline" is
    what gets asked for there.
