@@ -772,5 +772,18 @@
   "toast.saved.split": "{n} transaksi ditambahkan",
   "add.split": "Bagi ke beberapa kategori",
   "grid.split": "Bagi",
-  "grid.split.caption": "Satu total, banyak kategori"
+  "grid.split.caption": "Satu total, banyak kategori",
+  "onboarding.account.demo": "Coba dulu dengan data contoh",
+  "guide.title": "Mulai",
+  "guide.count": "{done} dari {total}",
+  "guide.step.account": "Tambah akun",
+  "guide.step.income": "Tambah pemasukan",
+  "guide.step.bill": "Tambah tagihan",
+  "guide.step.purchase": "Catat pembelian pertama",
+  "guide.tryDemo": "Lihat-lihat dengan data contoh",
+  "guide.demo.title": "Ini data contoh",
+  "guide.demo.body": "Dua tahun catatan rekaan agar Anda bisa melihat cara kerjanya.",
+  "guide.demo.cta": "Mulai dengan data saya sendiri",
+  "me.share": "Bagikan {app}",
+  "me.share.message": "Saya mencatat keuangan dengan {app}. Tanpa akun, bisa offline: {url}"
 }

@@ -14,7 +14,7 @@
 //   - 18-tile CategoryGrid with MoM deltas (now on Activity analytics header)
 //   - 4 recent rows (now 3 + "View all" to Activity)
 
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Redirect, useRouter } from 'expo-router';
@@ -29,6 +29,9 @@ import { HomeActionStrip } from '@/components/HomeActionCard';
 import { MonthStripCard } from '@/components/MonthStripCard';
 import { ActiveEventCard } from '@/components/ActiveEventCard';
 import { WidgetNudgeCard } from '@/components/WidgetNudgeCard';
+import { StartGuideCard, startGuideOn } from '@/components/StartGuideCard';
+import { askForRating, ratingDue, stampFirstRun } from '@/utils/rating';
+import { findDemoProfile } from '@/utils/db/demoSeed';
 import { TransactionRow } from '@/components/TransactionRow';
 import { StreakBadge } from '@/components/StreakBadge';
 import {
@@ -200,6 +203,17 @@ export default function Home() {
   }, [variableExpense, daysElapsed, daysLeft, disposable, recurring, paidRecurringIds, currency]);
   const forecast = forecastBundle?.forecast ?? null;
 
+  // Rating prompt: once, a couple of seconds after Home shows "On track".
+  const onTrack = accounts.length > 0 && income > 0 && disposable > 0 && (forecast == null || forecast >= 0);
+  const entries = thisMoTxns.length;
+  useEffect(() => {
+    stampFirstRun();
+    const inDemo = findDemoProfile()?.id === activeProfile.id;
+    if (!ratingDue({ onTrack, entries, inDemo })) return;
+    const id = setTimeout(() => { void askForRating(); }, 2500);
+    return () => clearTimeout(id);
+  }, [onTrack, entries, activeProfile.id]);
+
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
       {/* Fixed header — sits outside the ScrollView so brand + profile
@@ -280,7 +294,8 @@ export default function Home() {
             being able to skip the prerequisite. Disappears once an
             account exists — at that point the hero ITSELF rolls forward
             to the income empty state. */}
-        {accounts.length === 0 && (
+        <StartGuideCard />
+        {accounts.length === 0 && !startGuideOn() && (
           <View style={styles.disabledNextCard} accessible accessibilityLabel={`${t('common.next')}: ${t('hero.thenSetIncome')}`}>
             <View style={styles.disabledNextHead}>
               <MaterialCommunityIcons name="lock-outline" size={14} color={theme.text3} />

@@ -42,14 +42,14 @@ both point at):
 
 Platform work:
 
-- Expo SDK upgrade + Xcode 27. The one item with a deadline: from
-  April 2027 App Store Connect accepts only uploads built with the iOS 27
-  SDK (Xcode 27). Today: Xcode 26.4.1, Expo SDK 54 / RN 0.81.5. Plan:
-  install Xcode 27 when it is stable, move to the Expo SDK that supports
-  it, re-check the patched libraries (draggable-flatlist, reanimated,
-  gesture-handler, MMKV), run through both platforms. Target: the first
-  release of 2027, so there is slack before April. Also clears the
-  deprecated edge-to-edge warning on Play.
+- Expo SDK upgrade, built with Xcode 27. The one item with a deadline:
+  from April 2027 App Store Connect accepts only uploads built with the
+  iOS 27 SDK. Xcode 27.2 is installed on the build machine (2026-12-06,
+  macOS 27); what is left is the app side. Today: Expo SDK 54 / RN 0.81.5;
+  current Expo is SDK 58. Plan: move up one SDK at a time, re-check the
+  patched libraries (draggable-flatlist, reanimated, gesture-handler,
+  MMKV), run through both platforms. Also clears the deprecated
+  edge-to-edge warning on Play.
 - Don't break in landscape on large screens. Android 16 ignores the
   portrait lock on screens 600dp and wider (tablets, unfolded foldables),
   so the phone layout rotates and stretches there. Not a tablet layout:

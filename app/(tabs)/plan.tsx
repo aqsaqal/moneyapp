@@ -280,6 +280,15 @@ function BillsSegment({ month }: { month: Date }) {
   );
   const audit = useSubscriptionAudit();
   const [sheet, setSheet] = useState<RecurringSheetState>({ kind: 'closed' });
+  // Home's getting-started card links straight into a new bill / income.
+  const newKind = useLocalSearchParams<{ new?: string }>().new;
+  useEffect(() => {
+    if (newKind === 'income' || newKind === 'expense') {
+      setSheet({ kind: 'create', type: newKind });
+      router.setParams({ new: undefined } as never);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [newKind]);
   const [menuFor, setMenuFor] = useState<Recurring | null>(null);
   // Paid rows are the main content of a past month, so they start open
   // there and collapsed everywhere else.

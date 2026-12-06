@@ -772,5 +772,18 @@
   "toast.saved.split": "{n} işlem eklendi",
   "add.split": "Kategorilere böl",
   "grid.split": "Böl",
-  "grid.split.caption": "Tek toplam, çok kategori"
+  "grid.split.caption": "Tek toplam, çok kategori",
+  "onboarding.account.demo": "Önce örnek verilerle dene",
+  "guide.title": "Başlarken",
+  "guide.count": "{done} / {total}",
+  "guide.step.account": "Hesap ekle",
+  "guide.step.income": "Gelirini ekle",
+  "guide.step.bill": "Fatura ekle",
+  "guide.step.purchase": "İlk harcamanı kaydet",
+  "guide.tryDemo": "Örnek verilerle göz at",
+  "guide.demo.title": "Bunlar örnek veriler",
+  "guide.demo.body": "Her şeyin nasıl çalıştığını görmen için iki yıllık uydurma kayıt.",
+  "guide.demo.cta": "Kendi verilerimle başla",
+  "me.share": "{app} uygulamasını paylaş",
+  "me.share.message": "Paramı {app} ile takip ediyorum. Hesap gerekmez, çevrimdışı çalışır: {url}"
 }

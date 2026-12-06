@@ -772,5 +772,18 @@
   "toast.saved.split": "Добавлено операций: {n}",
   "add.split": "Разделить по категориям",
   "grid.split": "Разделить",
-  "grid.split.caption": "Одна сумма — много категорий"
+  "grid.split.caption": "Одна сумма — много категорий",
+  "onboarding.account.demo": "Сначала попробовать на примере",
+  "guide.title": "С чего начать",
+  "guide.count": "{done} из {total}",
+  "guide.step.account": "Добавьте счёт",
+  "guide.step.income": "Добавьте доход",
+  "guide.step.bill": "Добавьте регулярный платёж",
+  "guide.step.purchase": "Запишите первую покупку",
+  "guide.tryDemo": "Посмотреть на примере данных",
+  "guide.demo.title": "Это демо-данные",
+  "guide.demo.body": "Два года выдуманных записей, чтобы увидеть, как всё работает.",
+  "guide.demo.cta": "Начать со своими данными",
+  "me.share": "Поделиться {app}",
+  "me.share.message": "Я веду финансы в {app}. Без регистрации, работает офлайн: {url}"
 }

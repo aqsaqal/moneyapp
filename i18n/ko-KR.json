@@ -773,5 +773,18 @@
   "toast.saved.split": "거래 {n}건 추가됨",
   "add.split": "카테고리별로 나누기",
   "grid.split": "나누기",
-  "grid.split.caption": "하나의 합계, 여러 카테고리"
+  "grid.split.caption": "하나의 합계, 여러 카테고리",
+  "onboarding.account.demo": "먼저 샘플 데이터로 체험하기",
+  "guide.title": "시작하기",
+  "guide.count": "{done} / {total}",
+  "guide.step.account": "계좌 추가",
+  "guide.step.income": "수입 추가",
+  "guide.step.bill": "청구서 추가",
+  "guide.step.purchase": "첫 지출 기록",
+  "guide.tryDemo": "샘플 데이터로 둘러보기",
+  "guide.demo.title": "샘플 데이터입니다",
+  "guide.demo.body": "어떻게 작동하는지 볼 수 있도록 2년치 가상 기록을 넣었습니다.",
+  "guide.demo.cta": "내 데이터로 시작하기",
+  "me.share": "{app} 공유",
+  "me.share.message": "저는 {app}으로 돈을 관리해요. 가입 없이 오프라인에서도 됩니다: {url}"
 }

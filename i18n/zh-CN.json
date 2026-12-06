@@ -773,5 +773,18 @@
   "toast.saved.split": "已添加 {n} 笔交易",
   "add.split": "按分类拆分",
   "grid.split": "拆分",
-  "grid.split.caption": "一个总额，多个分类"
+  "grid.split.caption": "一个总额，多个分类",
+  "onboarding.account.demo": "先用示例数据试试",
+  "guide.title": "开始使用",
+  "guide.count": "{done} / {total}",
+  "guide.step.account": "添加账户",
+  "guide.step.income": "添加收入",
+  "guide.step.bill": "添加账单",
+  "guide.step.purchase": "记下第一笔支出",
+  "guide.tryDemo": "用示例数据看看",
+  "guide.demo.title": "这是示例数据",
+  "guide.demo.body": "两年的虚构记录，让你看看一切如何运作。",
+  "guide.demo.cta": "用我自己的数据开始",
+  "me.share": "分享 {app}",
+  "me.share.message": "我用 {app} 记账。无需注册，离线可用：{url}"
 }

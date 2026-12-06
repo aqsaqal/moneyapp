@@ -773,5 +773,18 @@
   "toast.saved.split": "{n} Buchungen hinzugefügt",
   "add.split": "Auf Kategorien aufteilen",
   "grid.split": "Aufteilen",
-  "grid.split.caption": "Eine Summe, viele Kategorien"
+  "grid.split.caption": "Eine Summe, viele Kategorien",
+  "onboarding.account.demo": "Erst mit Beispieldaten ausprobieren",
+  "guide.title": "Erste Schritte",
+  "guide.count": "{done} von {total}",
+  "guide.step.account": "Konto hinzufügen",
+  "guide.step.income": "Einkommen hinzufügen",
+  "guide.step.bill": "Rechnung hinzufügen",
+  "guide.step.purchase": "Ersten Einkauf erfassen",
+  "guide.tryDemo": "Mit Beispieldaten umsehen",
+  "guide.demo.title": "Das sind Beispieldaten",
+  "guide.demo.body": "Zwei Jahre erfundene Buchungen, damit du siehst, wie alles funktioniert.",
+  "guide.demo.cta": "Mit eigenen Daten starten",
+  "me.share": "{app} teilen",
+  "me.share.message": "Ich behalte mein Geld mit {app} im Blick. Ohne Konto, funktioniert offline: {url}"
 }

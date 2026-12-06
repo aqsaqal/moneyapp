@@ -21,7 +21,7 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useRouter } from 'expo-router';
+import { useRouter, useLocalSearchParams } from 'expo-router';
 import * as Localization from 'expo-localization';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { theme, spacing, font, sizes, radii } from '@/constants/theme';
@@ -46,6 +46,7 @@ import { kv } from '@/utils/kv';
 import { setLocale as setI18nLocale, type LocaleCode } from '@/utils/i18n';
 import { useT } from '@/hooks/useT';
 import { upsertAccount } from '@/hooks/useAppData';
+import { enterDemoProfile } from '@/utils/db/demoSeed';
 
 type FirstAccountType = 'cash' | 'bank' | 'credit' | 'savings';
 const FIRST_ACCOUNT_TYPES: { value: FirstAccountType; icon: string; color: string; mci: React.ComponentProps<typeof MaterialCommunityIcons>['name'] }[] = [
@@ -99,7 +100,11 @@ export default function Onboarding() {
   }, []);
   const [locale, setLocale] = useState<LocaleCode>(initialLocale);
   const [currency, setCurrency] = useState<CurrencyCode>(() => detectCurrency(initialLocale));
-  const [step, setStep] = useState<'language' | 'currency' | 'account'>('language');
+  // Dev: /onboarding?step=account opens on a later step (screenshots).
+  const devStep = useLocalSearchParams<{ step?: string }>().step;
+  const [step, setStep] = useState<'language' | 'currency' | 'account'>(
+    __DEV__ && (devStep === 'currency' || devStep === 'account') ? devStep : 'language',
+  );
 
   const region = Localization.getLocales()[0]?.regionCode ?? null;
 
@@ -120,7 +125,7 @@ export default function Onboarding() {
     setStep('currency');
   }
 
-  async function finish(account: FirstAccount | null) {
+  async function finish(account: FirstAccount | null, demo = false) {
     kv.set('locale', locale);
     kv.set('currency', currency);
     if (account) {
@@ -144,6 +149,13 @@ export default function Onboarding() {
       } catch { /* never block finishing onboarding */ }
     }
     kv.setBool('onboardingCompleted', true);
+    kv.set('startGuide', 'on');
+    kv.set('firstRunAt', String(Date.now()));
+    // "Try with sample data": land inside the Demo profile, seeded in the
+    // language just chosen. The user's own profile stays empty behind it.
+    if (demo) {
+      try { enterDemoProfile(); } catch { /* fall through to the empty Home */ }
+    }
     // RTL was already committed when the user picked the language at
     // step 1 — but if Updates.reloadAsync was not available then, we
     // still need a reload here for the flip to take visual effect.
@@ -193,6 +205,7 @@ export default function Onboarding() {
       onBack={() => setStep('currency')}
       onCreate={(a) => void finish(a)}
       onSkip={() => void finish(null)}
+      onDemo={() => void finish(null, true)}
       t={t}
     />
   );
@@ -207,12 +220,14 @@ function AccountStep({
   onBack,
   onCreate,
   onSkip,
+  onDemo,
   t,
 }: {
   currency: CurrencyCode;
   onBack: () => void;
   onCreate: (a: FirstAccount) => void;
   onSkip: () => void;
+  onDemo: () => void;
   t: (k: string, v?: Record<string, string | number>) => string;
 }) {
   const [name, setName] = useState(() => t('onboarding.account.defaultName'));
@@ -320,6 +335,10 @@ function AccountStep({
         </Pressable>
         <Pressable onPress={onSkip} style={styles.skipLink} accessibilityRole="button" hitSlop={8}>
           <Text style={styles.skipLinkText}>{t('onboarding.account.skip')}</Text>
+        </Pressable>
+        <Pressable onPress={onDemo} style={styles.demoLink} accessibilityRole="button" hitSlop={8}>
+          <MaterialCommunityIcons name="flask-outline" size={16} color={theme.accent} />
+          <Text style={styles.demoLinkText}>{t('onboarding.account.demo')}</Text>
         </Pressable>
       </ScrollView>
       </KeyboardAvoidingView>
@@ -743,7 +762,9 @@ const styles = StyleSheet.create({
   balanceRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   balanceSymbol: { color: theme.text2, fontSize: sizes.lg, fontFamily: font.bodySemi, marginBottom: spacing.lg },
   balanceCode: { color: theme.text3, fontSize: sizes.sm, marginBottom: spacing.lg },
-  skipLink: { alignItems: 'center', paddingVertical: spacing.sm, marginBottom: spacing.md },
+  skipLink: { alignItems: 'center', paddingVertical: spacing.sm },
+  demoLink: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: spacing.sm, marginBottom: spacing.md },
+  demoLinkText: { color: theme.accent, fontSize: sizes.sm, fontFamily: font.bodySemi },
   skipLinkText: { color: theme.text2, fontSize: sizes.sm, fontFamily: font.bodySemi },
   // search modal
   modalSafe: { flex: 1, backgroundColor: theme.bg },

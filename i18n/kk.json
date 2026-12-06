@@ -772,5 +772,18 @@
   "toast.saved.split": "{n} операция қосылды",
   "add.split": "Санаттарға бөлу",
   "grid.split": "Бөлу",
-  "grid.split.caption": "Бір сома, бірнеше санат"
+  "grid.split.caption": "Бір сома, бірнеше санат",
+  "onboarding.account.demo": "Алдымен үлгі деректермен көру",
+  "guide.title": "Неден бастау керек",
+  "guide.count": "{done} / {total}",
+  "guide.step.account": "Шот қосыңыз",
+  "guide.step.income": "Кірісіңізді қосыңыз",
+  "guide.step.bill": "Тұрақты төлем қосыңыз",
+  "guide.step.purchase": "Алғашқы шығынды жазыңыз",
+  "guide.tryDemo": "Үлгі деректермен танысу",
+  "guide.demo.title": "Бұл үлгі деректер",
+  "guide.demo.body": "Бәрі қалай жұмыс істейтінін көру үшін екі жылдық ойдан алынған жазбалар.",
+  "guide.demo.cta": "Өз деректеріммен бастау",
+  "me.share": "{app} қолданбасымен бөлісу",
+  "me.share.message": "Мен қаржымды {app} арқылы жүргіземін. Тіркелусіз, офлайн жұмыс істейді: {url}"
 }

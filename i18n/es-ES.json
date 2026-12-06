@@ -773,5 +773,18 @@
   "toast.saved.split": "{n} transacciones añadidas",
   "add.split": "Repartir entre categorías",
   "grid.split": "Repartir",
-  "grid.split.caption": "Un total, muchas categorías"
+  "grid.split.caption": "Un total, muchas categorías",
+  "onboarding.account.demo": "Probar primero con datos de ejemplo",
+  "guide.title": "Primeros pasos",
+  "guide.count": "{done} de {total}",
+  "guide.step.account": "Añade una cuenta",
+  "guide.step.income": "Añade tus ingresos",
+  "guide.step.bill": "Añade una factura",
+  "guide.step.purchase": "Registra tu primera compra",
+  "guide.tryDemo": "Echar un vistazo con datos de ejemplo",
+  "guide.demo.title": "Estos son datos de ejemplo",
+  "guide.demo.body": "Dos años de movimientos inventados para que veas cómo funciona todo.",
+  "guide.demo.cta": "Empezar con mis propios datos",
+  "me.share": "Compartir {app}",
+  "me.share.message": "Llevo mis cuentas con {app}. Sin registro y funciona sin conexión: {url}"
 }

@@ -781,5 +781,18 @@
   "toast.saved.split": "{n} transactions added",
   "add.split": "Split across categories",
   "grid.split": "Split",
-  "grid.split.caption": "One total, many categories"
+  "grid.split.caption": "One total, many categories",
+  "onboarding.account.demo": "Try with sample data first",
+  "guide.title": "Get started",
+  "guide.count": "{done} of {total}",
+  "guide.step.account": "Add an account",
+  "guide.step.income": "Add your income",
+  "guide.step.bill": "Add a bill",
+  "guide.step.purchase": "Log your first purchase",
+  "guide.tryDemo": "Look around with sample data",
+  "guide.demo.title": "This is sample data",
+  "guide.demo.body": "Two years of made-up entries, so you can see how everything works.",
+  "guide.demo.cta": "Start with my own data",
+  "me.share": "Share {app}",
+  "me.share.message": "I track my money with {app}. No account, works offline: {url}"
 }

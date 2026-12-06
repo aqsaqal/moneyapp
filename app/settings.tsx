@@ -25,6 +25,7 @@ import {
   DevSettings,
   I18nManager,
   Linking,
+  Share,
   Platform,
   Pressable,
   ScrollView,
@@ -70,7 +71,7 @@ import { DEFAULT_LEAD_DAYS } from '@/utils/notifications';
 import { convert } from '@/utils/fx';
 import { getRawDB } from '@/utils/db/client';
 import { APP_NAME } from '@/constants/flavor';
-import { PRIVACY_POLICY_URL, TERMS_URL, SUPPORT_EMAIL } from '@/constants/legal';
+import { PRIVACY_POLICY_URL, TERMS_URL, SUPPORT_EMAIL, STORE_URL } from '@/constants/legal';
 import { useT } from '@/hooks/useT';
 import { setLocale as setI18nLocale, type LocaleCode } from '@/utils/i18n';
 import { useActiveProfile, useProfiles } from '@/hooks/useProfile';
@@ -946,6 +947,14 @@ function AboutSection() {
         icon="information-outline"
         iconColor={theme.text2}
       />
+      {STORE_URL && (
+        <SettingRow
+          label={t('me.share', { app: APP_NAME })}
+          icon="share-variant-outline"
+          iconColor={theme.text2}
+          onPress={() => { Share.share({ message: t('me.share.message', { app: APP_NAME, url: STORE_URL as string }) }).catch(() => {}); }}
+        />
+      )}
       <SettingRow label={t('me.privacyPolicy')} icon="shield-lock-outline" iconColor={theme.text2} onPress={() => Linking.openURL(PRIVACY_POLICY_URL).catch(() => {})} />
       <SettingRow label={t('me.terms')} icon="file-document-outline" iconColor={theme.text2} onPress={() => Linking.openURL(TERMS_URL).catch(() => {})} />
       <SettingRow label={t('me.support')} hint={SUPPORT_EMAIL} icon="email-outline" iconColor={theme.text2} onPress={() => Linking.openURL(`mailto:${SUPPORT_EMAIL}`).catch(() => {})} />

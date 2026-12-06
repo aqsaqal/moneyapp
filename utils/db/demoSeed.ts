@@ -65,12 +65,31 @@ export function rebuildDemoProfile(): SeedResult {
   return doSeed({ restoreOriginal: false });
 }
 
+/** Put the user inside the Demo profile, in the language the app is in
+ *  now: rebuilt when it is missing or was seeded in another language. */
+export function enterDemoProfile(): void {
+  const existing = findDemoProfile();
+  if (!existing || kv.get('demoLocale') !== getLocale()) {
+    rebuildDemoProfile();
+    return;
+  }
+  switchActiveProfile(existing.id);
+}
+
+/** Back from the Demo profile to the user's own (first non-demo) profile. */
+export function leaveDemoProfile(): void {
+  const demo = findDemoProfile();
+  const own = listProfiles().find((p) => p.id !== demo?.id);
+  if (own) switchActiveProfile(own.id);
+}
+
 function doSeed({ restoreOriginal }: { restoreOriginal: boolean }): SeedResult {
   const original = getActiveProfileId();
   const profile = createProfile({ name: DEMO_NAME, color: '#A78BFA', icon: 'flask-outline' });
   switchActiveProfile(profile.id);
   try {
     seedAll();
+    kv.set('demoLocale', getLocale());
   } finally {
     if (restoreOriginal && original && original !== profile.id) {
       switchActiveProfile(original);

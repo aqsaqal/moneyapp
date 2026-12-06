@@ -773,5 +773,18 @@
   "toast.saved.split": "{n} transações adicionadas",
   "add.split": "Dividir entre categorias",
   "grid.split": "Dividir",
-  "grid.split.caption": "Um total, várias categorias"
+  "grid.split.caption": "Um total, várias categorias",
+  "onboarding.account.demo": "Experimentar primeiro com dados de exemplo",
+  "guide.title": "Primeiros passos",
+  "guide.count": "{done} de {total}",
+  "guide.step.account": "Adicione uma conta",
+  "guide.step.income": "Adicione sua renda",
+  "guide.step.bill": "Adicione uma conta a pagar",
+  "guide.step.purchase": "Registre sua primeira compra",
+  "guide.tryDemo": "Explorar com dados de exemplo",
+  "guide.demo.title": "Estes são dados de exemplo",
+  "guide.demo.body": "Dois anos de lançamentos fictícios para você ver como tudo funciona.",
+  "guide.demo.cta": "Começar com meus próprios dados",
+  "me.share": "Compartilhar {app}",
+  "me.share.message": "Eu controlo meu dinheiro com o {app}. Sem cadastro e funciona offline: {url}"
 }

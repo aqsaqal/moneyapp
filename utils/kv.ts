@@ -129,6 +129,10 @@ export interface KVSchema {
   proGateOverride: string;     // dev only: 'gated' | 'grandfathered'
   themeId: string;             // 'mint' | 'graphite' | 'ink' | 'espresso' (device-wide); absent = mint
   tabOrder: string;            // JSON array of tab route names (device-wide); absent = default order
+  startGuide: string;          // 'on' from the end of onboarding until the Home getting-started card is completed or dismissed ('done'); absent on installs that predate it
+  firstRunAt: string;          // unix ms when onboarding finished (or when a 1.4 build first ran on an older install); the rating prompt waits from here
+  ratingAsked: string;         // '1' once the native rating prompt was requested; never asked twice
+  demoLocale: string;          // language the Demo profile was last seeded in
   widgetNudgeDone: string;     // '1' once the Home widget nudge was dismissed or acted on (device-wide)
   splitLastShares: string;     // JSON { categoryId: fraction } — proportions of the last Split, per profile
   islamicPrayerMethod: string; // adhan-js method id (islamic only)
