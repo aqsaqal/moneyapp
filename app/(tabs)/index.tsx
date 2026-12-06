@@ -138,7 +138,29 @@ export default function Home() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [recurring, paidRecurringIds, currency],
   );
-  const disposable = income - fixedExp - expense;
+  // The month's plan includes recurring income that has not arrived yet,
+  // the way it includes unpaid bills. Without it a new user who had just
+  // added a salary still saw "Set your income", and everyone saw it again
+  // at the start of each month until payday.
+  //
+  // Planned income is the larger of what has come in and what the
+  // recurring items add up to, not their sum: some people mark a salary
+  // "received" on Plan (a linked transaction), others log it by hand and
+  // never touch the recurring row. Taking the maximum never counts a
+  // salary twice; the cost is that a one-off bonus hides a still-pending
+  // recurring income until it arrives, which errs on the careful side.
+  const recurringIncome = useMemo(
+    () => {
+      const skipped = new Set(paidThisMonth.filter((p) => p.transactionId === '__skip__').map((p) => p.recurringId));
+      return recurring
+        .filter((r) => r.type === 'income' && !skipped.has(r.id))
+        .reduce((s, r) => s + recurringToDisplay(r), 0);
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [recurring, paidThisMonth, currency],
+  );
+  const plannedIncome = Math.max(income, recurringIncome);
+  const disposable = plannedIncome - fixedExp - expense;
 
   const monthLabel = now.toLocaleString('en', { month: 'long' });
   const dim = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
@@ -201,7 +223,7 @@ export default function Home() {
   const forecast = forecastBundle?.forecast ?? null;
 
   // Rating prompt: once, a couple of seconds after Home shows "On track".
-  const onTrack = accounts.length > 0 && income > 0 && disposable > 0 && (forecast == null || forecast >= 0);
+  const onTrack = accounts.length > 0 && plannedIncome > 0 && disposable > 0 && (forecast == null || forecast >= 0);
   const entries = thisMoTxns.length;
   useEffect(() => {
     stampFirstRun();
@@ -258,10 +280,10 @@ export default function Home() {
             accounts first (prerequisite for everything else), then no
             income. Sample data is no longer seeded on first install,
             so this path is the actual new-user landing experience. */}
-        {(accounts.length === 0 || income <= 0) ? (
+        {(accounts.length === 0 || plannedIncome <= 0) ? (
           <DisposableHeroCard
             disposable={disposable}
-            income={income}
+            income={plannedIncome}
             expense={expense}
             daysLeft={daysLeft}
             monthLabel={monthLabel}
@@ -318,7 +340,7 @@ export default function Home() {
         <MonthStripCard monthKey={thisMonth} income={income} spending={expense} currency={currency} />
 
         {/* One-time nudge to put the Safe to spend widget on the home screen. */}
-        {income > 0 && <WidgetNudgeCard />}
+        {plannedIncome > 0 && <WidgetNudgeCard />}
 
         {/* Recent — 3 rows + "View all" tail link to /activity */}
         {recentTxns.length > 0 && (

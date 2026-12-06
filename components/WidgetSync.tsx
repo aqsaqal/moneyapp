@@ -45,7 +45,11 @@ export function WidgetSync() {
     const toDisplay = (r: { amount: number; currency: string | null }) =>
       r.currency && r.currency !== currency ? fxConvert(r.amount, r.currency, currency) : r.amount;
     const bills = recurring.filter((r) => r.type === 'expense' && !paidIds.has(r.id)).reduce((s, r) => s + toDisplay(r), 0);
-    const disposable = income - bills - expense;
+    // Same rule as Home: planned income is the larger of what came in and what the
+    // recurring income items add up to (skipped ones left out).
+    const skipped = new Set(paid.filter((p) => p.transactionId === '__skip__').map((p) => p.recurringId));
+    const recurringIncome = recurring.filter((r) => r.type === 'income' && !skipped.has(r.id)).reduce((s, r) => s + toDisplay(r), 0);
+    const disposable = Math.max(income, recurringIncome) - bills - expense;
     const dim = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
     const day = now.getDate();
     const daysLeft = Math.max(0, dim - day);

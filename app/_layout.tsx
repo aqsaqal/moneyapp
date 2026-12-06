@@ -152,6 +152,7 @@ function ScreenshotController() {
   return null;
 }
 import { ErrorBoundary } from '@/components/ErrorBoundary';
+import { DueSettler } from '@/components/DueSettler';
 import OnboardingScreen, { setOnboardingDoneHandler } from './onboarding';
 import { HomeSkeleton } from '@/components/Skeleton';
 import { setLocale, type LocaleCode } from '@/utils/i18n';
@@ -304,6 +305,7 @@ export default function RootLayout() {
             </Stack>
             )}
             <ToastHost />
+            {onboarded && <DueSettler />}
             <WidgetSync />
             <ScreenshotController />
           </LockGate>

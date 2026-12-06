@@ -179,9 +179,12 @@ def main() -> None:
         master = make_icon(palette, draw_mark)
         # iOS / square / app store icon (with rounded-rect mask).
         save_with_squircle(master, os.path.join(outdir, "icon.png"))
-        # Splash uses the same mark on the brand background — full-bleed
-        # square (no rounded corners).
-        master.save(os.path.join(outdir, "splash-icon.png"), format="PNG", optimize=True)
+        # Splash: the mark and its glow on a transparent square. The launch
+        # screen paints its own flat background (SPLASH_BG in app.config.ts);
+        # an opaque gradient square here showed as a darker tile on it.
+        splash = Image.new("RGBA", (SIZE, SIZE), (0, 0, 0, 0))
+        draw_mark(splash, palette)
+        splash.save(os.path.join(outdir, "splash-icon.png"), format="PNG", optimize=True)
         # Android adaptive foreground (transparent bg, mark only).
         adaptive = make_adaptive_foreground(palette, draw_mark)
         adaptive.save(os.path.join(outdir, "adaptive-icon.png"), format="PNG", optimize=True)

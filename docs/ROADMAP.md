@@ -47,10 +47,6 @@ First minute and ratings:
     opens "new recurring income" on Plan.
     Then a bill, a purchase and an income, each from its row: 3 of 4,
     then the card retires itself.
-  - Open: after adding a recurring income the hero still says "Set your
-    income", because it counts income received this month, not income
-    expected. The card and the hero disagree until the income is marked
-    received. Not changed.
   - Changed on the way: the Demo profile always uses USD (its amounts were
     relabelled with the currency picked in onboarding); onboarding finish
     runs once; the Demo profile is rebuilt when the app language differs
@@ -65,6 +61,27 @@ First minute and ratings:
 - Share Flow: Settings → About, system share sheet with the store link.
   - Seen working: S26 demo build, Expo 58.1.1: the row opens Android's
     share chooser; Back returns to Settings.
+- Safe to spend counts expected income (decided 2026-12-06). Planned
+  income for the month is the larger of what has come in and what the
+  recurring income items add up to, so a salary that is logged by hand
+  and never marked received is not counted twice. Home no longer says
+  "Set your income" after a salary was added, or at the start of each
+  month before payday. The widget uses the same rule. This raises the
+  headline number before payday for existing users.
+  - Seen working: iOS simulator, sample profile: the daily number rose by
+    the pending freelance income divided by the days left.
+  - Not checked: a profile with a pending salary and nothing received
+    (the state on the S26 demo app), until the next demo build.
+- Fixed: scheduled transactions were applied to the account only when the
+  app started from scratch. A bill or income entered ahead for next month
+  showed in Activity when its date came while the balance stayed put.
+  They are now settled when the app comes to the front, when the profile
+  changes, and once a minute while it is open.
+  - Seen working: iOS simulator: an entry due 45 seconds ahead moved the
+    balance within the minute, no restart.
+- Launch screen: the logo is drawn on a transparent square, so the darker
+  tile behind it is gone (both flavors' images regenerated).
+  - Not checked until the next native build.
 - Considered and left out: a confirmation on Android Back from Home.
   Testers suggested it; it goes against the platform's own behaviour and
   nothing is lost on exit, since every entry is saved as it is made.
