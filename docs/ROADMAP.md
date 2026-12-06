@@ -70,8 +70,9 @@ First minute and ratings:
   headline number before payday for existing users.
   - Seen working: iOS simulator, sample profile: the daily number rose by
     the pending freelance income divided by the days left.
-  - Not checked: a profile with a pending salary and nothing received
-    (the state on the S26 demo app), until the next demo build.
+    S26 demo build: a profile with a 3,000 salary added and nothing
+    received, a 500 bill and a 7 purchase shows 99.72 a day, "On track ·
+    2,493 left after bills", where it said "Set your income" before.
 - Fixed: scheduled transactions were applied to the account only when the
   app started from scratch. A bill or income entered ahead for next month
   showed in Activity when its date came while the balance stayed put.
@@ -81,7 +82,9 @@ First minute and ratings:
     balance within the minute, no restart.
 - Launch screen: the logo is drawn on a transparent square, so the darker
   tile behind it is gone (both flavors' images regenerated).
-  - Not checked until the next native build.
+  - Seen working: iOS simulator: the logo on the plain launch background.
+  - Not checked: the Android launch screen (the app opens too fast to
+    capture).
 - Considered and left out: a confirmation on Android Back from Home.
   Testers suggested it; it goes against the platform's own behaviour and
   nothing is lost on exit, since every entry is saved as it is made.
