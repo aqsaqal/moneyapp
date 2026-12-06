@@ -20,7 +20,7 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type {
   BottomTabBarProps,
-} from '@react-navigation/bottom-tabs';
+} from 'expo-router/js-tabs';
 import { theme } from '@/constants/theme';
 import { FabButton } from '@/components/FabButton';
 import { kv } from '@/utils/kv';
@@ -49,7 +49,7 @@ const TAB_LABEL_KEYS: Record<string, string> = {
   activity: 'tabs.activity',
   accounts: 'tabs.me',
 };
-function CustomTabBar({ state, descriptors, navigation, insets }: BottomTabBarProps) {
+function CustomTabBar({ state, descriptors, emitter, navigateToTab, insets }: BottomTabBarProps) {
   const t = useT();
   // Visual order in the bar — the user's order (Settings → Tab order)
   // split 2 + spacer + 2 around the FAB.
@@ -78,13 +78,13 @@ function CustomTabBar({ state, descriptors, navigation, insets }: BottomTabBarPr
         const focused = state.index === idx;
         const { options } = descriptors[route.key];
         const onPress = () => {
-          const event = navigation.emit({
+          const event = emitter.emit({
             type: 'tabPress',
             target: route.key,
             canPreventDefault: true,
           });
           if (!focused && !event.defaultPrevented) {
-            navigation.navigate(route.name as never);
+            navigateToTab(route.key);
           } else if (focused && !event.defaultPrevented) {
             // Re-pressing the focused tab fires a tab-specific reselect
             // event. Screens subscribe via onTabReselect() — Activity

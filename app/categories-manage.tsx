@@ -37,7 +37,7 @@ export default function CategoriesManageScreen() {
   const router = useRouter();
   const t = useT();
   const { width } = useWindowDimensions();
-  const pagerRef = useRef<ScrollView>(null);
+  const pagerRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const categories = useCategoriesWithMeta();
   const [editing, setEditing] = useState<CategoryWithMeta | null | undefined>(undefined);
   const [showArchived, setShowArchived] = useState(false);

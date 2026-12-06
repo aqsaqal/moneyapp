@@ -35,7 +35,7 @@ export default function CategoryGridScreen() {
   const t = useT();
   const pro = usePro();
   const { width } = useWindowDimensions();
-  const pagerRef = useRef<ScrollView>(null);
+  const pagerRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const [tab, setTab] = useState<Tab>('expense');
   const [search, setSearch] = useState('');
   const cats = useCategoriesWithMeta();

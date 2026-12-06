@@ -53,7 +53,7 @@ export function IncomeVsSpendingChart({ data, currency, onPressMonth, width }: P
   // what the user wants — and switching from a longer period back to a
   // shorter one (where content < viewport) would leave the ScrollView
   // stranded with empty space on the right.
-  const scrollRef = useRef<ScrollView>(null);
+  const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
   useEffect(() => {
     // Wait a tick so the inner content has laid out, then jump to end.
     const id = setTimeout(() => {

@@ -182,7 +182,7 @@ function parseNumber(tok: string): number {
 }
 
 const styles = StyleSheet.create({
-  backdrop: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(0,0,0,0.55)' },
+  backdrop: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(0,0,0,0.55)' },
   sheet: {
     position: 'absolute',
     left: 0, right: 0, bottom: 0,

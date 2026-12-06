@@ -233,7 +233,7 @@ function AccountStep({
   const [name, setName] = useState(() => t('onboarding.account.defaultName'));
   const [type, setType] = useState<FirstAccountType>('cash');
   const [balance, setBalance] = useState('');
-  const balanceRef = React.useRef<TextInput>(null);
+  const balanceRef = React.useRef<React.ComponentRef<typeof TextInput>>(null);
   const def = CURRENCIES[currency];
   const balanceNum = parseFloat(balance.replace(',', '.'));
   const canCreate = name.trim().length > 0 && (balance.trim() === '' || Number.isFinite(balanceNum));

@@ -31,13 +31,7 @@ const config: ExpoConfig = {
   version: '1.3.0',
   orientation: 'portrait',
   userInterfaceStyle: 'dark',
-  newArchEnabled: true,
   icon: ICON,
-  splash: {
-    image: SPLASH_ICON,
-    resizeMode: 'contain',
-    backgroundColor: SPLASH_BG,
-  },
   ios: {
     bundleIdentifier: process.env.APP_BUNDLE_ID ?? 'com.moneyflow.generic',
     // Signing team for automatic signing — prebuild writes it into the
@@ -92,7 +86,6 @@ const config: ExpoConfig = {
     // versionCode lands in Play Console you can never re-upload a
     // lower one for that track.
     versionCode: 5,
-    edgeToEdgeEnabled: true,
     adaptiveIcon: {
       foregroundImage: ADAPTIVE_ICON,
       backgroundColor: SPLASH_BG,
@@ -120,6 +113,8 @@ const config: ExpoConfig = {
     // Camera is optional hardware (receipt scanning only) — see plugins/.
     './plugins/withOptionalCamera',
     'expo-router',
+    // Launch screen (the top-level `splash` field is gone from the config type).
+    ['expo-splash-screen', { image: SPLASH_ICON, imageWidth: 200, resizeMode: 'contain', backgroundColor: SPLASH_BG }],
     'expo-font',
     'expo-sqlite',
     'expo-notifications',
@@ -149,9 +144,9 @@ const config: ExpoConfig = {
           ].join('\n'),
         },
         ios: {
-          // @react-native-ml-kit/text-recognition's pod requires 15.5
+          // @react-native-ml-kit/text-recognition's pod requires 15.5; SDK 58 itself needs 16.4
           // minimum; default Expo target is 15.1 which fails pod install.
-          deploymentTarget: '15.5',
+          deploymentTarget: '16.4',
         },
       },
     ],

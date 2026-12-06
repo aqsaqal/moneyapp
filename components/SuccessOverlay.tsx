@@ -111,7 +111,7 @@ function ConfettiDot({ index, visible }: { index: number; visible: boolean }) {
 
 const styles = StyleSheet.create({
   overlay: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     alignItems: 'center',
     justifyContent: 'center',
     zIndex: 999,

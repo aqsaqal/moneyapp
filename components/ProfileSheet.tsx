@@ -264,8 +264,8 @@ function EditForm({
 }
 
 const styles = StyleSheet.create({
-  backdrop: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(0,0,0,0.55)' },
-  kav: { ...StyleSheet.absoluteFillObject, justifyContent: 'flex-end' },
+  backdrop: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(0,0,0,0.55)' },
+  kav: { ...StyleSheet.absoluteFill, justifyContent: 'flex-end' },
   sheet: {
     maxHeight: '88%',
     backgroundColor: theme.bg1,

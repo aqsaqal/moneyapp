@@ -24,6 +24,8 @@ import {
   View,
   Alert,
   Platform,
+  type StyleProp,
+  type ViewStyle,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -70,7 +72,7 @@ export interface MonthlyRecapProps {
 
 export function MonthlyRecap({ visible, month, onClose }: MonthlyRecapProps) {
   const t = useT();
-  const cardRef = useRef<View>(null);
+  const cardRef = useRef<React.ComponentRef<typeof View>>(null);
   const [sharing, setSharing] = useState(false);
 
   const currency = (kv.get('currency') ?? 'USD') as CurrencyCode;
@@ -208,7 +210,7 @@ export function MonthlyRecap({ visible, month, onClose }: MonthlyRecapProps) {
 /** Wraps the captured card in a `ViewShot` when the native module is loaded.
  *  When it's not (older binary), renders a plain View — the card displays
  *  fine and Share is disabled at the action level. */
-const RecapShotWrapper = React.forwardRef<View, { style?: View['props']['style']; children: React.ReactNode }>(
+const RecapShotWrapper = React.forwardRef<React.ComponentRef<typeof View>, { style?: StyleProp<ViewStyle>; children: React.ReactNode }>(
   function RecapShotWrapperImpl({ style, children }, ref) {
     const vs = getViewShot();
     if (vs) {

@@ -627,12 +627,12 @@ export function AccountSheet({ visible, account, initialType: initialTypeProp, o
 }
 
 const styles = StyleSheet.create({
-  backdrop: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(0,0,0,0.55)' },
+  backdrop: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(0,0,0,0.55)' },
   // KAV covers the full modal area; justifyContent: flex-end pins the
   // sheet to the bottom edge. When the soft keyboard opens, KAV grows
   // its bottom padding so the sheet (and the focused input inside)
   // slides up instead of being hidden.
-  kav: { ...StyleSheet.absoluteFillObject, justifyContent: 'flex-end' },
+  kav: { ...StyleSheet.absoluteFill, justifyContent: 'flex-end' },
   sheet: {
     maxHeight: '92%',
     backgroundColor: theme.bg1,
