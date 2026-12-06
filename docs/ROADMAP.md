@@ -1,57 +1,46 @@
 # Flow roadmap
 
 Living document. Dates are when a decision was made, not promises.
-Last updated 2026-11-28.
+Last updated 2026-12-06.
 
-## In flight — 1.3.0
+## Status — 1.3.0
 
-Sent 2026-11-28. Flow Pro, widgets, themes, Split row (see "Done" below).
+- iOS: 1.3 (build 5) is live on the App Store; the Flow Pro purchase
+  (`flow_pro_lifetime`, non-consumable) is approved. 1.2 never went live.
+- Play: release 5 (1.3.0) and the twelve-language listing were published
+  to the closed track on 2026-11-28. Product `flow_pro_lifetime` is active.
+- Play production access: applied 2026-12-06, after the 14-day closed test
+  (15 testers through Testers Community, no crashes or bugs reported).
+  Google answers by email, usually within 7 days. Keep the closed test
+  running until then.
 
-- iOS 1.3 (build 5) submitted to App Review together with the Flow Pro
-  in-app purchase (`flow_pro_lifetime`, non-consumable). 1.2 was pulled
-  from the queue in its favour and never went live.
-- Play: release 5 (1.3.0) on Internal testing and on the closed track
-  (Alpha), in Google's review. Product `flow_pro_lifetime` is active.
-  Internal testers list exists; license testers buy without being charged.
-- Listings and captioned screenshots in twelve languages on both stores
-  (eleven on the App Store, Spanish twice), sent with this release.
-- Testers Community: 14-day closed test continues on the closed track.
+Waiting on:
 
-Went out with 1.3.0 as well, from the old 1.2.1 list: Split, camera as
-optional hardware, R8 minification + resource shrinking.
-
-## After the 14-day test
-
-- Apply for Play production access, promote to production. Releases then go
-  straight to production.
+- Google's approval, then promote release 5 to production. Releases after
+  that go straight to production.
+- A real purchase and Restore on both stores (App Store live build; Play
+  as a license tester).
+- A fluent read of the machine-translated listings, Russian and Kazakh
+  first.
 - Google trader-status declaration (due Feb 2027).
 
-## 1.3 candidates, in order
+## Next build — 1.4, early 2027
 
-Done on `dev` (2026-11-28): Flow Pro (expo-iap, 9.99 one-time; gates on
-themes, Split, events beyond one, PDF, third profile, widgets; paywall
-with Restore; grandfathering for events and PDF), home screen widgets
-(Safe to spend small/medium/large + lock screen on iOS, Quick add; Android
-and iOS verified), the Home widget nudge card, Split as a slim row above
-the category grid, and the Flow Demo build (`scripts/build-demo-apk.sh`,
-Settings → Demo controls). Left for the stores: create the products, then
-TestFlight / Play internal for a real purchase.
+First minute and ratings (what the closed-test report and the growth list
+both point at):
 
-Done on `dev` (2026-11-27): keyboard dismissal audit. Every field was
-checked on iOS: tapping blank space closes the keyboard on screens, and in
-sheets the first backdrop tap closes the keyboard, the second the sheet.
-No Done bar; the native one looked out of place. Verified on the S26.
+- First-run guide: "Try with sample data" at the end of onboarding (one tap
+  into the Demo profile) and a three-step card on the empty Home (add
+  income, add a bill, log a purchase) that ticks off and disappears.
+- Rating prompt, native, once, after a success moment (first month Home
+  says "On track").
+- Share Flow: a row in Settings that opens the system share sheet with the
+  store link. Asked for by the testers; small.
+- Considered and left out: a confirmation on Android Back from Home.
+  Testers suggested it; it goes against the platform's own behaviour and
+  nothing is lost on exit, since every entry is saved as it is made.
 
-Done on `dev` (2026-11-28): color themes. Settings → Theme: Mint (the
-original, default), Graphite, Ink, Espresso, each with a dark and a light
-palette. Device-wide, restart on change like light/dark. Existing
-installs see no change. The picker is the base for Pro themes later.
-
-1. (built, see above) Flow Pro, one-time unlock at 9.99 through the
-   store SDKs. Remaining: products in both consoles, sandbox / license
-   tester purchase on a track build, store review.
-
-## 1.4 — early 2027
+Platform work:
 
 - Expo SDK upgrade + Xcode 27. The one item with a deadline: from
   April 2027 App Store Connect accepts only uploads built with the iOS 27
@@ -82,29 +71,16 @@ installs see no change. The picker is the base for Pro themes later.
 ## Growth levers (no ad spend)
 
 Baseline 2026-11: ~15 installs/month with no marketing. Finance apps
-convert 2–5% of installs to a paid tier, so installs come before any
-paywall. In order of expected effect per hour of work:
+convert 2–5% of installs to a paid tier, so installs matter more than the
+paywall.
 
-1. **Store screenshots with captions.** A script composes the existing
-   captures into device frames with one headline each, for every store
-   size, so captions are a text-file change:
-   1. "Know what's safe to spend today" (Home)
-   2. "Add a coffee in three taps" (Smart Add)
-   3. "See what a trip really cost" (Events)
-   4. "Bills, budgets, goals, one plan" (Plan)
-   5. "Your money stays on your phone" (Accounts)
-2. **Localized store listings** (title, subtitle, description, captions) in
-   the ten largest locales. Fifty in-app locales is an asset almost no
-   competitor matches; listings are where it shows up in search.
-3. **Rating prompt**, native, once, after a success moment (first month
-   Home says "On track"). Ratings move search position most at this size.
-4. **Onboarding → first minute.** "Try with sample data" at the end of
-   onboarding (one tap into the Demo profile); a three-step guided card on
-   the empty Home (add income, add a bill, log a purchase) that ticks off
-   and disappears.
-5. **Listing copy**: keywords in title/subtitle, Events and Split in the
-   description, first two screenshots carry the message.
-6. **Community posts** where people compare finance apps (personal-finance
+Done with 1.3.0: captioned screenshots (eight per language, composed by
+`scripts/store-shots.py`), localized listings in twelve languages, and the
+listing copy rewritten around search terms. Left:
+
+1. **Rating prompt** — in 1.4.
+2. **Onboarding → first minute** — in 1.4.
+3. **Community posts** where people compare finance apps (personal-finance
    and privacy communities): "no accounts, no tracking, works offline" is
    what gets asked for there.
 
@@ -123,7 +99,8 @@ wait for 1,000:
 - **Written reviews**: five of them say more than any install count.
 
 Milestones: 100 installs/month → read retention and fix the first minute;
-1,000 installs/month → the growth levers worked, start the paywall work.
+1,000 installs/month → the growth levers worked; look at what converts to
+Flow Pro.
 
 ## Monetisation model
 
@@ -205,6 +182,17 @@ twice there (Spain, Mexico). Machine translations need a fluent read.
 - Caps on accounts, bills or categories as a paywall.
 
 ## Done recently
+
+- 1.3.0 (live on iOS 2026-12, Play closed track 2026-11-28): Flow Pro
+  (expo-iap, 9.99 one-time; gates on themes, Split, events beyond one, PDF,
+  third profile, widgets; paywall with Restore; grandfathering for events
+  and PDF), home screen widgets (Safe to spend small/medium/large, lock
+  screen on iOS, Quick add), the Home widget nudge card, colour themes
+  (Mint, Graphite, Ink, Espresso, each dark and light), Split as a slim row
+  above the category grid, keyboard dismissal audit, camera as optional
+  hardware, R8 minification + resource shrinking, the Flow Demo build
+  (`scripts/build-demo-apk.sh`), and store listings with captioned
+  screenshots in twelve languages.
 
 - 1.2.0: Events / trips, Plan month navigation, TestFlight feedback fixes
   (iOS date picker, onboarding keyboard, backup restore keeping categories,
