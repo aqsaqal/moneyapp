@@ -59,6 +59,13 @@ Platform work:
   and rotating the S26. Rides along with the SDK upgrade's full
   run-through of every screen.
 
+Last, and only when Saken says to start it:
+
+- Release work for 1.4: version and build number bump, the AAB and the iOS
+  archive, store listings and What's New, upload and submit on both
+  stores (steps in `docs/release-playbook.md`). Nothing here starts on its
+  own; everything above is finished and tested first.
+
 ## Later
 
 - Sync and household sharing, end-to-end encrypted. The subscription anchor;
