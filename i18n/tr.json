@@ -785,5 +785,6 @@
   "guide.demo.body": "Her şeyin nasıl çalıştığını görmen için iki yıllık uydurma kayıt.",
   "guide.demo.cta": "Kendi verilerimle başla",
   "me.share": "{app} uygulamasını paylaş",
-  "me.share.message": "Paramı {app} ile takip ediyorum. Hesap gerekmez, çevrimdışı çalışır: {url}"
+  "me.share.message": "Paramı {app} ile takip ediyorum. Hesap gerekmez, çevrimdışı çalışır: {url}",
+  "recurring.dayField": "Ayın günü"
 }

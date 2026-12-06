@@ -786,5 +786,6 @@
   "guide.demo.body": "Dos años de movimientos inventados para que veas cómo funciona todo.",
   "guide.demo.cta": "Empezar con mis propios datos",
   "me.share": "Compartir {app}",
-  "me.share.message": "Llevo mis cuentas con {app}. Sin registro y funciona sin conexión: {url}"
+  "me.share.message": "Llevo mis cuentas con {app}. Sin registro y funciona sin conexión: {url}",
+  "recurring.dayField": "Día del mes"
 }

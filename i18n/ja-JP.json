@@ -786,5 +786,6 @@
   "guide.demo.body": "使い方がわかるように、2年分の架空の記録を入れています。",
   "guide.demo.cta": "自分のデータで始める",
   "me.share": "{app}を共有",
-  "me.share.message": "{app}で家計を管理しています。登録不要、オフラインで使えます：{url}"
+  "me.share.message": "{app}で家計を管理しています。登録不要、オフラインで使えます：{url}",
+  "recurring.dayField": "毎月の日付"
 }

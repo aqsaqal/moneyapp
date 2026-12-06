@@ -786,5 +786,6 @@
   "guide.demo.body": "어떻게 작동하는지 볼 수 있도록 2년치 가상 기록을 넣었습니다.",
   "guide.demo.cta": "내 데이터로 시작하기",
   "me.share": "{app} 공유",
-  "me.share.message": "저는 {app}으로 돈을 관리해요. 가입 없이 오프라인에서도 됩니다: {url}"
+  "me.share.message": "저는 {app}으로 돈을 관리해요. 가입 없이 오프라인에서도 됩니다: {url}",
+  "recurring.dayField": "매월 날짜"
 }

@@ -785,5 +785,6 @@
   "guide.demo.body": "Dua tahun catatan rekaan agar Anda bisa melihat cara kerjanya.",
   "guide.demo.cta": "Mulai dengan data saya sendiri",
   "me.share": "Bagikan {app}",
-  "me.share.message": "Saya mencatat keuangan dengan {app}. Tanpa akun, bisa offline: {url}"
+  "me.share.message": "Saya mencatat keuangan dengan {app}. Tanpa akun, bisa offline: {url}",
+  "recurring.dayField": "Tanggal"
 }

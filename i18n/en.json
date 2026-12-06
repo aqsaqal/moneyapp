@@ -794,5 +794,6 @@
   "guide.demo.body": "Two years of made-up entries, so you can see how everything works.",
   "guide.demo.cta": "Start with my own data",
   "me.share": "Share {app}",
-  "me.share.message": "I track my money with {app}. No account, works offline: {url}"
+  "me.share.message": "I track my money with {app}. No account, works offline: {url}",
+  "recurring.dayField": "Day of the month"
 }

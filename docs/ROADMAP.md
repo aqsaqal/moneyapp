@@ -45,15 +45,23 @@ First minute and ratings:
     data in German and dollars, back to the own profile at 0 of 4; adding
     an account ticks the first row and unlocks the rest; the income row
     opens "new recurring income" on Plan.
-  - Not checked: the bill and purchase rows ticking, and the card
-    retiring itself at 4 of 4.
+    Then a bill, a purchase and an income, each from its row: 3 of 4,
+    then the card retires itself.
+  - Open: after adding a recurring income the hero still says "Set your
+    income", because it counts income received this month, not income
+    expected. The card and the hero disagree until the income is marked
+    received. Not changed.
   - Changed on the way: the Demo profile always uses USD (its amounts were
     relabelled with the currency picked in onboarding); onboarding finish
     runs once; the Demo profile is rebuilt when the app language differs
     from the one it was seeded in.
 - Rating prompt, native, once: two weeks after first run, ten or more
   entries this month, Home on track, not in the Demo profile.
-  - Not checked: cannot be shown on demand; the OS decides. Code only.
+  - Seen working: iOS simulator, requested through the dev controller
+    (`rating:ask`): the system "Enjoying Flow?" sheet appears and the
+    asked flag is set.
+  - Not checked: the timing rule firing by itself after two weeks, and
+    Android (Play shows its sheet only to installs that came from Play).
 - Share Flow: Settings → About, system share sheet with the store link.
   - Seen working: S26 demo build, Expo 58.1.1: the row opens Android's
     share chooser; Back returns to Settings.
@@ -73,10 +81,14 @@ Platform work:
   - Seen working, Android: S26 demo build (release, R8 on): opens over the
     old install with its data intact, Recreate demo profile, the four
     tabs, charts, add an expense, swipe to delete.
-  - Not checked: purchases and Restore (store builds only), widgets on
-    both platforms, receipt scanning, notifications, PDF export, the
-    islamic flavor, the launch screen (its config moved to the
-    expo-splash-screen plugin), an iPhone in the hand.
+    Also on the S26: notifications (permission, one bill reminder
+    scheduled), the PDF month report with Pro on (handed to the share
+    sheet; without Pro the paywall opens), and "Add widget" from Home
+    (the launcher's pin dialog, the Safe to spend widget placed).
+  - Not checked: purchases and Restore (store builds only), how the
+    widgets look (Android: on the owner's home screen; iOS: not placed),
+    the PDF's contents, receipt scanning (needs the camera or a photo), an
+    iPhone in the hand. The islamic flavor was skipped on request.
   - Changed on the way: Nitro modules / MMKV / expo-iap updated (startup
     crash); victory-native 44 on the renamed `react-native-skia` (area
     charts threw); onboarding is rendered in place of the navigator

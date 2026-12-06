@@ -114,7 +114,7 @@ const config: ExpoConfig = {
     './plugins/withOptionalCamera',
     'expo-router',
     // Launch screen (the top-level `splash` field is gone from the config type).
-    ['expo-splash-screen', { image: SPLASH_ICON, imageWidth: 200, resizeMode: 'contain', backgroundColor: SPLASH_BG }],
+    ['expo-splash-screen', { image: SPLASH_ICON, imageWidth: 360, resizeMode: 'contain', backgroundColor: SPLASH_BG }],
     'expo-font',
     'expo-sqlite',
     'expo-notifications',

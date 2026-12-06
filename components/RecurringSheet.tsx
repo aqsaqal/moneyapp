@@ -210,7 +210,7 @@ export function RecurringSheet({ visible, recurring, defaultType, onClose }: Rec
           />
 
           <View style={styles.field}>
-            <Text style={styles.fieldLabel}>{t('recurring.dayOfMonth')}</Text>
+            <Text style={styles.fieldLabel}>{t('recurring.dayField')}</Text>
             <TextInput
               value={day}
               onChangeText={setDay}

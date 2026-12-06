@@ -786,5 +786,6 @@
   "guide.demo.body": "两年的虚构记录，让你看看一切如何运作。",
   "guide.demo.cta": "用我自己的数据开始",
   "me.share": "分享 {app}",
-  "me.share.message": "我用 {app} 记账。无需注册，离线可用：{url}"
+  "me.share.message": "我用 {app} 记账。无需注册，离线可用：{url}",
+  "recurring.dayField": "每月几号"
 }

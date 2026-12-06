@@ -65,6 +65,11 @@ function ScreenshotController() {
             if (demo && demo.id !== P.getActiveProfileId()) P.switchActiveProfile(demo.id);
             console.log(`[screenshot-ctl] demo rebuilt → ${JSON.stringify(r)}`);
           }
+          else if (txt === 'rating:ask') {
+            // Request the native rating sheet now, ignoring the timing rules.
+            // eslint-disable-next-line @typescript-eslint/no-require-imports
+            void (require('@/utils/rating') as typeof import('@/utils/rating')).askForRating();
+          }
           else if (txt.startsWith('onboarding:')) {
             // onboarding:skip | onboarding:demo — finish onboarding from its last step.
             // eslint-disable-next-line @typescript-eslint/no-require-imports

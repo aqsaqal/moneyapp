@@ -786,5 +786,6 @@
   "guide.demo.body": "Dois anos de lançamentos fictícios para você ver como tudo funciona.",
   "guide.demo.cta": "Começar com meus próprios dados",
   "me.share": "Compartilhar {app}",
-  "me.share.message": "Eu controlo meu dinheiro com o {app}. Sem cadastro e funciona offline: {url}"
+  "me.share.message": "Eu controlo meu dinheiro com o {app}. Sem cadastro e funciona offline: {url}",
+  "recurring.dayField": "Dia do mês"
 }
