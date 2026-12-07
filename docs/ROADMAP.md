@@ -1,7 +1,7 @@
 # Flow roadmap
 
 Living document. Dates are when a decision was made, not promises.
-Last updated 2026-12-06.
+Last updated 2026-12-07.
 
 ## Status — 1.3.0
 
@@ -9,15 +9,15 @@ Last updated 2026-12-06.
   (`flow_pro_lifetime`, non-consumable) is approved. 1.2 never went live.
 - Play: release 5 (1.3.0) and the twelve-language listing were published
   to the closed track on 2026-11-28. Product `flow_pro_lifetime` is active.
-- Play production access: applied 2026-12-06, after the 14-day closed test
-  (15 testers through Testers Community, no crashes or bugs reported).
-  Google answers by email, usually within 7 days. Keep the closed test
-  running until then.
+- Play production access: applied 2026-12-06, granted 2026-12-07 (closed
+  test: 15 testers through Testers Community, no crashes or bugs
+  reported). The production track is still empty.
 
 Waiting on:
 
-- Google's approval, then promote release 5 to production. Releases after
-  that go straight to production.
+- The first production release on Play: release 5 (1.3.0) promoted from
+  the closed track, or 1.4 directly. Releases after that go straight to
+  production.
 - A real purchase and Restore on both stores (App Store live build; Play
   as a license tester).
 - A fluent read of the machine-translated listings, Russian and Kazakh
