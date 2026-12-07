@@ -13,18 +13,21 @@ Last updated 2026-12-07.
   test: 15 testers through Testers Community, no crashes or bugs
   reported). Release 5 (1.3.0) was promoted to production with full
   rollout, all countries and release notes in twelve languages, and sent
-  for review on 2026-12-07. Managed publishing is off: it goes public
-  when Google approves.
+  for review on 2026-12-07. It was published the same day: the
+  production track shows release 5 (1.3.0) active in 178 countries.
+  Releases from now on go straight to production.
+- Play trader status: the developer account was declared a trader on
+  2026-12-07 (legal name, address, email and phone are public on Play).
+  Flow's app-level confirmation, with the Terms of Service link, was
+  saved the same day and is in Google's review.
 
 Waiting on:
 
-- Google's review of the production release; then check the public Play
-  page. Releases after that go straight to production.
+- Google's review of Flow's app-level trader declaration.
 - A real purchase and Restore on both stores (App Store live build; Play
   as a license tester).
 - A fluent read of the machine-translated listings, Russian and Kazakh
   first.
-- Google trader-status declaration (due Feb 2027).
 
 ## Next build — 1.4, early 2027
 
