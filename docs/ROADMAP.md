@@ -11,13 +11,15 @@ Last updated 2026-12-07.
   to the closed track on 2026-11-28. Product `flow_pro_lifetime` is active.
 - Play production access: applied 2026-12-06, granted 2026-12-07 (closed
   test: 15 testers through Testers Community, no crashes or bugs
-  reported). The production track is still empty.
+  reported). Release 5 (1.3.0) was promoted to production with full
+  rollout, all countries and release notes in twelve languages, and sent
+  for review on 2026-12-07. Managed publishing is off: it goes public
+  when Google approves.
 
 Waiting on:
 
-- The first production release on Play: release 5 (1.3.0) promoted from
-  the closed track, or 1.4 directly. Releases after that go straight to
-  production.
+- Google's review of the production release; then check the public Play
+  page. Releases after that go straight to production.
 - A real purchase and Restore on both stores (App Store live build; Play
   as a license tester).
 - A fluent read of the machine-translated listings, Russian and Kazakh
