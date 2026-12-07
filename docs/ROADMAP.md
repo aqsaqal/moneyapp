@@ -121,6 +121,22 @@ Platform work:
     bar and swipe rows moved to the new APIs; Gradle memory raised in the
     build scripts; the simulator build works again (`SCREENSHOT_SIM=1`).
 
+- Play's two "actions recommended" on release 5 (1.3.0), seen in the
+  console on 2026-12-07:
+  - R8 optimization. Play listed three gaps. Resource shrinking was off
+    by accident: the build scripts appended the Jetifier line to a
+    `gradle.properties` with no final newline, which joined two settings
+    into one (fixed in both scripts, 2026-12-07). "Optimization isn't
+    enabled" and "Android Gradle plugin 9" should both be answered by SDK
+    58 (the optimize preset, AGP 9.2.1).
+  - Deprecated edge-to-edge APIs (status and navigation bar colours,
+    Android 15). The calls come from React Native, Material and
+    expo-image-picker, not from Flow's code. SDK 58 may clear some.
+  - Not checked: both are confirmed only when Play analyses the 1.4
+    bundle. Before that, check `gradle.properties` after the next Android
+    build and try the demo build again, because shrinking was never
+    really on in the builds tested so far.
+
 Last, and only when Saken says to start it:
 
 - Release work for 1.4: version and build number bump, the AAB and the iOS

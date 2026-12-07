@@ -44,7 +44,7 @@ echo "sdk.dir=$ANDROID_HOME" > android/local.properties
 sed -i '' 's/^org.gradle.jvmargs=.*/org.gradle.jvmargs=-Xmx4096m -XX:MaxMetaspaceSize=1536m/' android/gradle.properties
 # Phase 7 carryover: @react-native-voice/voice still ships pre-AndroidX deps.
 grep -q '^android.enableJetifier=' android/gradle.properties || \
-  echo 'android.enableJetifier=true' >> android/gradle.properties
+  printf '\nandroid.enableJetifier=true\n' >> android/gradle.properties
 
 source "$ROOT/scripts/android-signing.sh"
 inject_release_signing android/app/build.gradle
