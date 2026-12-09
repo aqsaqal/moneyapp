@@ -14,11 +14,14 @@ export function dayStr(d: Date | number | string, locale?: string): string {
   const yesterday = new Date();
   yesterday.setDate(yesterday.getDate() - 1);
 
-  if (dt.toDateString() === today.toDateString()) return 'Today';
-  if (dt.toDateString() === yesterday.toDateString()) return 'Yesterday';
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { t } = require('@/utils/i18n') as typeof import('@/utils/i18n');
+  const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+  if (dt.toDateString() === today.toDateString()) return cap(t('date.today'));
+  if (dt.toDateString() === yesterday.toDateString()) return cap(t('date.yesterday'));
 
   try {
-    return dt.toLocaleDateString(locale, { month: 'short', day: 'numeric' });
+    return dt.toLocaleDateString(locale ?? kvLocale(), { month: 'short', day: 'numeric' });
   } catch {
     return dt.toLocaleDateString('en', { month: 'short', day: 'numeric' });
   }

@@ -85,11 +85,14 @@ First minute and ratings:
   changes, and once a minute while it is open.
   - Seen working: iOS simulator: an entry due 45 seconds ahead moved the
     balance within the minute, no restart.
+  - Seen working: S26 demo build (2026-12-09): a 3.00 expense dated two
+    and a half minutes ahead left the balance at 7.00; with the app left
+    open on Accounts it read 10.00 after the time passed, no restart.
 - Launch screen: the logo is drawn on a transparent square, so the darker
   tile behind it is gone (both flavors' images regenerated).
   - Seen working: iOS simulator: the logo on the plain launch background.
-  - Not checked: the Android launch screen (the app opens too fast to
-    capture).
+  - Seen working: S26 demo build, from a screen recording of a cold
+    start: the green mark on the plain dark background, no tile.
 - Considered and left out: a confirmation on Android Back from Home.
   Testers suggested it; it goes against the platform's own behaviour and
   nothing is lost on exit, since every entry is saved as it is made.
@@ -132,10 +135,17 @@ Platform work:
   - Deprecated edge-to-edge APIs (status and navigation bar colours,
     Android 15). The calls come from React Native, Material and
     expo-image-picker, not from Flow's code. SDK 58 may clear some.
-  - Not checked: both are confirmed only when Play analyses the 1.4
-    bundle. Before that, check `gradle.properties` after the next Android
-    build and try the demo build again, because shrinking was never
-    really on in the builds tested so far.
+  - Seen working: demo build of 2026-12-09 with the two settings on
+    separate lines; the log shows R8 and the shrunk-resources step. On
+    the S26 it opens over the old data; Home, Activity, Plan, Accounts
+    and Settings show their icons, fonts and the Home chart.
+  - Not checked: Play's own verdict, which comes only when it analyses
+    the 1.4 bundle.
+- Fixed: Activity's day headers said "Today", "Yesterday" and "Dec 6" in
+  English in every language (also in 1.3.0). They now use the app
+  language.
+  - Seen working: iOS simulator in German: "6. DEZ.". The "today" label
+    itself was not on screen (the sample data had no entry for today).
 
 Last, and only when Saken says to start it:
 
