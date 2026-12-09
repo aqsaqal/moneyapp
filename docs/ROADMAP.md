@@ -159,8 +159,11 @@ Release work, started on Saken's word on 2026-12-09:
   review 2026-12-10. Managed publishing is off, so it goes live on
   approval.
 - App Store: version 1.4 created with What's New in twelve languages,
-  the 1.3 screenshots, new review notes and build 6 attached. Waiting
-  for Saken's "Add for Review" and "Submit for Review".
+  the 1.3 screenshots, new review notes and build 6 attached. Submitted
+  by Saken on 2026-12-10; state "Waiting for Review". It releases
+  automatically after approval.
+- Waiting on: both reviews. Then check the live builds, update "Status"
+  at the top, and add what was learned to the playbook.
 
 The original entry:
 
