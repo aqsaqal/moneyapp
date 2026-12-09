@@ -1,35 +1,39 @@
 # Flow roadmap
 
 Living document. Dates are when a decision was made, not promises.
-Last updated 2026-12-07.
+Last updated 2026-12-10.
 
-## Status — 1.3.0
+## Status — 1.4.0
 
-- iOS: 1.3 (build 5) is live on the App Store; the Flow Pro purchase
-  (`flow_pro_lifetime`, non-consumable) is approved. 1.2 never went live.
-- Play: release 5 (1.3.0) and the twelve-language listing were published
-  to the closed track on 2026-11-28. Product `flow_pro_lifetime` is active.
-- Play production access: applied 2026-12-06, granted 2026-12-07 (closed
-  test: 15 testers through Testers Community, no crashes or bugs
-  reported). Release 5 (1.3.0) was promoted to production with full
-  rollout, all countries and release notes in twelve languages, and sent
-  for review on 2026-12-07. It was published the same day: the
-  production track shows release 5 (1.3.0) active in 178 countries.
-  Releases from now on go straight to production.
+- Flow 1.4 (iOS build 6, Android version code 6) is live on both stores,
+  as reported by Saken on 2026-12-10. The live builds were not opened to
+  confirm, at his request.
+- iOS: submitted 2026-12-10, released automatically on approval. The
+  Flow Pro purchase (`flow_pro_lifetime`, non-consumable) was approved
+  with 1.3.
+- Play: production, full rollout, all countries, submitted 2026-12-10.
+  Production access was granted 2026-12-07 (closed test: 15 testers
+  through Testers Community); 1.3.0 was the first production release
+  that day. Releases go straight to production; the internal track is
+  for checking a store build on the S26 first.
 - Play trader status: the developer account was declared a trader on
   2026-12-07 (legal name, address, email and phone are public on Play).
   Flow's app-level confirmation, with the Terms of Service link, was
-  saved the same day and is in Google's review.
+  saved the same day.
 
 Waiting on:
 
-- Google's review of Flow's app-level trader declaration.
-- A real purchase and Restore on both stores (App Store live build; Play
-  as a license tester).
 - A fluent read of the machine-translated listings, Russian and Kazakh
   first.
+- Play's verdict on the two recommendations (R8, edge-to-edge) for
+  bundle 6. The deprecated edge-to-edge calls are still in the build
+  (React Native, expo-image-picker and three library classes), so that
+  one is expected to stay.
+- Not checked in 1.4: receipt scanning with the camera, iOS widgets, the
+  PDF report's contents, the rating prompt firing by itself, a real
+  iPhone.
 
-## Next build — 1.4, early 2027
+## Released — 1.4 (2026-12-10)
 
 Work is on branch `dev` (`sdk-58` was merged into it; the two are the
 same).
@@ -162,8 +166,7 @@ Release work, started on Saken's word on 2026-12-09:
   the 1.3 screenshots, new review notes and build 6 attached. Submitted
   by Saken on 2026-12-10; state "Waiting for Review". It releases
   automatically after approval.
-- Waiting on: both reviews. Then check the live builds, update "Status"
-  at the top, and add what was learned to the playbook.
+- Both went live; Saken reported it on 2026-12-10.
 
 The original entry:
 

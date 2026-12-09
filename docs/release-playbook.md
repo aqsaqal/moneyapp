@@ -389,3 +389,33 @@ Playwright MCP works for everything up to the final submit:
 - [ ] Listings and screenshots in all twelve languages (section 6a) when the text or screens changed.
 - [ ] Push the release commits.
 - [ ] Update `docs/ROADMAP.md`.
+
+## 9. Learned on 1.4 (2026-12)
+
+- Upload one store at a time. The iOS upload died with "The network
+  connection was lost" while the 148 MB bundle was going to Play through
+  the browser, and the Play upload crawled until the other stopped. The
+  archive is kept, so only `-exportArchive` has to be run again.
+- A promoted release keeps its bundle and its release notes: internal
+  track → Promote release → Production gives a ready draft. Next, then
+  Save, puts it on Publishing overview, where the owner submits it.
+- A new App Store version copies every localization and screenshot set
+  from the one before. Only What's New, the build and the review notes
+  need touching; all three can be set through the `iris/v1` API
+  (`appStoreVersions`, `appStoreVersionLocalizations`,
+  `appStoreReviewDetails`, `appStoreVersions/<id>/relationships/build`).
+- Apple took 23 minutes to process the build this time.
+- Prebuild writes `android/gradle.properties` without a final newline.
+  Anything a script appends must start with one, or it joins the last
+  setting (this silently switched resource shrinking off up to 1.3.0).
+  After a build, `grep enableShrinkResources android/gradle.properties`
+  should print the line alone.
+- Play's edge-to-edge recommendation can be checked before upload:
+  `dexdump -d` on the release APK's dex files and grep for
+  `Landroid/view/Window;.setStatusBarColor` and `setNavigationBarColor`.
+- Trader status has two parts: the account declaration (owner, with a
+  verified phone) and a per-app confirmation under App content, which
+  takes the Terms of Service link.
+- Read new strings with a second, independent reader before building;
+  the fixes have to be inside the bundle. Translate What's New and the
+  release notes at the same time, they are not in the build.
