@@ -155,9 +155,17 @@ Added 2026-12-09. Starts after 1.4 is released.
   the rest.
 - Arabic, the thirteenth language, on top of that: app strings, both
   store listings and a set of captioned screenshots. Machine translation
-  only, like the other twelve (decided 2026-12-09). Still to decide:
-  Western digits (123) or Arabic-Indic (١٢٣), and where the currency
-  sits.
+  only, like the other twelve (decided 2026-12-09).
+  - Digits: Western (123) everywhere, in Arabic and Urdu alike (decided
+    2026-12-09). Banking apps in the Gulf mostly do this, North Africa
+    uses them anyway, and the number pad, typed amounts and CSV export
+    then need no second digit set. In code: format with the locale's
+    `-u-nu-latn` variant, since plain `ar` gives Arabic-Indic digits in
+    several countries.
+  - Currency: where the language puts it, which is after the amount
+    with the currency's own symbol (100.00 ر.س), the same locale
+    formatting the other languages get. Settings → currency format
+    already lets a user choose the other order.
 - Urdu, the fourteenth, after Arabic: the layout work is shared, so it
   is translation, listings and screenshots. Machine translation only.
   Expected return is small (many Urdu speakers use English phones;
