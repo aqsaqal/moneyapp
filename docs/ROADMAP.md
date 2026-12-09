@@ -7,7 +7,7 @@ Last updated 2026-12-10.
 
 - Flow 1.4 (iOS build 6, Android version code 6) is live on both stores,
   as reported by Saken on 2026-12-10. The live builds were not opened to
-  confirm, at his request.
+  confirm, at their request.
 - iOS: submitted 2026-12-10, released automatically on approval. The
   Flow Pro purchase (`flow_pro_lifetime`, non-consumable) was approved
   with 1.3.
