@@ -786,6 +786,6 @@
   "guide.demo.body": "Deux ans d'opérations fictives pour voir comment tout fonctionne.",
   "guide.demo.cta": "Commencer avec mes propres données",
   "me.share": "Partager {app}",
-  "me.share.message": "Je suis mes dépenses avec {app}. Sans compte, fonctionne hors ligne : {url}",
+  "me.share.message": "Je gère mon argent avec {app}. Sans compte, fonctionne hors ligne : {url}",
   "recurring.dayField": "Jour du mois"
 }
