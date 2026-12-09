@@ -147,7 +147,22 @@ Platform work:
   - Seen working: iOS simulator in German: "6. DEZ.". The "today" label
     itself was not on screen (the sample data had no entry for today).
 
-Last, and only when Saken says to start it:
+Release work, started on Saken's word on 2026-12-09:
+
+- Version 1.4.0, iOS build 6, Android version code 6. The 1.4 strings had
+  an independent read (fixes in German, French, Korean). What's New and
+  release notes written and translated for all twelve languages.
+  Screenshots kept from 1.3: none of the eight store screens changed.
+- Play: bundle 6 (1.4.0) published to the internal track 2026-12-09 and
+  checked there by Saken from the store install; promoted to production
+  at 100%, all countries, notes in twelve languages, and submitted for
+  review 2026-12-10. Managed publishing is off, so it goes live on
+  approval.
+- App Store: version 1.4 created with What's New in twelve languages,
+  the 1.3 screenshots, new review notes and build 6 attached. Waiting
+  for Saken's "Add for Review" and "Submit for Review".
+
+The original entry:
 
 - Release work for 1.4: version and build number bump, the AAB and the iOS
   archive, store listings and What's New, upload and submit on both
