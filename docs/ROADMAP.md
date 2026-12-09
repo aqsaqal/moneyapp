@@ -154,13 +154,13 @@ Added 2026-12-09. Starts after 1.4 is released.
   right-to-left on the simulator and count what breaks; that count sizes
   the rest.
 - Arabic, the thirteenth language, on top of that: app strings, both
-  store listings and a set of captioned screenshots. To decide with a
-  fluent reader: Western digits (123) or Arabic-Indic (١٢٣), where the
-  currency sits, and money wording that does not read as translated. Not
-  released on a machine translation alone.
+  store listings and a set of captioned screenshots. Machine translation
+  only, like the other twelve (decided 2026-12-09). Still to decide:
+  Western digits (123) or Arabic-Indic (١٢٣), and where the currency
+  sits.
 - Urdu, the fourteenth, after Arabic: the layout work is shared, so it
-  is translation, listings and screenshots. Same rule about a fluent
-  read. Expected return is small (many Urdu speakers use English phones;
+  is translation, listings and screenshots. Machine translation only.
+  Expected return is small (many Urdu speakers use English phones;
   few purchases from Pakistan); it is here because it is cheap once
   right-to-left works.
 - Both languages for Amanah as well, when that flavor is next built.
