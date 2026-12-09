@@ -31,8 +31,8 @@ Waiting on:
 
 ## Next build — 1.4, early 2027
 
-Work is on branch `sdk-58` (the three features were written on `dev`
-first; the branch carries them plus the SDK upgrade).
+Work is on branch `dev` (`sdk-58` was merged into it; the two are the
+same).
 
 First minute and ratings:
 
