@@ -25,10 +25,12 @@ Waiting on:
 
 - A fluent read of the machine-translated listings, Russian and Kazakh
   first.
-- Play's verdict on the two recommendations (R8, edge-to-edge) for
-  bundle 6. The deprecated edge-to-edge calls are still in the build
-  (React Native, expo-image-picker and three library classes), so that
-  one is expected to stay.
+- Nothing from Play on bundle 6: the R8 recommendation is gone (reported
+  by Saken, 2026-12-10), so resource shrinking, the optimize preset and
+  AGP 9 answered it. The edge-to-edge one remains, as expected: the
+  deprecated calls are in React Native, expo-image-picker and three
+  library classes, not in Flow's code. Nothing to do until those
+  libraries change.
 - Not checked in 1.4: receipt scanning with the camera, iOS widgets, the
   PDF report's contents, the rating prompt firing by itself, a real
   iPhone.
