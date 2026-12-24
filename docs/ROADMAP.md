@@ -212,14 +212,16 @@ Bugs:
     fixes (owner, 2026-12-25); S26 demo build: down three places, back up
     with a sideways drift, order kept after reopening and the same in the
     category grid; account order too.
-  - Not checked: tab order, pinned categories, by hand.
+  - Seen working: S26 demo build: tab order, and rows dragged across the
+    pinned group (they gain or lose the pin; the grid follows).
 - Add screen: the numpad jumped on the first digit, because the Split
   link appeared then, and again when the over-budget line did. Split is
   now always there and the warning takes the budget line's place.
   - Seen working: iOS simulator, normal and very large text, and the S26
     demo build: same numpad position from 0 to 1,000,000 with the warning
     showing.
-  - Not checked: accounts in another currency.
+  - Seen working: S26 demo build: an amount in euros on a dollar account,
+    from 0 to 5,555,555.
 - Transfer opened with the same account on both sides when started from
   the first swipe button of some accounts, and could not be saved. It now
   picks another account.
@@ -234,8 +236,13 @@ Screens:
   - Seen working: S26 demo build: total 100, a bar dragged to 39 and 67.
 - Add screen: one action row under the amount (date, Note, Split,
   Camera) in place of the note field. A note that exists shows its text,
-  because notes drive the category suggestions. The event selector needs
-  a place in it.
+  because notes drive the category suggestions. The event selector keeps
+  its own line under the row, and only shows when there are events.
+  - Seen working: iOS simulator: expense, transfer, with a note, German;
+    S26 demo build: typing a note.
+  - Not checked: Camera and Split from the new row, a scheduled date in a
+    long language. With a second currency, an event and a note all
+    showing, the last numpad rows need a scroll on the S26.
 - Activity: an arc with total expenses inside, income, percent left and
   spend per day below. Measured against expected income, since Flow has
   no overall monthly budget. No second ring: it would repeat the arc.

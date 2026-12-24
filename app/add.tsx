@@ -322,6 +322,12 @@ export default function AddScreen() {
   const [fromAcct, setFromAcct] = useState<string>(
     prefill?.accountId ?? accounts[0]?.id ?? 'cash',
   );
+  const [noteOpen, setNoteOpen] = useState(false);
+  const noteRef = React.useRef<React.ComponentRef<typeof TextInput>>(null);
+  const openNote = () => {
+    setNoteOpen(true);
+    noteRef.current?.focus();
+  };
   // The amount row's height follows the system font size.
   const { fontScale } = useWindowDimensions();
   // Never the From account: a transfer to itself cannot be saved, and
@@ -862,28 +868,72 @@ export default function AddScreen() {
             </View>
           );
         })()}
-        {/* Date — small grey text directly under the amount. Always
-            visible; tap (or the 📅 key in the numpad's right column)
-            to open the picker. Day matters for analytics, budgets,
-            and the day-grouped Activity list. */}
+        {/* One row under the amount: the date, then Note, Split and the
+            receipt camera. The date also opens from the 📅 numpad key; it
+            matters for analytics, budgets and the day-grouped Activity
+            list, so it is always readable here. */}
         {(() => {
           const diff = daysDiff(Date.now(), txDate);
           // Tone: future = amber (scheduled, draws attention); past
           // = accent (intentional backdate is fine); today = neutral.
           const tone =
-            diff > 0 ? '#F59E0B' : diff < 0 ? theme.accent : theme.text3;
+            diff > 0 ? '#F59E0B' : diff < 0 ? theme.accent : theme.text2;
           return (
-            <Pressable
-              onPress={() => setDatePickerOpen(true)}
-              accessibilityRole="button"
-              accessibilityLabel={`Date ${txDate.toDateString()}, tap to change`}
-              hitSlop={8}
-            >
-              <Text style={[styles.dateInlineText, { color: tone }]}>
-                {relativeDayLabel(txDate, locale)}
-                {diff > 0 ? ` · ${t('activity.scheduled')}` : ''}
-              </Text>
-            </Pressable>
+            <View style={styles.actionRow}>
+              <Pressable
+                onPress={() => setDatePickerOpen(true)}
+                accessibilityRole="button"
+                accessibilityLabel={`Date ${txDate.toDateString()}, tap to change`}
+                hitSlop={8}
+                style={styles.actionDate}
+              >
+                <MaterialCommunityIcons name="calendar-blank-outline" size={16} color={tone} />
+                <Text style={[styles.actionDateText, { color: tone }]} numberOfLines={2}>
+                  {relativeDayLabel(txDate, locale)}
+                  {diff > 0 ? ` · ${t('activity.scheduled')}` : ''}
+                </Text>
+              </Pressable>
+              <Pressable
+                onPress={openNote}
+                style={[styles.actionChip, !!note && styles.actionChipOn]}
+                accessibilityRole="button"
+                accessibilityLabel={t('add.notePlaceholder')}
+              >
+                <MaterialCommunityIcons name="square-edit-outline" size={16} color={note ? theme.accent : theme.text2} />
+                <Text style={[styles.actionChipText, !!note && { color: theme.accent }]} numberOfLines={1} maxFontSizeMultiplier={1.3}>
+                  {t('add.notePlaceholder')}
+                </Text>
+              </Pressable>
+              {/* Split: "this much, roughly across these categories" — swaps
+                  this modal for the Split screen, carrying amount + account.
+                  There with or without an amount: Split asks for a total. */}
+              {mode === 'expense' && !isEditing && (
+                <Pressable
+                  onPress={() => {
+                    if (!canUse('split')) { router.push('/paywall?feature=split' as never); return; }
+                    router.replace({
+                      pathname: '/split',
+                      params: { prefill: encodePrefill({ amount: parseFloat(amount) || 0, accountId: effectiveAcct }) },
+                    } as never);
+                  }}
+                  style={styles.actionChip}
+                  accessibilityRole="button"
+                  accessibilityLabel={t('add.split')}
+                >
+                  <MaterialCommunityIcons name="call-split" size={16} color={theme.text2} />
+                  <Text style={styles.actionChipText} numberOfLines={1} maxFontSizeMultiplier={1.3}>{t('split.title')}</Text>
+                </Pressable>
+              )}
+              <ReceiptScanButton
+                size={18}
+                style={styles.actionCamera}
+                onScanned={({ amount: a, note: n, receiptUri }) => {
+                  if (a !== null) setAmount(String(a));
+                  if (n) setNote(n);
+                  setDraft((d) => ({ ...d, receiptImagePath: receiptUri }));
+                }}
+              />
+            </View>
           );
         })()}
         {datePickerOpen && (() => {
@@ -942,28 +992,6 @@ export default function AddScreen() {
             />
           );
         })()}
-        {/* Split: "this much, roughly across these categories" — swaps
-            this modal for the Split screen, carrying the amount + account. */}
-        {/* Always there, amount or not (Split asks for a total itself): a
-            row that appears with the first digit pushes the numpad down. */}
-        {mode === 'expense' && !isEditing && (
-          <Pressable
-            onPress={() => {
-              if (!canUse('split')) { router.push('/paywall?feature=split' as never); return; }
-              router.replace({
-                pathname: '/split',
-                params: { prefill: encodePrefill({ amount: parseFloat(amount) || 0, accountId: effectiveAcct }) },
-              } as never);
-            }}
-            style={styles.splitLink}
-            hitSlop={6}
-            accessibilityRole="button"
-            accessibilityLabel={t('add.split')}
-          >
-            <MaterialCommunityIcons name="call-split" size={14} color={theme.text3} />
-            <Text style={styles.splitLinkText}>{t('add.split')}</Text>
-          </Pressable>
-        )}
         {/* Events / trips: which event this entry counts under. Hidden
             until the user has at least one event, and for transfers. */}
         {mode !== 'transfer' && allEvents.length > 0 && (() => {
@@ -1023,26 +1051,24 @@ export default function AddScreen() {
           onClose={() => setCurrencyPickerOpen(false)}
         />
 
-        {/* Note input + voice mic. */}
-        <View style={styles.noteRow}>
-          <TextInput
-            value={note}
-            onChangeText={setNote}
-            placeholder={t('add.notePlaceholder')}
-            placeholderTextColor={theme.text3}
-            style={styles.note}
-          />
-          {/* Voice dictation deferred to v1.1+. Component file kept
-              in /components for the relaunch — re-add the import +
-              render here once the speech plugin is back in app.config. */}
-          <ReceiptScanButton
-            onScanned={({ amount: a, note: n, receiptUri }) => {
-              if (a !== null) setAmount(String(a));
-              if (n) setNote(n);
-              setDraft((d) => ({ ...d, receiptImagePath: receiptUri }));
-            }}
-          />
-        </View>
+        {/* The note, once there is one or after tapping Note. Its text stays
+            in view because it drives the category suggestion. */}
+        {(noteOpen || !!note) && (
+          <View style={styles.noteRow}>
+            <TextInput
+              ref={noteRef}
+              value={note}
+              onChangeText={setNote}
+              autoFocus={noteOpen}
+              onFocus={() => setNoteOpen(true)}
+              onBlur={() => setNoteOpen(false)}
+              returnKeyType="done"
+              placeholder={t('add.notePlaceholder')}
+              placeholderTextColor={theme.text3}
+              style={styles.note}
+            />
+          </View>
+        )}
 
         {/* Frequent-merchant chip strip — opts in via Settings. Each
             chip prefills amount/note/account/category. A "More…" chip
@@ -1671,9 +1697,24 @@ const styles = StyleSheet.create({
     borderColor: theme.border,
     overflow: 'hidden',
   },
-  splitLink: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, marginTop: 6 },
-  splitLinkText: { color: theme.text3, fontSize: sizes.xs, fontFamily: font.bodySemi },
-  eventRow: { alignItems: 'center', marginTop: 6 },
+  actionRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  actionDate: { flex: 1, minHeight: 36, flexDirection: 'row', alignItems: 'center', gap: 6 },
+  actionDateText: { flexShrink: 1, fontSize: sizes.sm, fontFamily: font.bodySemi },
+  actionChip: {
+    minHeight: 36,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    paddingHorizontal: 10,
+    borderRadius: radii.md,
+    borderWidth: 1,
+    borderColor: theme.border,
+    backgroundColor: theme.bg2,
+  },
+  actionChipOn: { borderColor: `${theme.accent}88` },
+  actionChipText: { color: theme.text2, fontSize: sizes.xs, fontFamily: font.bodySemi },
+  actionCamera: { borderRadius: radii.md, borderWidth: 1, borderColor: theme.border, backgroundColor: theme.bg2 },
+  eventRow: { alignItems: 'flex-start' },
   eventChip: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -1697,12 +1738,6 @@ const styles = StyleSheet.create({
   },
   datePickerDone: { alignSelf: 'flex-end', paddingHorizontal: spacing.md, paddingVertical: spacing.sm },
   datePickerDoneText: { color: theme.accent, fontSize: sizes.md, fontFamily: font.bodySemi },
-  dateInlineText: {
-    color: theme.text3,
-    fontSize: 12,
-    textAlign: 'center',
-    marginTop: -4,
-  },
   noteRow: {
     flexDirection: 'row',
     alignItems: 'center',
