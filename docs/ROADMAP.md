@@ -342,11 +342,14 @@ above are done and wait for these):
   a tags column in the CSV. Backup format is now version 5: a 1.4 app
   refuses a 1.5 backup and says it is too new.
   - Seen working: iOS simulator: add row, Activity rows and filter,
-    Split, Settings page, edit sheet, paywall; create, merge and backup
-    restore run by a script.
-  - Not checked: by finger, on Android: making a tag from the add screen,
-    editing an entry's tags, rename onto an existing name, delete, the
-    fourth tag without Pro, search by tag, CSV.
+    Split, edit sheet, paywall; backup restore run by a script, also a
+    version 4 backup without tags. S26 demo build, by tapping: making a
+    tag from the add screen, an existing name picks that tag, changing an
+    entry's tags, search, rename onto an existing name, merge, delete,
+    the fourth tag without Pro from both places, the Settings row.
+  - CSV: the query was run on a copy of the sample data; the exported
+    file itself was not opened.
+  - Not checked: "repeat" and saving a Split with tags.
 - Tags and subcategories that already exist stay visible without Pro
   (for example after restoring a backup). Both go into the backup file.
 - Subcategories are not started.

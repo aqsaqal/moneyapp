@@ -3,7 +3,7 @@
 // Names are unique, ignoring case. Creating one that exists picks the
 // existing tag; renaming onto one offers to merge the two.
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Alert, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -33,6 +33,10 @@ export function TagSheet({ visible, tag, onClose, onSaved }: TagSheetProps) {
   const [name, setName] = useState(tag?.name ?? '');
   const [color, setColor] = useState(tag?.color ?? PALETTE[0]);
   const [merging, setMerging] = useState(false);
+  // autoFocus inside a Modal puts the cursor in the field on Android but
+  // leaves the keyboard down; focusing once the window is up opens it.
+  const inputRef = useRef<React.ComponentRef<typeof TextInput>>(null);
+  const focusName = () => { if (!tag) setTimeout(() => inputRef.current?.focus(), 150); };
 
   useEffect(() => {
     if (!visible) return;
@@ -84,7 +88,7 @@ export function TagSheet({ visible, tag, onClose, onSaved }: TagSheetProps) {
   };
 
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent>
+    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose} onShow={focusName} statusBarTranslucent>
       <Pressable style={styles.backdrop} onPress={closeOrDismissKeyboard(onClose)} />
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.kav} pointerEvents="box-none">
         <SafeAreaView style={styles.sheet} edges={['bottom']}>
@@ -100,9 +104,9 @@ export function TagSheet({ visible, tag, onClose, onSaved }: TagSheetProps) {
           </View>
           <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
             <TextInput
+              ref={inputRef}
               value={name}
               onChangeText={setName}
-              autoFocus={!tag}
               maxLength={40}
               placeholder={t('tags.placeholder')}
               placeholderTextColor={theme.text3}
