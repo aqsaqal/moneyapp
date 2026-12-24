@@ -164,6 +164,8 @@
   "add.transfer.to": "ไป",
   "add.fromCategory": "จากหมวด",
   "add.toCategory": "ไปหมวด",
+  "picker.mayGoNegative": "อาจติดลบ",
+  "picker.available": "ใช้ได้",
   "picker.pickAccount": "เลือกบัญชี",
   "picker.pickCategory": "เลือกหมวด",
   "picker.pickCategoryToBudget": "เลือกหมวดเพื่อกำหนดงบ",

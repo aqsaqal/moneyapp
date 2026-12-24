@@ -164,6 +164,8 @@
   "add.transfer.to": "На",
   "add.fromCategory": "З категорії",
   "add.toCategory": "На категорію",
+  "picker.mayGoNegative": "Може піти в мінус",
+  "picker.available": "доступно",
   "picker.pickAccount": "Обери рахунок",
   "picker.pickCategory": "Обери категорію",
   "picker.pickCategoryToBudget": "Обери категорію для бюджету",

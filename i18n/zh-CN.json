@@ -215,6 +215,8 @@
   "add.transfer.to": "至",
   "add.fromCategory": "来自分类",
   "add.toCategory": "至分类",
+  "picker.mayGoNegative": "可能为负",
+  "picker.available": "可用",
   "picker.pickAccount": "选择账户",
   "picker.pickCategory": "选择分类",
   "picker.pickCategoryToBudget": "选择要做预算的分类",

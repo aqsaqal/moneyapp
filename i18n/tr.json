@@ -236,6 +236,8 @@
   "common.new": "Yeni",
   "common.next": "Sıradaki",
   "common.back": "Geri",
+  "picker.mayGoNegative": "Eksiye düşebilir",
+  "picker.available": "kullanılabilir",
   "picker.pickAccount": "Hesap seç",
   "picker.pickCategory": "Kategori seç",
   "picker.pickCategoryToBudget": "Bütçe için kategori seç",

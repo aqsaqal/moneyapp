@@ -236,6 +236,8 @@
   "common.new": "Жаңа",
   "common.next": "Кейін",
   "common.back": "Артқа",
+  "picker.mayGoNegative": "Минусқа түсуі мүмкін",
+  "picker.available": "қолжетімді",
   "picker.pickAccount": "Шотты таңдаңыз",
   "picker.pickCategory": "Санатты таңдаңыз",
   "picker.pickCategoryToBudget": "Бюджет үшін санат",

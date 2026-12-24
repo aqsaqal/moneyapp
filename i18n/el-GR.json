@@ -164,6 +164,8 @@
   "add.transfer.to": "Σε",
   "add.fromCategory": "Από κατηγορία",
   "add.toCategory": "Προς κατηγορία",
+  "picker.mayGoNegative": "Ίσως γίνει αρνητικό",
+  "picker.available": "διαθέσιμα",
   "picker.pickAccount": "Επίλεξε λογαριασμό",
   "picker.pickCategory": "Επίλεξε κατηγορία",
   "picker.pickCategoryToBudget": "Επίλεξε κατηγορία για προϋπολογισμό",

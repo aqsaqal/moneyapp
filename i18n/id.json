@@ -236,6 +236,8 @@
   "common.new": "Baru",
   "common.next": "Berikutnya",
   "common.back": "Kembali",
+  "picker.mayGoNegative": "Bisa jadi minus",
+  "picker.available": "tersedia",
   "picker.pickAccount": "Pilih akun",
   "picker.pickCategory": "Pilih kategori",
   "picker.pickCategoryToBudget": "Pilih kategori untuk dianggarkan",

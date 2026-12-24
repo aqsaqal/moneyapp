@@ -873,7 +873,7 @@ export default function AddScreen() {
                       // Split works in the account's currency; everything already
                       // chosen here goes along.
                       params: { prefill: encodePrefill({
-                        amount: parseFloat((hasFromField ? accountAmountOverride ?? autoFromStr : null) ?? amount) || 0,
+                        amount: roundMoney(evalAmount((hasFromField ? accountAmountOverride ?? autoFromStr : null) ?? amount) || 0, accountCurrency),
                         accountId: effectiveAcct,
                         date: txDate.getTime(),
                         note: note.trim() || undefined,

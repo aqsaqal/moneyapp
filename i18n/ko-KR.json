@@ -215,6 +215,8 @@
   "add.transfer.to": "받는",
   "add.fromCategory": "카테고리에서",
   "add.toCategory": "카테고리로",
+  "picker.mayGoNegative": "마이너스 가능",
+  "picker.available": "사용 가능",
   "picker.pickAccount": "계정 선택",
   "picker.pickCategory": "카테고리 선택",
   "picker.pickCategoryToBudget": "예산을 잡을 카테고리 선택",

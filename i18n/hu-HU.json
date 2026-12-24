@@ -164,6 +164,8 @@
   "add.transfer.to": "Cél",
   "add.fromCategory": "Forráskategória",
   "add.toCategory": "Célkategória",
+  "picker.mayGoNegative": "Mínuszba mehet",
+  "picker.available": "elérhető",
   "picker.pickAccount": "Számla választása",
   "picker.pickCategory": "Kategória választása",
   "picker.pickCategoryToBudget": "Kategória a költségvetéshez",

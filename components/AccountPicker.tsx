@@ -112,7 +112,7 @@ export function AccountPicker({
                 ]}
                 accessibilityRole="button"
                 accessibilityState={{ selected: isSelected }}
-                accessibilityLabel={`${a.name}, ${a.type}, ${formatMoney(a.balance, ac)}${isSelected ? ', selected' : ''}`}
+                accessibilityLabel={`${a.name}, ${labelForType(a.type)}, ${formatMoney(a.balance, ac)}`}
               >
                 <View style={[styles.iconBox, { backgroundColor: `${a.color}22` }]}>
                   <Icon name={a.icon} size={20} color={a.color} />
@@ -125,12 +125,12 @@ export function AccountPicker({
                 </View>
                 <View style={{ flex: 1 }}>
                   <View style={styles.nameRow}>
-                    <Text style={[styles.name, a.archived === 1 && { opacity: 0.6 }]}>{a.name}</Text>
+                    <Text style={[styles.name, { flexShrink: 1 }, a.archived === 1 && { opacity: 0.6 }]} numberOfLines={1}>{a.name}</Text>
                     {a.archived === 1 && (
                       <Text style={styles.archivedTag}>{i18nT('accounts.archived')}</Text>
                     )}
                     {wouldGoNegative && (
-                      <Text style={styles.negTag}>may go negative</Text>
+                      <Text style={styles.negTag}>{i18nT('picker.mayGoNegative')}</Text>
                     )}
                   </View>
                   <Text style={styles.caption}>
@@ -141,7 +141,7 @@ export function AccountPicker({
                   {isCredit && available !== null ? (
                     <>
                       <Text style={styles.amt}>{formatMoney(available, ac)}</Text>
-                      <Text style={styles.amtCaption}>available</Text>
+                      <Text style={styles.amtCaption}>{i18nT('picker.available')}</Text>
                     </>
                   ) : (
                     <Text style={[styles.amt, a.balance < 0 && { color: theme.expense }]}>

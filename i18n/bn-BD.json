@@ -164,6 +164,8 @@
   "add.transfer.to": "তে",
   "add.fromCategory": "থেকে বিভাগ",
   "add.toCategory": "তে বিভাগ",
+  "picker.mayGoNegative": "ঋণাত্মক হতে পারে",
+  "picker.available": "উপলব্ধ",
   "picker.pickAccount": "অ্যাকাউন্ট বাছুন",
   "picker.pickCategory": "বিভাগ বাছুন",
   "picker.pickCategoryToBudget": "বাজেটের জন্য বিভাগ বাছুন",

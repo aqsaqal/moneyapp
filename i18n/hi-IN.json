@@ -164,6 +164,8 @@
   "add.transfer.to": "को",
   "add.fromCategory": "श्रेणी से",
   "add.toCategory": "श्रेणी में",
+  "picker.mayGoNegative": "ऋणात्मक हो सकता है",
+  "picker.available": "उपलब्ध",
   "picker.pickAccount": "खाता चुनें",
   "picker.pickCategory": "श्रेणी चुनें",
   "picker.pickCategoryToBudget": "बजट के लिए श्रेणी चुनें",

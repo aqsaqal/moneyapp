@@ -164,6 +164,8 @@
   "add.transfer.to": "به",
   "add.fromCategory": "از دسته",
   "add.toCategory": "به دسته",
+  "picker.mayGoNegative": "ممکن است منفی شود",
+  "picker.available": "در دسترس",
   "picker.pickAccount": "حساب را انتخاب کنید",
   "picker.pickCategory": "دسته را انتخاب کنید",
   "picker.pickCategoryToBudget": "دسته‌ای برای بودجه‌بندی انتخاب کنید",

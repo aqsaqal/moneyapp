@@ -164,6 +164,8 @@
   "add.transfer.to": "到",
   "add.fromCategory": "來源類別",
   "add.toCategory": "目的類別",
+  "picker.mayGoNegative": "可能為負",
+  "picker.available": "可用",
   "picker.pickAccount": "選擇帳戶",
   "picker.pickCategory": "選擇類別",
   "picker.pickCategoryToBudget": "選擇類別作為預算",

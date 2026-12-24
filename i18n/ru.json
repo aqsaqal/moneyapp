@@ -236,6 +236,8 @@
   "common.new": "Новый",
   "common.next": "Далее",
   "common.back": "Назад",
+  "picker.mayGoNegative": "Может уйти в минус",
+  "picker.available": "доступно",
   "picker.pickAccount": "Выберите счёт",
   "picker.pickCategory": "Выберите категорию",
   "picker.pickCategoryToBudget": "Категория для бюджета",

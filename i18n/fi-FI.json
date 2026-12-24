@@ -164,6 +164,8 @@
   "add.transfer.to": "Mihin",
   "add.fromCategory": "Lähdekategoria",
   "add.toCategory": "Kohdekategoria",
+  "picker.mayGoNegative": "Voi mennä miinukselle",
+  "picker.available": "käytettävissä",
   "picker.pickAccount": "Valitse tili",
   "picker.pickCategory": "Valitse kategoria",
   "picker.pickCategoryToBudget": "Valitse kategoria budjettiin",

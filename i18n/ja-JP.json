@@ -215,6 +215,8 @@
   "add.transfer.to": "宛先",
   "add.fromCategory": "カテゴリから",
   "add.toCategory": "カテゴリへ",
+  "picker.mayGoNegative": "マイナスの可能性",
+  "picker.available": "利用可能",
   "picker.pickAccount": "口座を選択",
   "picker.pickCategory": "カテゴリを選択",
   "picker.pickCategoryToBudget": "予算化するカテゴリを選択",

@@ -164,6 +164,8 @@
   "add.transfer.to": "Đến",
   "add.fromCategory": "Từ danh mục",
   "add.toCategory": "Đến danh mục",
+  "picker.mayGoNegative": "Có thể bị âm",
+  "picker.available": "khả dụng",
   "picker.pickAccount": "Chọn tài khoản",
   "picker.pickCategory": "Chọn danh mục",
   "picker.pickCategoryToBudget": "Chọn danh mục để lập ngân sách",

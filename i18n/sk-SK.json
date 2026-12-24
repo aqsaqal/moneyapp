@@ -164,6 +164,8 @@
   "add.transfer.to": "Na",
   "add.fromCategory": "Z kategórie",
   "add.toCategory": "Do kategórie",
+  "picker.mayGoNegative": "Môže ísť do mínusu",
+  "picker.available": "k dispozícii",
   "picker.pickAccount": "Vyber účet",
   "picker.pickCategory": "Vyber kategóriu",
   "picker.pickCategoryToBudget": "Vyber kategóriu pre rozpočet",

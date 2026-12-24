@@ -164,6 +164,8 @@
   "add.transfer.to": "În",
   "add.fromCategory": "Categorie sursă",
   "add.toCategory": "Categorie destinație",
+  "picker.mayGoNegative": "Poate deveni negativ",
+  "picker.available": "disponibil",
   "picker.pickAccount": "Alege un cont",
   "picker.pickCategory": "Alege o categorie",
   "picker.pickCategoryToBudget": "Alege o categorie pentru buget",

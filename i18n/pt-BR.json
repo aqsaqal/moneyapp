@@ -215,6 +215,8 @@
   "add.transfer.to": "Para",
   "add.fromCategory": "Da categoria",
   "add.toCategory": "Para categoria",
+  "picker.mayGoNegative": "Pode ficar negativo",
+  "picker.available": "disponível",
   "picker.pickAccount": "Escolher conta",
   "picker.pickCategory": "Escolher categoria",
   "picker.pickCategoryToBudget": "Escolha uma categoria para orçar",

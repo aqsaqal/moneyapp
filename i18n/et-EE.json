@@ -164,6 +164,8 @@
   "add.transfer.to": "Kuhu",
   "add.fromCategory": "Allikakategooria",
   "add.toCategory": "Sihtkategooria",
+  "picker.mayGoNegative": "Võib minna miinusesse",
+  "picker.available": "saadaval",
   "picker.pickAccount": "Vali konto",
   "picker.pickCategory": "Vali kategooria",
   "picker.pickCategoryToBudget": "Vali kategooria eelarvele",

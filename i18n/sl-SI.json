@@ -164,6 +164,8 @@
   "add.transfer.to": "V",
   "add.fromCategory": "Iz kategorije",
   "add.toCategory": "V kategorijo",
+  "picker.mayGoNegative": "Lahko gre v minus",
+  "picker.available": "na voljo",
   "picker.pickAccount": "Izberi račun",
   "picker.pickCategory": "Izberi kategorijo",
   "picker.pickCategoryToBudget": "Izberi kategorijo za proračun",

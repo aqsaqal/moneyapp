@@ -164,6 +164,8 @@
   "add.transfer.to": "Do",
   "add.fromCategory": "Z kategorii",
   "add.toCategory": "Do kategorii",
+  "picker.mayGoNegative": "Może zejść na minus",
+  "picker.available": "dostępne",
   "picker.pickAccount": "Wybierz konto",
   "picker.pickCategory": "Wybierz kategorię",
   "picker.pickCategoryToBudget": "Wybierz kategorię do budżetu",

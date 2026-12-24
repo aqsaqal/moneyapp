@@ -164,6 +164,8 @@
   "add.transfer.to": "Naar",
   "add.fromCategory": "Uit categorie",
   "add.toCategory": "Naar categorie",
+  "picker.mayGoNegative": "Kan negatief worden",
+  "picker.available": "beschikbaar",
   "picker.pickAccount": "Rekening kiezen",
   "picker.pickCategory": "Categorie kiezen",
   "picker.pickCategoryToBudget": "Kies categorie voor budget",

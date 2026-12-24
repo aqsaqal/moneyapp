@@ -164,6 +164,8 @@
   "add.transfer.to": "కు",
   "add.fromCategory": "నుండి కేటగిరీ",
   "add.toCategory": "కు కేటగిరీ",
+  "picker.mayGoNegative": "రుణాత్మకం కావచ్చు",
+  "picker.available": "అందుబాటులో",
   "picker.pickAccount": "ఖాతాను ఎంచుకో",
   "picker.pickCategory": "కేటగిరీని ఎంచుకో",
   "picker.pickCategoryToBudget": "బడ్జెట్ కోసం కేటగిరీని ఎంచుకో",

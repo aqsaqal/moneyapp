@@ -164,6 +164,8 @@
   "add.transfer.to": "Hara",
   "add.fromCategory": "Mənbə kateqoriya",
   "add.toCategory": "Hədəf kateqoriya",
+  "picker.mayGoNegative": "Mənfiyə düşə bilər",
+  "picker.available": "əlçatan",
   "picker.pickAccount": "Hesab seç",
   "picker.pickCategory": "Kateqoriya seç",
   "picker.pickCategoryToBudget": "Büdcə üçün kateqoriya seç",

@@ -164,6 +164,8 @@
   "add.transfer.to": "ל",
   "add.fromCategory": "קטגוריית מקור",
   "add.toCategory": "קטגוריית יעד",
+  "picker.mayGoNegative": "עלול לרדת למינוס",
+  "picker.available": "זמין",
   "picker.pickAccount": "בחר חשבון",
   "picker.pickCategory": "בחר קטגוריה",
   "picker.pickCategoryToBudget": "בחר קטגוריה לתקציב",

@@ -164,6 +164,8 @@
   "add.transfer.to": "க்கு",
   "add.fromCategory": "இருந்து வகை",
   "add.toCategory": "க்கு வகை",
+  "picker.mayGoNegative": "எதிர்மறையாகலாம்",
+  "picker.available": "கிடைக்கும்",
   "picker.pickAccount": "கணக்கைத் தேர்வுசெய்",
   "picker.pickCategory": "வகையைத் தேர்வுசெய்",
   "picker.pickCategoryToBudget": "பட்ஜெட்டுக்கு வகையைத் தேர்வுசெய்",

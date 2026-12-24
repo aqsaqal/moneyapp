@@ -16,7 +16,7 @@
 
 import React from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
-import { theme, spacing, font, sizes, radii } from '@/constants/theme';
+import { activeThemeIsLight, theme, spacing, font, sizes, radii } from '@/constants/theme';
 import { useT } from '@/hooks/useT';
 import { kv } from '@/utils/kv';
 import { dayKey } from '@/utils/dayKey';
@@ -65,7 +65,7 @@ export function NativeDatePicker({ value, onChange, onClose, minimumDate, maximu
           minimumDate={minimumDate}
           maximumDate={maximumDate}
           locale={locale}
-          themeVariant="dark"
+          themeVariant={activeThemeIsLight() ? 'light' : 'dark'}
           accentColor={theme.accent}
           onChange={(_e, selected) => { if (selected) onChange(selected); }}
         />

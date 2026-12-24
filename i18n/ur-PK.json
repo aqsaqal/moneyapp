@@ -164,6 +164,8 @@
   "add.transfer.to": "تک",
   "add.fromCategory": "سے زمرہ",
   "add.toCategory": "تک زمرہ",
+  "picker.mayGoNegative": "منفی ہو سکتا ہے",
+  "picker.available": "دستیاب",
   "picker.pickAccount": "اکاؤنٹ منتخب کریں",
   "picker.pickCategory": "زمرہ منتخب کریں",
   "picker.pickCategoryToBudget": "بجٹ کے لیے زمرہ منتخب کریں",

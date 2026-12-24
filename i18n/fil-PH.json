@@ -164,6 +164,8 @@
   "add.transfer.to": "Papunta sa",
   "add.fromCategory": "Mula sa kategorya",
   "add.toCategory": "Papuntang kategorya",
+  "picker.mayGoNegative": "Maaaring maging negatibo",
+  "picker.available": "available",
   "picker.pickAccount": "Pumili ng account",
   "picker.pickCategory": "Pumili ng kategorya",
   "picker.pickCategoryToBudget": "Pumili ng kategorya para sa budget",

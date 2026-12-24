@@ -164,6 +164,8 @@
   "add.transfer.to": "Kwenda",
   "add.fromCategory": "Kutoka kategoria",
   "add.toCategory": "Kwenda kategoria",
+  "picker.mayGoNegative": "Huenda ikawa hasi",
+  "picker.available": "inapatikana",
   "picker.pickAccount": "Chagua akaunti",
   "picker.pickCategory": "Chagua kategoria",
   "picker.pickCategoryToBudget": "Chagua kategoria kwa bajeti",

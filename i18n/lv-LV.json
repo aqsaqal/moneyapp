@@ -164,6 +164,8 @@
   "add.transfer.to": "Uz",
   "add.fromCategory": "No kategorijas",
   "add.toCategory": "Uz kategoriju",
+  "picker.mayGoNegative": "Var kļūt negatīvs",
+  "picker.available": "pieejams",
   "picker.pickAccount": "Izvēlies kontu",
   "picker.pickCategory": "Izvēlies kategoriju",
   "picker.pickCategoryToBudget": "Izvēlies kategoriju budžetam",

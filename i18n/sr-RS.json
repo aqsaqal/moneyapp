@@ -164,6 +164,8 @@
   "add.transfer.to": "У",
   "add.fromCategory": "Из категорије",
   "add.toCategory": "У категорију",
+  "picker.mayGoNegative": "Може отићи у минус",
+  "picker.available": "доступно",
   "picker.pickAccount": "Изабери рачун",
   "picker.pickCategory": "Изабери категорију",
   "picker.pickCategoryToBudget": "Изабери категорију за буџет",

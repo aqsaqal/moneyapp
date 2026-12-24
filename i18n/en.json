@@ -289,6 +289,8 @@
   "common.search": "Search…",
   "common.new": "New",
   "common.next": "Next",
+  "picker.mayGoNegative": "May go negative",
+  "picker.available": "available",
   "picker.pickAccount": "Pick account",
   "picker.pickCategory": "Pick category",
   "picker.pickCategoryToBudget": "Pick a category to budget",

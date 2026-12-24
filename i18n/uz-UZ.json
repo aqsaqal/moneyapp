@@ -164,6 +164,8 @@
   "add.transfer.to": "Qayerga",
   "add.fromCategory": "Manba kategoriya",
   "add.toCategory": "Maqsad kategoriya",
+  "picker.mayGoNegative": "Minusga tushishi mumkin",
+  "picker.available": "mavjud",
   "picker.pickAccount": "Hisobni tanlang",
   "picker.pickCategory": "Kategoriyani tanlang",
   "picker.pickCategoryToBudget": "Byudjet uchun kategoriya tanlang",

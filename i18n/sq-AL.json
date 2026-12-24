@@ -164,6 +164,8 @@
   "add.transfer.to": "Tek",
   "add.fromCategory": "Nga kategoria",
   "add.toCategory": "Tek kategoria",
+  "picker.mayGoNegative": "Mund të bëhet negativ",
+  "picker.available": "në dispozicion",
   "picker.pickAccount": "Zgjidh llogarinë",
   "picker.pickCategory": "Zgjidh kategorinë",
   "picker.pickCategoryToBudget": "Zgjidh kategori për buxhetin",

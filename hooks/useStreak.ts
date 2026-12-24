@@ -14,9 +14,9 @@ import { useTransactions } from './useAppData';
 const IBADAH_CATEGORIES = ['zakat', 'sadaqa', 'qurban'];
 
 export function useStreak(): number {
-  // Subscribe to version bump via any transactions query.
+  // A new array after every change to the data. Its length would not do:
+  // with limit 1 it is always 1, so the streak never moved.
   const txns = useTransactions({ limit: 1 });
-  void txns;
   return useMemo(() => {
     const raw = getRawDB();
 
@@ -50,5 +50,6 @@ export function useStreak(): number {
       cursor.setDate(cursor.getDate() - 1);
     }
     return count;
-  }, [txns.length]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [txns]);
 }

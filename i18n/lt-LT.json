@@ -164,6 +164,8 @@
   "add.transfer.to": "Į",
   "add.fromCategory": "Iš kategorijos",
   "add.toCategory": "Į kategoriją",
+  "picker.mayGoNegative": "Gali tapti neigiamas",
+  "picker.available": "prieinama",
   "picker.pickAccount": "Pasirink sąskaitą",
   "picker.pickCategory": "Pasirink kategoriją",
   "picker.pickCategoryToBudget": "Pasirink kategoriją biudžetui",

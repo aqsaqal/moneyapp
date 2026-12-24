@@ -164,6 +164,8 @@
   "add.transfer.to": "Til",
   "add.fromCategory": "Fra-kategori",
   "add.toCategory": "Til-kategori",
+  "picker.mayGoNegative": "Kan gå i minus",
+  "picker.available": "tilgjengelig",
   "picker.pickAccount": "Velg konto",
   "picker.pickCategory": "Velg kategori",
   "picker.pickCategoryToBudget": "Velg kategori for budsjett",
