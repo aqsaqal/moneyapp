@@ -236,7 +236,8 @@ export default function Home() {
           {/* Hijri-first hero (islamic only). Generic: nothing. */}
           <FeatureSlots.HomeHeroExtras />
         </View>
-        {profiles.length > 1 && (
+        {/* shotClean: store captures hide the "Demo" badge (dev builds only). */}
+        {profiles.length > 1 && !(__DEV__ && kv.get('shotClean' as never)) && (
           <Pressable
             onPress={() => setProfileSheetOpen(true)}
             style={[styles.profileChip, { borderColor: activeProfile.color }]}

@@ -27,7 +27,7 @@ import {
   getActiveProfileId,
 } from '@/utils/profiles';
 import { getDB, getRawDB } from './client';
-import { accounts, recurring, transactions, goals, debts, paidItems, events } from './schema';
+import { accounts, recurring, transactions, goals, debts, paidItems, events, subcategories } from './schema';
 import { refreshTodaySnapshot, backfillNetWorthHistory } from '@/utils/netWorthSnapshot';
 
 const DEMO_NAME = 'Demo';
@@ -109,6 +109,7 @@ function seedAll(): void {
   seedRecurring();
   seedGoalsAndDebts();
   seedBudgets();
+  seedSubcategories();
   seedTransactions();
   seedEvents();
   // The profile-switch boot listener ran backfill before transactions
@@ -127,7 +128,7 @@ function seedAll(): void {
 }
 
 /** Events / trips: a running trip with tagged spending (store screenshots
- *  show the Home card + event screen) and a finished renovation. */
+ *  show the Home card + event screen) and a finished holiday. */
 function seedEvents(): void {
   const db = getDB();
   const now = new Date();
@@ -136,15 +137,15 @@ function seedEvents(): void {
   const eod = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate(), 23, 59, 59, 999).getTime();
   const tripStart = new Date(now.getTime() - 2 * day);
   const tripEnd = new Date(now.getTime() + 4 * day);
-  const renoStart = new Date(now.getTime() - 45 * day);
-  const renoEnd = new Date(now.getTime() - 25 * day);
+  const holStart = new Date(now.getTime() - 150 * day);
+  const holEnd = new Date(now.getTime() - 144 * day);
   db.insert(events).values([
     { id: 'demo-ev-trip', name: L('Miami trip'), icon: 'beach', color: '#F59E0B', startDate: sod(tripStart), endDate: eod(tripEnd), budget: 1200, budgetCurrency: 'USD', archived: 0, createdAt: Date.now() },
-    { id: 'demo-ev-reno', name: L('Kitchen renovation'), icon: 'hammer', color: '#6366F1', startDate: sod(renoStart), endDate: eod(renoEnd), budget: 2500, budgetCurrency: 'USD', archived: 0, createdAt: Date.now() },
+    { id: 'demo-ev-hol', name: L('Vacation'), icon: 'airplane', color: '#6366F1', startDate: sod(holStart), endDate: eod(holEnd), budget: 1500, budgetCurrency: 'USD', archived: 0, createdAt: Date.now() },
   ]).run();
   const at = (daysAgo: number, hour: number) => {
     const d = new Date(now.getTime() - daysAgo * day);
-    return new Date(d.getFullYear(), d.getMonth(), d.getDate(), hour, 0).getTime();
+    return notLater(new Date(d.getFullYear(), d.getMonth(), d.getDate(), hour, 0).getTime());
   };
   const rows: (typeof transactions.$inferInsert)[] = [
     { id: 'demo-ev-t1', type: 'expense', amount: 386, category: 'travel', accountId: 'demo-cc', note: L('Flights'), date: at(12, 11), createdAt: Date.now(), eventId: 'demo-ev-trip' },
@@ -153,21 +154,26 @@ function seedEvents(): void {
     { id: 'demo-ev-t4', type: 'expense', amount: 68.5, category: 'food', accountId: 'demo-cc', note: L('Dinner at Joe\'s'), date: at(1, 20), createdAt: Date.now(), eventId: 'demo-ev-trip' },
     { id: 'demo-ev-t5', type: 'expense', amount: 24.9, category: 'food', accountId: 'demo-cash', note: L('Beach lunch'), date: at(1, 13), createdAt: Date.now(), eventId: 'demo-ev-trip' },
     { id: 'demo-ev-t6', type: 'expense', amount: 55, category: 'shopping', accountId: 'demo-cc', note: L('Sunscreen & hats'), date: at(0, 10), createdAt: Date.now(), eventId: 'demo-ev-trip' },
-    { id: 'demo-ev-r1', type: 'expense', amount: 1450, category: 'shopping', accountId: 'demo-checking', note: L('Countertop'), date: at(38, 10), createdAt: Date.now(), eventId: 'demo-ev-reno' },
-    { id: 'demo-ev-r2', type: 'expense', amount: 620, category: 'shopping', accountId: 'demo-checking', note: L('Cabinets'), date: at(33, 10), createdAt: Date.now(), eventId: 'demo-ev-reno' },
-    { id: 'demo-ev-r3', type: 'expense', amount: 340, category: 'bills', accountId: 'demo-checking', note: L('Plumber'), date: at(27, 9), createdAt: Date.now(), eventId: 'demo-ev-reno' },
+    { id: 'demo-ev-h1', type: 'expense', amount: 420, category: 'travel', accountId: 'demo-cc', note: L('Flights'), date: at(165, 10), createdAt: Date.now(), eventId: 'demo-ev-hol' },
+    { id: 'demo-ev-h2', type: 'expense', amount: 340, category: 'travel', accountId: 'demo-cc', note: L('Hotel, 2 nights'), date: at(149, 15), createdAt: Date.now(), eventId: 'demo-ev-hol' },
+    { id: 'demo-ev-h3', type: 'expense', amount: 38.6, category: 'food', accountId: 'demo-cash', note: L('Beach lunch'), date: at(148, 13), createdAt: Date.now(), eventId: 'demo-ev-hol' },
   ];
   db.insert(transactions).values(rows).run();
+}
+
+/** Nothing in the sample data may lie ahead of now: an entry stamped 10:00
+ *  and seeded at 8:00 is missing on Home but counted in Activity. */
+function notLater(ts: number): number {
+  return Math.min(ts, Date.now() - 60_000);
 }
 
 function seedAccounts(): void {
   const db = getDB();
   db.insert(accounts).values([
     { id: 'demo-checking', name: L('Main Checking'), type: 'bank',    balance: 4820.45, icon: 'Banknote',   color: '#818CF8', sortOrder: 1, currency: 'USD', includeInTotal: 1 },
-    { id: 'demo-savings',  name: L('Savings'),       type: 'savings', balance: 12500.0, icon: 'PiggyBank',  color: '#FFBE44', sortOrder: 2, currency: 'USD', includeInTotal: 1 },
+    { id: 'demo-savings',  name: L('Savings'),       type: 'savings', balance: 18500.0, icon: 'PiggyBank',  color: '#FFBE44', sortOrder: 2, currency: 'USD', includeInTotal: 1 },
     { id: 'demo-cc',       name: L('Credit Card'),   type: 'credit',  balance: -642.30, creditLimit: 5000, icon: 'CreditCard', color: '#FF6B8A', sortOrder: 3, currency: 'USD', includeInTotal: 1 },
     { id: 'demo-cash',     name: L('Cash'),          type: 'cash',    balance: 180.0,   icon: 'Wallet',     color: '#00E09E', sortOrder: 4, currency: 'USD', includeInTotal: 1 },
-    { id: 'demo-mortgage', name: L('Mortgage'),      type: 'debt',    balance: -184500, icon: 'Home',       color: '#F97316', sortOrder: 5, currency: 'USD', includeInTotal: 1 },
     { id: 'demo-carloan',  name: L('Car Loan'),      type: 'debt',    balance: -8240.0, icon: 'Car',        color: '#EAB308', sortOrder: 6, currency: 'USD', includeInTotal: 1 },
   ]).run();
 }
@@ -179,7 +185,7 @@ function seedRecurring(): void {
   // 'fitness' don't exist anymore — they all fold into 'bills', the
   // catch-all for fixed-utility expenses ('rent' stays for shelter).
   db.insert(recurring).values([
-    { id: 'demo-r-rent',    name: L('Mortgage Payment'), amount: 1650,  type: 'expense', category: 'rent',     accountId: 'demo-checking', dayOfMonth: 1,  icon: 'Home',       color: '#FB923C' },
+    { id: 'demo-r-rent',    name: t('cat.rent'),           amount: 1650,  type: 'expense', category: 'rent',     accountId: 'demo-checking', dayOfMonth: 1,  icon: 'Home',       color: '#FB923C' },
     { id: 'demo-r-elec',    name: L('Electric'),         amount: 92.5,  type: 'expense', category: 'bills',    accountId: 'demo-checking', dayOfMonth: 5,  icon: 'Zap',        color: '#EAB308' },
     { id: 'demo-r-water',   name: L('Water'),            amount: 38,    type: 'expense', category: 'bills',    accountId: 'demo-checking', dayOfMonth: 6,  icon: 'Droplet',    color: '#38BDF8' },
     { id: 'demo-r-int',     name: L('Internet'),         amount: 65,    type: 'expense', category: 'bills',    accountId: 'demo-checking', dayOfMonth: 7,  icon: 'Wifi',       color: '#38BDF8' },
@@ -189,7 +195,7 @@ function seedRecurring(): void {
     { id: 'demo-r-gym',     name: L('Gym'),              amount: 39.99, type: 'expense', category: 'health',   accountId: 'demo-checking', dayOfMonth: 18, icon: 'Activity',   color: '#4ADE80' },
     { id: 'demo-r-ins',     name: L('Auto Insurance'),   amount: 125,   type: 'expense', category: 'bills',    accountId: 'demo-checking', dayOfMonth: 25, icon: 'Shield',     color: '#A3A3A3' },
     { id: 'demo-r-carloan', name: L('Car Loan Payment'), amount: 320,   type: 'expense', category: 'bills',    accountId: 'demo-checking', dayOfMonth: 20, icon: 'Car',        color: '#EAB308' },
-    { id: 'demo-r-salary',  name: L('Salary'),           amount: 5200,  type: 'income',  category: 'salary',   accountId: 'demo-checking', dayOfMonth: 1,  icon: 'Briefcase',  color: '#00E09E' },
+    { id: 'demo-r-salary',  name: L('Salary'),           amount: 4000,  type: 'income',  category: 'salary',   accountId: 'demo-checking', dayOfMonth: 1,  icon: 'Briefcase',  color: '#00E09E' },
     { id: 'demo-r-side',    name: L('Freelance'),        amount: 700,   type: 'income',  category: 'freelance',accountId: 'demo-checking', dayOfMonth: 15, icon: 'TrendingUp', color: '#818CF8' },
   ]).run();
 }
@@ -215,12 +221,12 @@ function seedBudgets(): void {
   // already exists for the category id we update the budget column.
   const raw = getRawDB();
   const rows: { catId: string; name: string; icon: string; color: string; limit: number }[] = [
-    { catId: 'food',          name: 'Food',          icon: 'food',                  color: '#FF6B8A', limit: 450 },
-    { catId: 'transport',     name: 'Transport',     icon: 'car',                   color: '#818CF8', limit: 180 },
-    { catId: 'shopping',      name: 'Shopping',      icon: 'cart-outline',          color: '#FFBE44', limit: 250 },
-    { catId: 'entertainment', name: 'Fun',           icon: 'star',                  color: '#FB7185', limit: 120 },
+    { catId: 'food',          name: 'Food',          icon: 'food',                  color: '#FF6B8A', limit: 750 },
+    { catId: 'transport',     name: 'Transport',     icon: 'car',                   color: '#818CF8', limit: 350 },
+    { catId: 'shopping',      name: 'Shopping',      icon: 'cart-outline',          color: '#FFBE44', limit: 400 },
+    { catId: 'entertainment', name: 'Fun',           icon: 'star',                  color: '#FB7185', limit: 160 },
     { catId: 'health',        name: 'Health',        icon: 'heart-outline',         color: '#34D399', limit: 150 },
-    { catId: 'bills',         name: 'Bills',         icon: 'flash',                 color: '#F97316', limit: 350 },
+    { catId: 'bills',         name: 'Bills',         icon: 'flash',                 color: '#F97316', limit: 750 },
   ];
   for (const r of rows) {
     raw.runSync(
@@ -236,6 +242,18 @@ function seedBudgets(): void {
       [r.limit, r.catId],
     );
   }
+}
+
+const SUBS: { id: string; name: string; notes: string[] }[] = [
+  { id: 'demo-s-groceries', name: 'Groceries', notes: ['Groceries'] },
+  { id: 'demo-s-dinner', name: 'Dinner out', notes: ['Lunch', 'Dinner out', 'Takeout', 'Brunch'] },
+  { id: 'demo-s-coffee', name: 'Coffee', notes: ['Coffee'] },
+];
+
+function seedSubcategories(): void {
+  getDB().insert(subcategories).values(
+    SUBS.map((s) => ({ id: s.id, categoryId: 'food', name: L(s.name), createdAt: Date.now() })),
+  ).run();
 }
 
 /** Sample-data labels in the app's language, so the Demo profile (and the
@@ -266,11 +284,18 @@ const NOTES_HEALTH = ['Pharmacy', 'Dental', 'Vitamins', 'Co-pay'];
 function pick<T>(arr: T[]): T { return arr[Math.floor(Math.random() * arr.length)]; }
 function rand(min: number, max: number): number { return Math.round((Math.random() * (max - min) + min) * 100) / 100; }
 
+const RECURRING_ID: Record<string, string> = {
+  rent: 'demo-r-rent', elec: 'demo-r-elec', water: 'demo-r-water', int: 'demo-r-int',
+  phone: 'demo-r-phone', netflix: 'demo-r-netflix', spotify: 'demo-r-spotify',
+  gym: 'demo-r-gym', ins: 'demo-r-ins', carloan: 'demo-r-carloan',
+};
+
 function seedTransactions(): void {
   const db = getDB();
   const now = new Date();
   const MONTHS_BACK = 24;
   const toInsert: (typeof transactions.$inferInsert)[] = [];
+  const paid: { recurringId: string; monthStart: Date; transactionId: string }[] = [];
 
   // Categories restricted to the seeded set. 'coffee' folds back into
   // 'food' (lots of small daily food taps), and 'fuel' folds into
@@ -282,9 +307,9 @@ function seedTransactions(): void {
     { category: 'transport',     accountId: 'demo-checking', amount: () => rand(28, 55),  perMonth: 4, note: 'Gas' },
     { category: 'transport',     accountId: 'demo-cc',       amount: () => rand(8, 22),   perMonth: 4 },
     { category: 'transport',     accountId: 'demo-cash',     amount: () => rand(5, 18),   perMonth: 6 },
-    { category: 'shopping',      accountId: 'demo-cc',       amount: () => rand(18, 220), perMonth: 3 },
-    { category: 'entertainment', accountId: 'demo-cc',       amount: () => rand(12, 80),  perMonth: 2 },
-    { category: 'health',        accountId: 'demo-checking', amount: () => rand(15, 90),  perMonth: 1 },
+    { category: 'shopping',      accountId: 'demo-cc',       amount: () => rand(18, 110), perMonth: 3 },
+    { category: 'entertainment', accountId: 'demo-cc',       amount: () => rand(12, 50),  perMonth: 2 },
+    { category: 'health',        accountId: 'demo-checking', amount: () => rand(15, 50),  perMonth: 1 },
   ];
 
   for (let m = MONTHS_BACK; m >= 0; m--) {
@@ -308,26 +333,28 @@ function seedTransactions(): void {
           : tpl.category === 'entertainment' ? NOTES_ENT
           : tpl.category === 'health' ? NOTES_HEALTH
           : ['Misc'];
+        const note = tpl.note ?? pick(noteSrc);
         toInsert.push({
           id: `demo-tx-${m}-${tpl.category}-${i}-${Math.random().toString(36).slice(2, 7)}`,
           type: 'expense',
           amount: tpl.amount(),
           category: tpl.category,
           accountId: tpl.accountId,
-          date: d.getTime(),
+          date: notLater(d.getTime()),
           createdAt: Date.now(),
-          note: L(tpl.note ?? pick(noteSrc)),
+          note: L(note),
+          subcategoryId: tpl.category === 'food' ? SUBS.find((x) => x.notes.includes(note))?.id ?? null : null,
         });
       }
     }
 
-    // Recurring expenses (mortgage, utilities, subs, etc) — emit as
-    // real transactions for past months so the history isn't lopsided.
-    // Skip for the current month so the user can interact with the
-    // unpaid checkboxes today.
-    if (m > 0) {
+    // Recurring expenses (rent, utilities, subs, etc) as real, paid
+    // transactions. In the current month only those due before today:
+    // the rest stay open, so there is something to tick off on Plan and
+    // a new user does not meet a list of overdue bills.
+    {
       const recItems: { id: string; cat: string; acct: string; amt: number; day: number; note: string }[] = [
-        { id: 'mortgage', cat: 'rent',   acct: 'demo-checking', amt: 1650,  day: 1,  note: L('Mortgage Payment') },
+        { id: 'rent',     cat: 'rent',   acct: 'demo-checking', amt: 1650,  day: 1,  note: t('cat.rent') },
         { id: 'elec',     cat: 'bills',  acct: 'demo-checking', amt: 92.5,  day: 5,  note: L('Electric') },
         { id: 'water',    cat: 'bills',  acct: 'demo-checking', amt: 38,    day: 6,  note: L('Water') },
         { id: 'int',      cat: 'bills',  acct: 'demo-checking', amt: 65,    day: 7,  note: L('Internet') },
@@ -340,6 +367,7 @@ function seedTransactions(): void {
       ];
       for (const r of recItems) {
         const day = Math.min(r.day, daysInMonth);
+        if (m === 0 && day >= now.getDate()) continue;
         const d = new Date(monthStart.getFullYear(), monthStart.getMonth(), day, 9, 0);
         toInsert.push({
           id: `demo-rectx-${m}-${r.id}`,
@@ -350,7 +378,9 @@ function seedTransactions(): void {
           date: d.getTime(),
           createdAt: Date.now(),
           note: r.note,
+          recurringId: RECURRING_ID[r.id],
         });
+        paid.push({ recurringId: RECURRING_ID[r.id], monthStart, transactionId: `demo-rectx-${m}-${r.id}` });
       }
 
       // "Undetected" subscriptions — same note + same amount each month
@@ -358,7 +388,7 @@ function seedTransactions(): void {
       // them up as detected candidates on Plan. Only emit in the last
       // 5 months so we have ≥3 months of stable data without
       // dominating the early history.
-      if (m <= 5) {
+      if (m > 0 && m <= 5) {
         const ghosts: { id: string; acct: string; amt: number; day: number; note: string }[] = [
           { id: 'adobe',   acct: 'demo-cc', amt: 54.99, day: 4,  note: 'Adobe Creative' },
           { id: 'disney',  acct: 'demo-cc', amt: 7.99,  day: 8,  note: 'Disney Plus' },
@@ -387,13 +417,15 @@ function seedTransactions(): void {
       toInsert.push({
         id: `demo-inc-salary-${m}`,
         type: 'income',
-        amount: 5200,
+        amount: 4000,
         category: 'salary',
         accountId: 'demo-checking',
-        date: salaryDay.getTime(),
+        date: notLater(salaryDay.getTime()),
+        recurringId: 'demo-r-salary',
         createdAt: Date.now(),
-        note: 'Salary',
+        note: L('Salary'),
       });
+      paid.push({ recurringId: 'demo-r-salary', monthStart, transactionId: `demo-inc-salary-${m}` });
     }
     if (m > 0 || now.getDate() >= 15) {
       const sideDay = new Date(monthStart.getFullYear(), monthStart.getMonth(), Math.min(15, cap), 13, 0);
@@ -405,9 +437,11 @@ function seedTransactions(): void {
           category: 'freelance',
           accountId: 'demo-checking',
           date: sideDay.getTime(),
+          recurringId: 'demo-r-side',
           createdAt: Date.now(),
-          note: 'Freelance',
+          note: L('Freelance'),
         });
+        paid.push({ recurringId: 'demo-r-side', monthStart, transactionId: `demo-inc-side-${m}` });
       }
     }
 
@@ -450,26 +484,15 @@ function seedTransactions(): void {
     db.insert(transactions).values(toInsert.slice(i, i + CHUNK)).run();
   }
 
-  // Mark every past month's recurring as paid by linking the rec txn
-  // we just inserted, so the "Plan" view shows them as already settled
-  // when the user browses back. Current month stays unpaid.
-  const recIds = ['mortgage','elec','water','int','phone','netflix','spotify','gym','ins','carloan'];
-  const recToId: Record<string, string> = {
-    mortgage:'demo-r-rent', elec:'demo-r-elec', water:'demo-r-water', int:'demo-r-int',
-    phone:'demo-r-phone', netflix:'demo-r-netflix', spotify:'demo-r-spotify',
-    gym:'demo-r-gym', ins:'demo-r-ins', carloan:'demo-r-carloan',
-  };
-  for (let m = MONTHS_BACK; m >= 1; m--) {
-    const monthStart = new Date(now.getFullYear(), now.getMonth() - m, 1);
-    const key = `${monthStart.getFullYear()}-${String(monthStart.getMonth() + 1).padStart(2, '0')}`;
-    for (const r of recIds) {
-      db.insert(paidItems).values({
-        id: `${recToId[r]}_${key}`,
-        recurringId: recToId[r],
-        monthKey: key,
-        transactionId: `demo-rectx-${m}-${r}`,
-        paidAt: Date.now(),
-      }).onConflictDoNothing().run();
-    }
+  // Tick those bills and income off on Plan.
+  for (const p of paid) {
+    const key = `${p.monthStart.getFullYear()}-${String(p.monthStart.getMonth() + 1).padStart(2, '0')}`;
+    db.insert(paidItems).values({
+      id: `${p.recurringId}_${key}`,
+      recurringId: p.recurringId,
+      monthKey: key,
+      transactionId: p.transactionId,
+      paidAt: Date.now(),
+    }).onConflictDoNothing().run();
   }
 }
