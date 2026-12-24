@@ -326,7 +326,8 @@ Screens:
     build.
 - The current colour themes stay; the mockup's lime is not adopted.
 
-## After that — 1.6
+Features (moved here from 1.6 on 2026-12-25, owner; the bugs and screens
+above are done and wait for these):
 
 - Subcategories, one level deep, Pro. They inherit the category's icon,
   colour and budget. One tap still picks the category; subcategories are
@@ -337,10 +338,12 @@ Screens:
   screen; chips in Activity's rows and filter bar.
 - Tags and subcategories that already exist stay visible without Pro
   (for example after restoring a backup). Both go into the backup file.
+- Neither is started.
 
-## Then — 1.7
+## After that — 1.6
 
-Moved from 1.5 on 2026-12-25, so the new screens are mirrored only once.
+Was 1.7 until subcategories and tags joined 1.5 (2026-12-25). It comes
+after the new screens so that they are mirrored only once.
 
 - Right-to-left support. Flow has never run right-to-left: rows, swipe
   directions, back arrows, the tab bar, progress bars, charts and the
