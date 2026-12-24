@@ -1,7 +1,7 @@
 # Flow roadmap
 
 Living document. Dates are when a decision was made, not promises.
-Last updated 2026-12-10.
+Last updated 2026-12-25.
 
 ## Status — 1.4.0
 
@@ -177,9 +177,53 @@ The original entry:
   stores (steps in `docs/release-playbook.md`). Nothing here starts on its
   own; everything above is finished and tested first.
 
-## After that — 1.5
+## Next build — 1.5
 
-Added 2026-12-09. Starts after 1.4 is released.
+Order agreed 2026-12-25, from tester feedback and a mockup. Work is on
+`dev`.
+
+Bugs:
+
+- Accounts: the Transfer and Adjust swipe buttons stay open. They should
+  close on a tap elsewhere, on scrolling, when another row opens and on
+  leaving the screen.
+- Categories: drag to reorder is unreliable, and the order must hold in
+  the category grid too.
+- Add screen: the numpad jumps when the first digit is typed.
+
+Screens:
+
+- Split: bars move in hundredths of the total, rounded down to a 1/2/5
+  figure and never finer than a cent; the far end takes everything.
+  - Seen working: iOS simulator: the step reads 1.00, 0.01 and 0.01 for
+    totals of 100, 1 and 0.10; unit test for the rest.
+  - Not checked: dragging a bar by hand.
+- Add screen: one action row under the amount (date, Note, Split,
+  Camera) in place of the note field. A note that exists shows its text,
+  because notes drive the category suggestions. The event selector needs
+  a place in it.
+- Activity: an arc with total expenses inside, income, percent left and
+  spend per day below. Measured against expected income, since Flow has
+  no overall monthly budget. No second ring: it would repeat the arc.
+- Accounts: this month's change on the left of the card, the trend line
+  on the right.
+- The current colour themes stay; the mockup's lime is not adopted.
+
+## After that — 1.6
+
+- Subcategories, one level deep, Pro. They inherit the category's icon,
+  colour and budget. One tap still picks the category; subcategories are
+  offered as chips on the add screen. Shown as "Category › Subcategory"
+  in Activity, found by search, usable in Split.
+- Tags, global across categories: 3 free, unlimited with Pro. Created,
+  renamed, merged and deleted in one place; a quick row on the add
+  screen; chips in Activity's rows and filter bar.
+- Tags and subcategories that already exist stay visible without Pro
+  (for example after restoring a backup). Both go into the backup file.
+
+## Then — 1.7
+
+Moved from 1.5 on 2026-12-25, so the new screens are mirrored only once.
 
 - Right-to-left support. Flow has never run right-to-left: rows, swipe
   directions, back arrows, the tab bar, progress bars, charts and the
