@@ -235,10 +235,12 @@ Bugs:
   - Seen working: iOS simulator, five hours ahead of UTC: an entry at 00:10
     today and one at 00:30 on the 1st sit on their own day in the daily
     chart; the second counts for this month in Insights.
-- Insights on Home, the net worth chart and the subscription check did not
-  move after a new entry until the app restarted.
-  - Seen working: iOS simulator: Insights.
-  - Not checked: the other two.
+- Insights on Home and the subscription check on Plan did not move after a
+  new entry until the app restarted.
+  - Seen working: iOS simulator, with the screen open while entries were
+    added: both, and net worth on Accounts and on its own screen (which
+    already refreshed; `components/NetWorthChart.tsx` is not used anywhere).
+- Open: a net worth below zero is shown without a minus.
 - Split from the add screen lost the chosen date, note, event and scanned
   receipt, and took a foreign amount as if it were in the account's
   currency. All go along now.
