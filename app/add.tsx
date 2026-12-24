@@ -20,7 +20,7 @@
 // Override path remains for power users who want explicit control.
 
 import React, { useEffect, useMemo, useState } from 'react';
-import { Alert, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -322,8 +322,13 @@ export default function AddScreen() {
   const [fromAcct, setFromAcct] = useState<string>(
     prefill?.accountId ?? accounts[0]?.id ?? 'cash',
   );
+  // The amount row's height follows the system font size.
+  const { fontScale } = useWindowDimensions();
+  // Never the From account: a transfer to itself cannot be saved, and
+  // Accounts → Transfer opens this with any account as From.
+  const defaultTo = accounts.find((a) => a.id !== (prefill?.accountId ?? accounts[0]?.id))?.id;
   const [toAcct, setToAcct] = useState<string>(
-    prefill?.toAccountId ?? accounts[1]?.id ?? 'savings',
+    prefill?.toAccountId ?? defaultTo ?? 'savings',
   );
 
   useEffect(() => {
@@ -331,9 +336,9 @@ export default function AddScreen() {
     // an explicit prefill (e.g. editing a transfer).
     if (accounts.length >= 2) {
       setFromAcct((p) => (accounts.find((a) => a.id === p) ? p : prefill?.accountId ?? accounts[0].id));
-      setToAcct((p) => (accounts.find((a) => a.id === p) ? p : prefill?.toAccountId ?? accounts[1].id));
+      setToAcct((p) => (accounts.find((a) => a.id === p) ? p : prefill?.toAccountId ?? defaultTo ?? accounts[1].id));
     }
-  }, [accounts, prefill?.accountId, prefill?.toAccountId]);
+  }, [accounts, prefill?.accountId, prefill?.toAccountId, defaultTo]);
 
   const evalAmount = (raw: string): number => {
     // Allow only digits, dot, and the four operators. Anything else
@@ -791,7 +796,7 @@ export default function AddScreen() {
               >
                 {dual && <Text style={styles.fieldLabel}>{entryLabel}</Text>}
                 {/* Long amounts shrink the figure, never the row. */}
-                <View style={[styles.amountRow, !dual && styles.amountRowSingle]}>
+                <View style={[styles.amountRow, { height: Math.ceil((dual ? 58 : 80) * fontScale) }]}>
                   <Text
                     style={[styles.amount, dual && styles.amountDual]}
                     accessibilityLabel={`${entryLabel} ${currencyPrefix(effectiveEntryCurrency)}${formatSmartAddAmount(amount)}`}
@@ -1584,7 +1589,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 10,
   },
-  amountRowSingle: { minHeight: 72 },
   currencyChip: {
     flexDirection: 'row',
     alignItems: 'center',
