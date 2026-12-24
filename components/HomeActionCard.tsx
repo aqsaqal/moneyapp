@@ -1,14 +1,15 @@
-// HomeActionStrip — "Upcoming reminders" on Home: a row of small cards.
+// HomeActionStrip — a row of small tiles on Home for whatever needs
+// attention; nothing at all when nothing does.
 //
-//   1. The running event or trip
-//   2. Overdue bills (oldest first)
+//   1. Overdue bills (one tile, with the count when there are several)
+//   2. Bills due within three days (soonest first)
 //   3. The category most over its budget
-//   4. Bills due within two weeks (soonest first)
-//   5. A category far above its usual month
+//   4. A category far above its usual month
+//   5. The running event or trip
 //   6. (islamic) hawl due / approaching
 //
-// A card opens Plan, Activity or the event; × hides it for the rest of
-// today (kv, per profile). Nothing is rendered when there is nothing to say.
+// A tile opens Plan, Activity or the event; × hides it for the rest of
+// today (kv, per profile). No heading or buttons (owner, 2026-12-25).
 //
 // Tone: factual + brief. No "great job!" or "keep going!" — those rub
 // against the cultural review checklist (Westernism / gamification).
@@ -34,10 +35,11 @@ import { useT } from '@/hooks/useT';
 import { catInfo } from '@/constants/categories';
 import { monthKey } from '@/utils/format';
 import { kv } from '@/utils/kv';
+import { convert } from '@/utils/fx';
 
 const DISMISS_KEY = 'homeDismissedActions';
 const MAX_CARDS = 8;
-const DAYS_AHEAD = 14;
+const DAYS_AHEAD = 3;
 const BILLS = '/plan?segment=bills';
 
 interface Insight {
@@ -82,23 +84,7 @@ export function HomeActionStrip() {
     const dom = today.getDate();
     const totalsMap = new Map(totals.map((tot) => [tot.category, tot.total]));
 
-    // 1. A running event or trip: what it has cost so far.
-    const nowMs = today.getTime();
-    const ev = events.find((e) => eventCoversDate(e, nowMs));
-    if (ev) {
-      const days = eventDayCount(ev);
-      const day = Math.min(days, Math.max(1, Math.floor((nowMs - ev.startDate) / 86_400_000) + 1));
-      out.push({
-        kind: 'event',
-        icon: ev.icon as Insight['icon'],
-        iconColor: ev.color,
-        title: ev.name,
-        detail: `${formatMoney(eventSpent.get(ev.id) ?? 0, currency)} · ${t('events.status.dayOf', { d: day, n: days })}`,
-        route: `/event/${ev.id}`,
-      });
-    }
-
-    // 2. Overdue: past their day this month and unpaid, oldest first.
+    // 1. Overdue: past their day this month and unpaid, oldest first.
     const dim = new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate();
     const paidIds = new Set(paid.map((p) => p.recurringId));
     const paidNextIds = new Set(paidNext.map((p) => p.recurringId));
@@ -107,19 +93,56 @@ export function HomeActionStrip() {
     const dueDay = (r: { dayOfMonth: number }) => Math.min(r.dayOfMonth, dim);
     const amountOf = (r: { amount: number; currency: string | null }) =>
       formatMoney(r.amount, (r.currency ?? currency) as CurrencyCode);
-    bills
+    const overdue = bills
       .filter((r) => !paidIds.has(r.id) && dueDay(r) < dom)
-      .sort((a, b) => dueDay(a) - dueDay(b))
-      .forEach((r) => out.push({
+      .sort((a, b) => dueDay(a) - dueDay(b));
+    if (overdue.length === 1) {
+      const r = overdue[0];
+      out.push({
         kind: 'bill-overdue',
         icon: 'alert',
         iconColor: theme.expense,
         title: t('homeAction.overdue.title', { name: r.name }),
         detail: t('homeAction.overdue.detail', { amount: amountOf(r), dom: r.dayOfMonth }),
         route: BILLS,
+      });
+    } else if (overdue.length > 1) {
+      // One card for all: someone who never ticks bills off would otherwise
+      // see nothing else in the row.
+      const total = overdue.reduce((sum, r) => sum + convert(r.amount, (r.currency ?? currency) as CurrencyCode, currency), 0);
+      out.push({
+        kind: 'bill-overdue',
+        icon: 'alert',
+        iconColor: theme.expense,
+        title: `${t('plan.bills.group.overdue')} · ${overdue.length}`,
+        detail: formatMoney(total, currency),
+        route: BILLS,
+      });
+    }
+
+    // 2. Bills due within three days, soonest first; one already paid this
+    //    month counts for the next.
+    bills
+      .map((r) => {
+        const thisMonth = !paidIds.has(r.id);
+        if (!thisMonth && paidNextIds.has(r.id)) return { r, in: Infinity };
+        return { r, in: thisMonth ? dueDay(r) - dom : dim - dom + r.dayOfMonth };
+      })
+      .filter((x) => x.in >= 0 && x.in <= DAYS_AHEAD)
+      .sort((a, b) => a.in - b.in)
+      .forEach(({ r, in: n }) => out.push({
+        kind: 'bill-soon',
+        icon: 'calendar-clock',
+        iconColor: theme.warning,
+        title: t('homeAction.billSoon.title', {
+          name: r.name,
+          when: n === 0 ? t('homeAction.due.today') : n === 1 ? t('homeAction.due.tomorrow') : t('homeAction.due.inDays', { n }),
+        }),
+        detail: t('homeAction.billSoon.detail', { amount: amountOf(r), dom: r.dayOfMonth }),
+        route: BILLS,
       }));
 
-    // Over-budget — pick the category that's overshot the most (in $).
+    // 3. Over-budget — pick the category that's overshot the most (in $).
     type OverBudget = { name: string; overBy: number; limit: number; spent: number };
     let topOver: OverBudget | null = null;
     for (const b of budgets) {
@@ -145,28 +168,6 @@ export function HomeActionStrip() {
       });
     }
 
-    // 3. Bills due within two weeks, soonest first; one already paid this
-    //    month counts for the next.
-    bills
-      .map((r) => {
-        const thisMonth = !paidIds.has(r.id);
-        if (!thisMonth && paidNextIds.has(r.id)) return { r, in: Infinity };
-        return { r, in: thisMonth ? dueDay(r) - dom : dim - dom + r.dayOfMonth };
-      })
-      .filter((x) => x.in >= 0 && x.in <= DAYS_AHEAD)
-      .sort((a, b) => a.in - b.in)
-      .forEach(({ r, in: n }) => out.push({
-        kind: 'bill-soon',
-        icon: n <= 3 ? 'calendar-clock' : 'calendar-blank-outline',
-        iconColor: n <= 3 ? theme.warning : theme.accent,
-        title: t('homeAction.billSoon.title', {
-          name: r.name,
-          when: n === 0 ? t('homeAction.due.today') : n === 1 ? t('homeAction.due.tomorrow') : t('homeAction.due.inDays', { n }),
-        }),
-        detail: t('homeAction.billSoon.detail', { amount: amountOf(r), dom: r.dayOfMonth }),
-        route: BILLS,
-      }));
-
     // 4. Category spike — current month >2σ above the rolling 12-month
     //    mean for any category. Surfaces only if no budget/bill issue
     //    already won the slot above (a single-card screen).
@@ -185,7 +186,23 @@ export function HomeActionStrip() {
       });
     }
 
-    // 5. Islamic only — hawl approaching (≤30 days) or due. Babel inlines
+    // 5. A running event or trip: what it has cost so far.
+    const nowMs = today.getTime();
+    const ev = events.find((e) => eventCoversDate(e, nowMs));
+    if (ev) {
+      const days = eventDayCount(ev);
+      const day = Math.min(days, Math.max(1, Math.floor((nowMs - ev.startDate) / 86_400_000) + 1));
+      out.push({
+        kind: 'event',
+        icon: ev.icon as Insight['icon'],
+        iconColor: ev.color,
+        title: ev.name,
+        detail: `${formatMoney(eventSpent.get(ev.id) ?? 0, currency)} · ${t('events.status.dayOf', { d: day, n: days })}`,
+        route: `/event/${ev.id}`,
+      });
+    }
+
+    // 6. Islamic only — hawl approaching (≤30 days) or due. Babel inlines
     // process.env.APP_FLAVOR; in generic builds this whole branch DCEs, and
     // the require() never executes / pulls in @umalqura/core.
     if (process.env.APP_FLAVOR === 'islamic') {
@@ -250,68 +267,47 @@ export function HomeActionStrip() {
   const cardW = Math.max(140, Math.round((width - spacing.lg * 2) * 0.4));
 
   return (
-    <View style={styles.section}>
-      <View style={styles.head}>
-        <Text style={styles.heading} numberOfLines={1}>{t('home.reminders')}</Text>
-        <Pressable onPress={() => router.push(BILLS as never)} hitSlop={10} style={styles.link} accessibilityRole="link">
-          <Text style={styles.linkText}>{t('home.viewAll')}</Text>
-          <MaterialCommunityIcons name="chevron-right" size={16} color={theme.accent} />
-        </Pressable>
-        <Pressable onPress={() => router.push(`${BILLS}&new=expense` as never)} hitSlop={10} style={styles.link} accessibilityRole="button">
-          <MaterialCommunityIcons name="plus" size={16} color={theme.accent} />
-          <Text style={styles.linkText}>{t('common.add')}</Text>
-        </Pressable>
-      </View>
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        snapToInterval={cardW + spacing.sm}
-        decelerationRate="fast"
-        contentContainerStyle={styles.strip}
-        style={styles.stripOuter}
-      >
-        {visible.map((insight) => (
-          <Pressable
-            key={insightId(insight)}
-            onPress={() => router.push((insight.route ?? '/plan') as never)}
-            style={[styles.card, { width: cardW }]}
-            accessibilityRole="button"
-            accessibilityLabel={`${insight.title}. ${insight.detail}.`}
-          >
-            <View style={styles.cardHead}>
-              <View style={[styles.icon, { backgroundColor: `${insight.iconColor}22` }]}>
-                <MaterialCommunityIcons name={insight.icon} size={20} color={insight.iconColor} />
-              </View>
-              {/* The running event is not an alert to wave away. */}
-              {insight.kind !== 'event' && (
-                <Pressable
-                  onPress={() => dismiss(insightId(insight))}
-                  hitSlop={10}
-                  accessibilityRole="button"
-                  accessibilityLabel={t('home.actions.dismiss')}
-                >
-                  <MaterialCommunityIcons name="close" size={18} color={theme.text3} />
-                </Pressable>
-              )}
+    <ScrollView
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      snapToInterval={cardW + spacing.sm}
+      decelerationRate="fast"
+      contentContainerStyle={styles.strip}
+      style={styles.stripOuter}
+    >
+      {visible.map((insight) => (
+        <Pressable
+          key={insightId(insight)}
+          onPress={() => router.push((insight.route ?? '/plan') as never)}
+          style={[styles.card, { width: cardW }]}
+          accessibilityRole="button"
+          accessibilityLabel={`${insight.title}. ${insight.detail}.`}
+        >
+          <View style={styles.cardHead}>
+            <View style={[styles.icon, { backgroundColor: `${insight.iconColor}22` }]}>
+              <MaterialCommunityIcons name={insight.icon} size={20} color={insight.iconColor} />
             </View>
-            <Text style={styles.title} numberOfLines={2}>{insight.title}</Text>
-            <Text style={styles.detail} numberOfLines={2}>{insight.detail}</Text>
-          </Pressable>
-        ))}
-      </ScrollView>
-    </View>
+            {/* The running event is not an alert to wave away. */}
+            {insight.kind !== 'event' && (
+              <Pressable
+                onPress={() => dismiss(insightId(insight))}
+                hitSlop={10}
+                accessibilityRole="button"
+                accessibilityLabel={t('home.actions.dismiss')}
+              >
+                <MaterialCommunityIcons name="close" size={18} color={theme.text3} />
+              </Pressable>
+            )}
+          </View>
+          <Text style={styles.title} numberOfLines={2}>{insight.title}</Text>
+          <Text style={styles.detail} numberOfLines={2}>{insight.detail}</Text>
+        </Pressable>
+      ))}
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  section: { gap: spacing.sm },
-  head: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  heading: {
-    flex: 1, color: theme.text2, fontSize: sizes.xs, fontFamily: font.bodySemi,
-    textTransform: 'uppercase', letterSpacing: 0.6,
-  },
-  link: { flexDirection: 'row', alignItems: 'center', gap: 2 },
-  linkText: { color: theme.accent, fontSize: sizes.sm, fontFamily: font.bodySemi },
   // Bleed the strip to the screen edge so the peeking card isn't clipped
   // by the ScrollView's padded content box.
   stripOuter: { marginHorizontal: -spacing.lg },

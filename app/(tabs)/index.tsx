@@ -4,7 +4,7 @@
 //   2. SafeToSpendCard (THE one number), or the set-up card without data
 //   3. StartGuideCard, HomeExtras (islamic only)
 //   4. MonthSummaryCard: the month's arc, the same as on Activity
-//   5. HomeActionStrip: the running event, bills due and alerts
+//   5. HomeActionStrip: tiles for bills due and other warnings, if any
 //
 // Recent entries and the daily bars left Home on 2026-12-25 (owner's
 // mock): the list is one tap away in Activity.
@@ -281,7 +281,7 @@ export default function Home() {
           />
         )}
 
-        {/* The running event, bills and alerts; empty when there are none. */}
+        {/* Tiles for whatever needs attention; nothing when all is fine. */}
         <HomeActionStrip />
 
         {/* One-time nudge to put the Safe to spend widget on the home screen. */}
