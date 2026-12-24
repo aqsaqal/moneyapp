@@ -27,6 +27,7 @@ import { kv } from '@/utils/kv';
 import { canUse } from '@/utils/pro';
 import { formatMoney, relativeDayLabel } from '@/utils/format';
 import { decodePrefill } from '@/utils/prefill';
+import { splitStep } from '@/utils/splitStep';
 import { CURRENCIES, type CurrencyCode } from '@/constants/currency';
 import {
   useAccounts,
@@ -43,20 +44,6 @@ import { showToast } from '@/components/Toast';
 
 const SHARES_KEY = 'splitLastShares';
 const EPS = 0.005;
-
-/** A "nice" drag increment: about a twentieth of the total, rounded to
- *  1 / 2 / 5 × 10^n in the currency's whole units (KZT 120,000 → 5,000;
- *  $120 → 5; $18 → 1). Exact entry via the numpad ignores it. */
-function niceStep(total: number, decimals: number): number {
-  if (total <= 0) return 1;
-  const raw = total / 20;
-  const floor = Math.min(raw, 1);
-  const mag = Math.pow(10, Math.floor(Math.log10(Math.max(raw, floor))));
-  const candidates = [1, 2, 5, 10].map((m) => m * mag);
-  const step = candidates.find((c) => c >= raw) ?? candidates[candidates.length - 1];
-  const minUnit = decimals === 0 ? 1 : Math.pow(10, -decimals);
-  return Math.max(step, minUnit);
-}
 
 function roundTo(v: number, step: number): number {
   return Math.round(v / step) * step;
@@ -105,7 +92,7 @@ export default function SplitScreen() {
     [allCategories, spend90],
   );
 
-  const step = niceStep(total, decimals);
+  const step = splitStep(total, decimals);
   const allocated = Object.values(alloc).reduce((s, v) => s + v, 0);
   const remaining = total - allocated;
   const done = total > 0 && Math.abs(remaining) < EPS;
@@ -324,7 +311,9 @@ function SplitRow({
   const fromX = (x: number) => {
     if (width <= 0) return;
     const frac = Math.min(1, Math.max(0, x / width));
-    onChange(roundTo(frac * total, step));
+    // The far end means all of it, even when the total isn't a whole
+    // number of steps.
+    onChange(frac >= 1 ? total : roundTo(frac * total, step));
   };
   // Touch anywhere on the track sets the amount; drag refines it. The
   // vertical fail offset keeps page scrolling working.
