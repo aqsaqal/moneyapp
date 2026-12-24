@@ -1,8 +1,8 @@
 // TransactionRow — ports v4 TxRow (lines 276-310) with long-press action sheet.
 
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
-import Swipeable from 'react-native-gesture-handler/ReanimatedSwipeable';
+import Swipeable, { type SwipeableMethods } from 'react-native-gesture-handler/ReanimatedSwipeable';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { Icon } from './Icon';
 import { useOncePress } from '@/hooks/useOncePress';
@@ -48,6 +48,8 @@ export interface TransactionRowProps {
 
 function TransactionRowInner({ t, currency = 'USD', onPressMore, onRepeat, tag, accountLabel, fromCurrency, toCurrency, accountIcon, accountColor, tags }: TransactionRowProps) {
   const [sheetOpen, setSheetOpen] = useState(false);
+  const swipeRef = useRef<SwipeableMethods>(null);
+  const closeSwipe = () => swipeRef.current?.close();
   // `t.amount` is stored in the ACCOUNT's currency (balance math), not the
   // app's display currency. Non-transfer rows must format with the account
   // currency, otherwise a CAD expense in a KZT-default app reads as ₸.
@@ -91,13 +93,14 @@ function TransactionRowInner({ t, currency = 'USD', onPressMore, onRepeat, tag, 
       i18nT('tx.deleteConfirm.title'),
       i18nT('tx.deleteConfirm.body', { undone: i18nT('common.cannotBeUndone') }),
       [
-        { text: i18nT('common.cancel'), style: 'cancel' },
+        { text: i18nT('common.cancel'), style: 'cancel', onPress: closeSwipe },
         {
           text: i18nT('common.delete'),
           style: 'destructive',
           onPress: () => deleteTransaction(t.id),
         },
       ],
+      { cancelable: true, onDismiss: closeSwipe },
     );
   };
 
@@ -116,7 +119,7 @@ function TransactionRowInner({ t, currency = 'USD', onPressMore, onRepeat, tag, 
     ? () => (
         <Pressable
           style={[styles.swipeAction, styles.repeatAction]}
-          onPress={onRepeat}
+          onPress={() => { closeSwipe(); onRepeat(); }}
           accessibilityRole="button"
           accessibilityLabel={i18nT('tx.repeat')}
         >
@@ -138,7 +141,7 @@ function TransactionRowInner({ t, currency = 'USD', onPressMore, onRepeat, tag, 
 
   return (
     <>
-      <Swipeable renderRightActions={renderRightActions} renderLeftActions={renderLeftActions}>
+      <Swipeable ref={swipeRef} renderRightActions={renderRightActions} renderLeftActions={renderLeftActions}>
         <Pressable
           onLongPress={() => setSheetOpen(true)}
           // Wrap the caller's onPress so a double-tap can't trigger

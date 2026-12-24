@@ -326,6 +326,10 @@ Screens:
     build.
 - The current colour themes stay; the mockup's lime is not adopted.
 
+- A swiped entry row stayed open after "repeat" or a cancelled delete.
+  - Seen working: iOS simulator, run by a script: repeat.
+  - Not checked: cancelling a delete; a finger, on the phone.
+
 Features (moved here from 1.6 on 2026-12-25, owner; the bugs and screens
 above are done and wait for these):
 
@@ -348,6 +352,7 @@ above are done and wait for these):
     entry's tags, search, rename onto an existing name, merge, delete,
     the fourth tag without Pro from both places, the Settings row,
     "repeat" keeping the tag, a Split over two categories tagging both.
+    Repeat and Split also on the iOS simulator, run by a script.
   - CSV: the query was run on a copy of the sample data; the exported
     file itself was not opened.
 - Tags and subcategories that already exist stay visible without Pro
