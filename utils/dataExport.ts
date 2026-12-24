@@ -10,6 +10,7 @@
 // counts foreign balances 1:1 (a $40k account became 40k KZT). The
 // 24h TTL still refreshes the restored rates on the next launch.
 
+import { dayKey } from '@/utils/dayKey';
 import { Alert } from 'react-native';
 import * as FileSystem from 'expo-file-system/legacy';
 import * as Sharing from 'expo-sharing';
@@ -137,7 +138,7 @@ export async function exportData(format: ExportFormat = 'json'): Promise<void> {
   // Keep letters in any script; only strip characters that are unsafe
   // in file names (avoids Unicode-property regexes for Hermes' sake).
   const profileSlug = getActiveProfile().name.replace(/[\s\/\\:*?"<>|.,;]+/g, '-').replace(/^-+|-+$/g, '').toLowerCase() || 'profile';
-  const stamp = new Date().toISOString().slice(0, 10);
+  const stamp = dayKey(new Date());
   const file = `${FileSystem.cacheDirectory}${APP_NAME.toLowerCase()}-${format === 'json' ? 'backup' : 'transactions'}-${profileSlug}-${stamp}.${ext}`;
   await FileSystem.writeAsStringAsync(file, payload);
   if (await Sharing.isAvailableAsync()) {

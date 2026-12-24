@@ -16,6 +16,7 @@
 // Privacy: like CSV export, the PDF includes everything the user can see
 // in the app. Users decide where to share. No outbound calls.
 
+import { dayKey } from '@/utils/dayKey';
 import * as Sharing from 'expo-sharing';
 import { Alert } from 'react-native';
 
@@ -193,7 +194,7 @@ const STYLE = `
 `;
 
 function buildHtml(title: string, sections: string): string {
-  const generatedAt = new Date().toISOString().slice(0, 10);
+  const generatedAt = dayKey(new Date());
   return `<!doctype html>
 <html>
   <head>

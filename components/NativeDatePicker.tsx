@@ -19,6 +19,7 @@ import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { theme, spacing, font, sizes, radii } from '@/constants/theme';
 import { useT } from '@/hooks/useT';
 import { kv } from '@/utils/kv';
+import { dayKey } from '@/utils/dayKey';
 
 type DateTimePickerModule = typeof import('@react-native-community/datetimepicker').default;
 let _datePicker: DateTimePickerModule | null = null;
@@ -52,8 +53,8 @@ export function NativeDatePicker({ value, onChange, onClose, minimumDate, maximu
   }
   const now = new Date();
   const showToday =
-    (!minimumDate || minimumDate <= now) &&
-    (!maximumDate || maximumDate >= now);
+    (!minimumDate || dayKey(minimumDate) <= dayKey(now)) &&
+    (!maximumDate || dayKey(maximumDate) >= dayKey(now));
   if (Platform.OS === 'ios') {
     return (
       <View style={styles.card}>

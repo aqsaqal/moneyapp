@@ -34,6 +34,7 @@ import {
   useCategoriesWithMeta,
   useCategorySpendSince,
   addTransaction,
+  useEvents,
   type CategoryWithMeta,
 } from '@/hooks/useAppData';
 import { NumpadInputSheet } from '@/components/NumpadInputSheet';
@@ -58,7 +59,10 @@ export default function SplitScreen() {
   const params = useLocalSearchParams<{ prefill?: string }>();
   const prefill = useMemo(() => {
     if (typeof params.prefill !== 'string') return null;
-    return decodePrefill(params.prefill) as { amount?: number; accountId?: string } | null;
+    return decodePrefill(params.prefill) as {
+      amount?: number; accountId?: string; date?: number; note?: string;
+      eventId?: string; receiptImagePath?: string;
+    } | null;
   }, [params.prefill]);
 
   const mainCurrency = (kv.get('currency') ?? 'USD') as CurrencyCode;
@@ -74,9 +78,12 @@ export default function SplitScreen() {
   const [total, setTotal] = useState<number>(prefill?.amount && prefill.amount > 0 ? prefill.amount : 0);
   const [totalOpen, setTotalOpen] = useState(!(prefill?.amount && prefill.amount > 0));
   const [accountOpen, setAccountOpen] = useState(false);
-  const [date, setDate] = useState<Date>(() => new Date());
+  const [date, setDate] = useState<Date>(() => new Date(prefill?.date ?? Date.now()));
   const [dateOpen, setDateOpen] = useState(false);
-  const [note, setNote] = useState('');
+  const [note, setNote] = useState(prefill?.note ?? '');
+  const events = useEvents();
+  const [eventId, setEventId] = useState<string | null>(prefill?.eventId ?? null);
+  const event = events.find((e) => e.id === eventId) ?? null;
   const [alloc, setAlloc] = useState<Record<string, number>>({});
   const [exactFor, setExactFor] = useState<CategoryWithMeta | null>(null);
 
@@ -138,7 +145,7 @@ export default function SplitScreen() {
       for (const c of categories) {
         const v = alloc[c.id] ?? 0;
         if (v <= 0) continue;
-        addTransaction({ type: 'expense', amount: v, category: c.id, accountId: account.id, note: text, date: date.getTime() });
+        addTransaction({ type: 'expense', amount: v, category: c.id, accountId: account.id, note: text, date: date.getTime(), eventId: event?.id ?? null, receiptImagePath: prefill?.receiptImagePath ?? null });
       }
     } catch (e) {
       Alert.alert(t('errorBoundary.title'), e instanceof Error ? e.message : String(e));
@@ -178,12 +185,20 @@ export default function SplitScreen() {
               <MaterialCommunityIcons name="calendar-outline" size={14} color={theme.text2} />
               <Text style={styles.metaText}>{relativeDayLabel(date, locale)}</Text>
             </Pressable>
+            {event && (
+              <Pressable onPress={() => setEventId(null)} style={styles.metaChip} accessibilityRole="button" accessibilityLabel={`${event.name}, ${t('add.event.noEvent')}`}>
+                <MaterialCommunityIcons name={event.icon as never} size={14} color={event.color} />
+                <Text style={[styles.metaText, { flexShrink: 1 }]} numberOfLines={1}>{event.name}</Text>
+                <MaterialCommunityIcons name="close" size={12} color={theme.text3} />
+              </Pressable>
+            )}
           </View>
         </Pressable>
         {dateOpen && (
           <NativeDatePicker
             value={date}
-            maximumDate={new Date()}
+            // Same reach as the add screen: a later day is scheduled.
+            maximumDate={new Date(Date.now() + 365 * 86_400_000)}
             onChange={setDate}
             onClose={() => setDateOpen(false)}
           />
@@ -374,7 +389,7 @@ const styles = StyleSheet.create({
   },
   totalLabel: { color: theme.text2, fontSize: sizes.xs, textTransform: 'uppercase', letterSpacing: 0.5 },
   totalValue: { color: theme.text1, fontSize: sizes.display, fontFamily: font.displayBold },
-  metaRow: { flexDirection: 'row', gap: spacing.sm, marginTop: 4 },
+  metaRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: spacing.sm, marginTop: 4 },
   metaChip: {
     flexDirection: 'row',
     alignItems: 'center',

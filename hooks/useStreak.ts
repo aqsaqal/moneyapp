@@ -6,6 +6,7 @@
 // counted. A user logging only a sadaqa today shouldn't have their tracking
 // streak depend on it. Generic builds count all expense days.
 
+import { dayKey } from '@/utils/dayKey';
 import { useMemo } from 'react';
 import { getRawDB } from '@/utils/db/client';
 import { useTransactions } from './useAppData';
@@ -43,9 +44,8 @@ export function useStreak(): number {
     const cursor = new Date();
     // Count back from today as long as the set contains that day.
     // If today has no entry, start from yesterday (streak can continue if user hasn't logged today yet).
-    const fmtDay = (d: Date) => d.toISOString().slice(0, 10);
-    if (!days.has(fmtDay(cursor))) cursor.setDate(cursor.getDate() - 1);
-    while (days.has(fmtDay(cursor))) {
+    if (!days.has(dayKey(cursor))) cursor.setDate(cursor.getDate() - 1);
+    while (days.has(dayKey(cursor))) {
       count += 1;
       cursor.setDate(cursor.getDate() - 1);
     }

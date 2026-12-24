@@ -26,6 +26,7 @@ import { SettingRow } from '@/components/Sections';
 import { NumpadInputSheet } from '@/components/NumpadInputSheet';
 import { PickerSheet, type PickerOption } from '@/components/PickerSheet';
 import { NativeDatePicker } from '@/components/NativeDatePicker';
+import { dayFromKey, dayKey, storedDayKey } from '@/utils/dayKey';
 import { upsertGoal, deleteGoal, useAccounts } from '@/hooks/useAppData';
 import { useT } from '@/hooks/useT';
 import { useHaptics } from '@/hooks/useHaptics';
@@ -74,7 +75,7 @@ export function GoalSheet({ visible, goal, onClose }: GoalSheetProps) {
   const [color, setColor] = useState(goal?.color ?? PALETTE[0]);
   const [icon, setIcon] = useState<string>(goal?.icon ?? ICONS[0]);
   const [targetDate, setTargetDate] = useState(
-    goal?.targetDate ? new Date(goal.targetDate).toISOString().slice(0, 10) : '',
+    goal?.targetDate ? storedDayKey(goal.targetDate) : '',
   );
   const defaultCurrency = (kv.get('currency') ?? 'USD') as CurrencyCode;
   const [currency, setCurrency] = useState<CurrencyCode>(
@@ -94,7 +95,7 @@ export function GoalSheet({ visible, goal, onClose }: GoalSheetProps) {
     setColor(goal?.color ?? PALETTE[0]);
     setIcon(goal?.icon ?? ICONS[0]);
     setTargetDate(
-      goal?.targetDate ? new Date(goal.targetDate).toISOString().slice(0, 10) : '',
+      goal?.targetDate ? storedDayKey(goal.targetDate) : '',
     );
     setCurrency((goal?.currency as CurrencyCode | undefined) ?? defaultCurrency);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -114,8 +115,8 @@ export function GoalSheet({ visible, goal, onClose }: GoalSheetProps) {
     }
     let parsedDate: number | null = null;
     if (targetDate.trim()) {
-      const d = new Date(targetDate);
-      if (Number.isNaN(d.getTime())) {
+      const d = dayFromKey(targetDate);
+      if (!d) {
         Alert.alert(t('common.required'), t('goal.required.date'));
         return;
       }
@@ -228,7 +229,7 @@ export function GoalSheet({ visible, goal, onClose }: GoalSheetProps) {
             >
               <Text style={[styles.inputText, !targetDate && styles.inputPlaceholder]} numberOfLines={1}>
                 {targetDate
-                  ? new Date(targetDate).toLocaleDateString()
+                  ? (dayFromKey(targetDate) ?? new Date()).toLocaleDateString()
                   : t('plan.goals.targetDate.optional')}
               </Text>
             </Pressable>
@@ -241,9 +242,9 @@ export function GoalSheet({ visible, goal, onClose }: GoalSheetProps) {
 
           {datePickerOpen && (
             <NativeDatePicker
-              value={targetDate ? new Date(targetDate) : new Date()}
+              value={dayFromKey(targetDate) ?? new Date()}
               minimumDate={new Date()}
-              onChange={(d) => setTargetDate(d.toISOString().slice(0, 10))}
+              onChange={(d) => setTargetDate(dayKey(d))}
               onClose={() => setDatePickerOpen(false)}
             />
           )}

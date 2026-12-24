@@ -897,7 +897,16 @@ export default function AddScreen() {
                     if (!canUse('split')) { router.push('/paywall?feature=split' as never); return; }
                     router.replace({
                       pathname: '/split',
-                      params: { prefill: encodePrefill({ amount: parseFloat(amount) || 0, accountId: effectiveAcct }) },
+                      // Split works in the account's currency; everything already
+                      // chosen here goes along.
+                      params: { prefill: encodePrefill({
+                        amount: parseFloat((hasFromField ? accountAmountOverride ?? autoFromStr : null) ?? amount) || 0,
+                        accountId: effectiveAcct,
+                        date: txDate.getTime(),
+                        note: note.trim() || undefined,
+                        eventId: eventId ?? undefined,
+                        receiptImagePath: draft.receiptImagePath ?? undefined,
+                      }) },
                     } as never);
                   }}
                   style={styles.actionChip}
