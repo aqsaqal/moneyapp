@@ -314,8 +314,7 @@ Screens:
 - The monthly recap card and the streak it showed are removed (owner,
   2026-12-25): the arc shows the same month. Its button on the Activity
   card now opens the breakdown, and the "See breakdown" link is gone.
-  - Seen working: iOS simulator: the button in place.
-  - Not checked: tapping it, S26.
+  - Seen working: S26 demo build: the button opens the breakdown.
 - Accounts: this month's change on the left of the card, the trend line
   on the right. Built.
   - Seen working: iOS simulator, also seven digits in German; S26 demo
