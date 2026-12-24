@@ -1,4 +1,4 @@
-import { evalExpr, roundTo } from '../amount';
+import { evalAmount, evalExpr, roundTo } from '../amount';
 
 function eq(got: unknown, want: unknown, label: string) {
   if (!Object.is(got, want)) throw new Error(`${label}: got ${String(got)}, want ${String(want)}`);
@@ -21,4 +21,11 @@ eq(evalExpr('50%'), 0.5, 'percent');
 eq(evalExpr('5/0'), NaN, 'divide by zero');
 eq(evalExpr(''), NaN, 'empty');
 eq(evalExpr('-'), NaN, 'only a minus');
+eq(evalAmount('2+3*4'), 14, 'times first');
+eq(evalAmount('100-20/4'), 95, 'divide first');
+eq(evalAmount('4*6'), 24, 'product');
+eq(evalAmount('100+'), 100, 'mid-typing');
+eq(evalAmount('5/0'), NaN, 'on the way to 5/0.5');
+eq(evalAmount('5/0.5'), 10, 'divide by a half');
+eq(evalAmount('abc'), NaN, 'not an amount');
 console.log('All amount cases passed.');

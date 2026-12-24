@@ -47,6 +47,7 @@ import { convert } from '@/utils/fx';
 import { CURRENCIES, amountText, formatMoney, formatSmartAddAmount, roundMoney } from '@/constants/currency';
 import { NativeDatePicker } from '@/components/NativeDatePicker';
 import { allExpenseCategories, allIncomeCategories } from '@/constants/categories';
+import { evalAmount } from '@/utils/amount';
 import { type CurrencyCode } from '@/constants/currency';
 import { kv } from '@/utils/kv';
 import { canUse } from '@/utils/pro';
@@ -148,7 +149,7 @@ export default function AddScreen() {
   // Smart prediction (only meaningful for expenses).
   const predicted = useSmartPredict({
     note,
-    amount: parseFloat(amount) || 0,
+    amount: evalAmount(amount) || 0,
   });
 
   // Allow user override of predicted cat / account. Prefill seeds them.
@@ -332,41 +333,6 @@ export default function AddScreen() {
       setToAcct((p) => (accounts.find((a) => a.id === p) ? p : prefill?.toAccountId ?? defaultTo ?? accounts[1].id));
     }
   }, [accounts, prefill?.accountId, prefill?.toAccountId, defaultTo]);
-
-  const evalAmount = (raw: string): number => {
-    // Allow only digits, dot, and the four operators. Anything else
-    // returns NaN so submit() bails. Tiny shunting-yard parser to
-    // honor precedence without using eval / Function.
-    if (!/^[0-9.+\-*/]+$/.test(raw)) return NaN;
-    const tokens: Array<number | string> = [];
-    let buf = '';
-    for (const ch of raw) {
-      if ('+-*/'.includes(ch)) {
-        if (buf) { tokens.push(parseFloat(buf)); buf = ''; }
-        tokens.push(ch);
-      } else buf += ch;
-    }
-    if (buf) tokens.push(parseFloat(buf));
-    // Strip a trailing operator if the user submitted mid-expression.
-    if (typeof tokens[tokens.length - 1] === 'string') tokens.pop();
-    if (tokens.length === 0) return NaN;
-    // Two passes: * /, then + -.
-    const pass = (ops: string[]): boolean => {
-      for (let i = 1; i < tokens.length - 1; i += 2) {
-        const op = tokens[i] as string;
-        if (!ops.includes(op)) continue;
-        const a = tokens[i - 1] as number;
-        const b = tokens[i + 1] as number;
-        const r = op === '+' ? a + b : op === '-' ? a - b : op === '*' ? a * b : a / b;
-        tokens.splice(i - 1, 3, r);
-        return true;
-      }
-      return false;
-    };
-    while (pass(['*', '/'])) { /* keep folding */ }
-    while (pass(['+', '-'])) { /* keep folding */ }
-    return typeof tokens[0] === 'number' ? tokens[0] : NaN;
-  };
 
   // The account's own currency. When entryCurrency differs from this we
   // compute the account-currency `amount` via FX and persist the original
@@ -1116,7 +1082,7 @@ export default function AddScreen() {
                       auto={acctAuto}
                       autoLabel={badge}
                       debit={{
-                        amount: parseFloat(amount) || 0,
+                        amount: evalAmount(amount) || 0,
                         currency: effectiveEntryCurrency,
                       }}
                     />
@@ -1179,7 +1145,7 @@ export default function AddScreen() {
           const spentRaw = monthTotals.find((m) => m.category === effectiveCat)?.total ?? 0;
           const spentInCcy = ccy === currency ? spentRaw : convert(spentRaw, currency, ccy);
           // Another month's entry does not count towards this one.
-          const entered = monthKey(txDate) === monthKey() ? parseFloat(amount) || 0 : 0;
+          const entered = monthKey(txDate) === monthKey() ? evalAmount(amount) || 0 : 0;
           const enteredInCcy =
             entered > 0
               ? ccy === effectiveEntryCurrency

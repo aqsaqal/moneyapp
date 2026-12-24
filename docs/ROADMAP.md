@@ -245,12 +245,16 @@ Bugs:
 - Editing an account could show its balance with ten or more decimals.
   Amounts are now rounded to the currency's decimals in the account, bill,
   goal and debt forms, and when an entry is saved (10 ÷ 3, conversions).
-  - Seen working: tests; iOS simulator: account form with such a balance.
-  - Not checked: saving an entry from a division or a conversion.
+  - Seen working: tests; iOS simulator: account form with such a balance,
+    €10 ÷ 3 saved as €3.33 and $3.56; S26 demo build: 10 ÷ 3 gives 3.33.
 - A minus balance could not be saved from the account numpad.
-  - Seen working: tests; iOS simulator: it opens in the numpad.
-  - Not checked: saving it by hand. Open: a minus cannot be typed into an
-    empty field.
+  On an empty field, minus now starts a negative balance.
+  - Seen working: iOS simulator and S26 demo build (field only; the account
+    itself was not saved).
+- A sum still being typed (10/3) counted as its first number in the line
+  above the numpad, the category guess and the account picker.
+  - Seen working: S26 demo build: the line above the numpad.
+  - Not checked: the guess and the picker.
 
 Screens:
 
@@ -283,8 +287,8 @@ Screens:
   no overall monthly budget. No second ring: it would repeat the arc.
 - Accounts: this month's change on the left of the card, the trend line
   on the right. Built.
-  - Seen working: iOS simulator.
-  - Not checked: S26, a long amount in a long language.
+  - Seen working: iOS simulator, S26 demo build.
+  - Not checked: a long amount in a long language.
 - The current colour themes stay; the mockup's lime is not adopted.
 
 ## After that — 1.6
