@@ -232,11 +232,7 @@ Bugs:
   day; the daily chart and the months in Insights did the same. Now local
   time (`utils/dayKey.ts`); goals saved earlier still read right.
   - Seen working: tests in four time zones; S26 demo build: goal date.
-  - Seen working: iOS simulator at 02:37 local, still the day before in
-    UTC: an entry counted for today in the streak.
   - Not checked: the daily chart and Insights near midnight.
-- The streak did not move after a new entry until the app restarted.
-  - Seen working: iOS simulator: 1 after an entry today.
 - Split from the add screen lost the chosen date, note, event and scanned
   receipt, and took a foreign amount as if it were in the account's
   currency. All go along now.
@@ -264,15 +260,12 @@ Bugs:
 - The tick in the account picker covered part of the amount. Now on the
   icon.
   - Seen working: S26 demo build.
-- "May go negative" and "available" in the account picker, and "in / out"
-  on the recap card, were English in every language. Machine translated.
+- "May go negative" and "available" in the account picker
+  were English in every language. Machine translated.
   - Seen working: iOS simulator in German.
 - iPhone, light theme: the calendar was white on white and so was the clock
   at the top. The calendar bug is in 1.4 too.
   - Seen working: iOS simulator, light and dark.
-- Recap card, light theme: the app name was invisible and other text faint.
-  The card now always uses the dark palette, as its background does.
-  - Seen working: S26 demo build.
 
 Screens:
 
@@ -311,6 +304,11 @@ Screens:
   - Seen working: iOS simulator: this month, a finished month, over
     income, no income, a nine-digit amount; German, Russian, Kazakh. S26
     demo build, light theme: this, last and next month, text at 1.5×.
+- The monthly recap card and the streak it showed are removed (owner,
+  2026-12-25): the arc shows the same month. Its button on the Activity
+  card now opens the breakdown, and the "See breakdown" link is gone.
+  - Seen working: iOS simulator: the button in place.
+  - Not checked: tapping it, S26.
 - Accounts: this month's change on the left of the card, the trend line
   on the right. Built.
   - Seen working: iOS simulator, also seven digits in German; S26 demo

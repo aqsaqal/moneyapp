@@ -1,7 +1,7 @@
 // Home — v2: stripped to one decisive view.
 //
 // Sections (top to bottom):
-//   1. Brand row (APP_NAME + StreakBadge if streak > 0)
+//   1. Brand row (APP_NAME)
 //   2. HomeHeroExtras (islamic only — Hijri date hero)
 //   3. DisposableHeroCard (THE one number)
 //   4. HomeExtras (islamic only — ZakatHomeCard + RamadanHomeCard)
@@ -33,7 +33,6 @@ import { StartGuideCard, startGuideOn } from '@/components/StartGuideCard';
 import { askForRating, ratingDue, stampFirstRun } from '@/utils/rating';
 import { findDemoProfile } from '@/utils/db/demoSeed';
 import { TransactionRow } from '@/components/TransactionRow';
-import { StreakBadge } from '@/components/StreakBadge';
 import {
   useTransactions,
   useRecurring as useRecurringList,
@@ -42,7 +41,6 @@ import {
   useRecurringIncome,
   useMonthFlow,
 } from '@/hooks/useAppData';
-import { useStreak } from '@/hooks/useStreak';
 import { useT } from '@/hooks/useT';
 import { getLocale } from '@/utils/i18n';
 import { useActiveProfile, useProfiles } from '@/hooks/useProfile';
@@ -79,7 +77,6 @@ export default function Home() {
   // they actually fire — clamp the rollup to right-now.
   const thisMoTxns = useTransactions({ monthKey: thisMonth, dateLte: Date.now() });
   const recentTxns = useTransactions({ limit: 3, dateLte: Date.now() });
-  const streak = useStreak();
   const recurring = useRecurringList();
   const accounts = useAccounts();
   // Include archived in the lookup map so historical recent rows still
@@ -248,10 +245,6 @@ export default function Home() {
             </Text>
           </Pressable>
         )}
-        {/* StreakBadge hidden for now — we still compute the streak
-            under the hood so the recap surfaces still get it, just
-            not advertised in the home header. */}
-        {false && streak > 0 && <StreakBadge count={streak} />}
         <HeaderSettingsButton />
       </View>
       <ProfileSheet

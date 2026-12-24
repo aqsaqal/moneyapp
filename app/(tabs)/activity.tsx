@@ -26,7 +26,6 @@ import { theme, spacing, font, sizes, radii } from '@/constants/theme';
 import { TransactionRow } from '@/components/TransactionRow';
 import { SearchBar } from '@/components/SearchBar';
 import { MonthArc } from '@/components/MonthArc';
-import { MonthlyRecap } from '@/components/MonthlyRecap';
 import { HeaderSettingsButton } from '@/components/HeaderSettingsButton';
 import { CategoriesAnalytics } from '@/components/CategoriesAnalytics';
 import { PickerSheet, type PickerOption } from '@/components/PickerSheet';
@@ -94,7 +93,6 @@ export default function Activity() {
   const [halalFilter, setHalalFilter] = useState<string | null>(null);
   const [accountPickerOpen, setAccountPickerOpen] = useState(false);
   const [breakdownOpen, setBreakdownOpen] = useState(false);
-  const [recapOpen, setRecapOpen] = useState(false);
   const [pageLimit, setPageLimit] = useState(200);
   const anyFilter = !!(filterCat || filterAccount || search || halalFilter || filterEvent);
   const clearFilters = () => {
@@ -295,13 +293,13 @@ export default function Activity() {
             currency={currency}
           />
           <Pressable
-            onPress={() => setRecapOpen(true)}
-            style={[styles.iconBtn, styles.shareBtn]}
+            onPress={() => setBreakdownOpen(true)}
+            style={[styles.iconBtn, styles.breakdownBtn]}
             hitSlop={8}
             accessibilityRole="button"
-            accessibilityLabel={t('activity.shareMonth')}
+            accessibilityLabel={t('activity.seeBreakdown')}
           >
-            <MaterialCommunityIcons name="share-variant" size={18} color={theme.text2} />
+            <MaterialCommunityIcons name="chart-bar" size={20} color={theme.accent} />
           </Pressable>
           <Text style={styles.compareLine} numberOfLines={2}>
             {vsPrev != null
@@ -353,10 +351,6 @@ export default function Activity() {
         <SearchBar value={search} onChange={setSearch} placeholder={t('activity.searchPlaceholder')} />
       )}
 
-      <Pressable onPress={() => setBreakdownOpen(true)} style={styles.breakdownLink} accessibilityRole="button" accessibilityLabel={t('activity.seeBreakdown')} hitSlop={6}>
-        <MaterialCommunityIcons name="chart-bar" size={16} color={theme.accent} />
-        <Text style={styles.breakdownLinkText}>{t('activity.seeBreakdown')}</Text>
-      </Pressable>
       <FeatureSlots.ActivityHeaderExtras />
     </View>
   );
@@ -450,7 +444,6 @@ export default function Activity() {
         </SafeAreaView>
       </Modal>
 
-      <MonthlyRecap visible={recapOpen} onClose={() => setRecapOpen(false)} />
       <PickerSheet
         visible={monthPickerOpen}
         title={t('activity.month.pick')}
@@ -540,8 +533,8 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   compareLine: { color: theme.text3, fontSize: sizes.xs, textAlign: 'center' },
-  shareBtn: { position: 'absolute', top: spacing.md, right: spacing.md },
-  iconBtn: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: theme.bg3 },
+  breakdownBtn: { position: 'absolute', top: spacing.md, right: spacing.md },
+  iconBtn: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: theme.bg3 },
   chipRow: { gap: 8, paddingVertical: 2 },
   chip: {
     flexDirection: 'row',
@@ -557,8 +550,6 @@ const styles = StyleSheet.create({
   },
   chipIconOnly: { paddingHorizontal: 10, gap: 0 },
   chipText: { color: theme.text2, fontSize: sizes.sm, fontFamily: font.body },
-  breakdownLink: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', paddingVertical: 2 },
-  breakdownLinkText: { color: theme.accent, fontSize: sizes.sm, fontFamily: font.bodySemi },
   dayHeader: {
     flexDirection: 'row',
     alignItems: 'center',

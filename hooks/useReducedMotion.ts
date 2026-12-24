@@ -4,7 +4,7 @@
 // Android: Settings → Accessibility → Remove animations
 // Web: prefers-reduced-motion media query (RN Web maps this).
 //
-// Components that loop animations (FabButton pulse, StreakBadge glow,
+// Components that loop animations (FabButton pulse,
 // SuccessOverlay confetti) gate their `withRepeat` / `withSequence` calls
 // behind this hook. Static visual + haptic still fire — the goal is to
 // remove visual motion, not the feedback that something happened.
