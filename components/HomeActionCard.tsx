@@ -263,8 +263,10 @@ export function HomeActionStrip() {
   const visible = insights.filter((i) => !dismissed.includes(insightId(i)));
   if (visible.length === 0) return null;
 
-  // Two and a bit cards per screen: the cut-off one says the row scrolls.
-  const cardW = Math.max(140, Math.round((width - spacing.lg * 2) * 0.4));
+  // One or two tiles take half the row each; from three on, two and a bit
+  // fit, and the cut-off one says the row scrolls.
+  const row = width - spacing.lg * 2;
+  const cardW = visible.length <= 2 ? (row - spacing.sm) / 2 : Math.max(140, Math.round(row * 0.4));
 
   return (
     <ScrollView

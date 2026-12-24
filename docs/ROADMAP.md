@@ -329,14 +329,14 @@ Screens:
   for what needs attention: overdue bills (one tile), bills due within
   three days, a budget that ran over, a category far above its usual
   month, the running event. No heading or buttons, and no row when there
-  is nothing to say. The daily bars, the recent entries and the separate
-  event card left Home. A bill shows in its own currency; cards are white
+  is nothing to say. The recent entries and the separate event card
+  left Home; the daily bars moved into the opened Safe to spend card. A bill shows in its own currency; cards are white
   in the light theme.
   - Seen working: iOS simulator: dark, light, German, a new profile
     without data, one and three overdue bills, a bill in euros, very large
-    text, nothing to warn about. S26 demo
-    build: the layout (before the heading was removed).
-  - Not checked: by finger.
+    text, nothing to warn about. S26
+    demo build, by tapping: the opened card with its bars, Open Plan, the
+    month card, its chart button, the overdue tile, hiding a tile.
 - Sample data: a renter with a positive net worth, bills before today
   paid, budgets that fit the spending, three subcategories under Food and
   nothing dated later than now (Home and Activity disagreed by such an

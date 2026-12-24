@@ -8,7 +8,8 @@
 //   ₸67 040  a day                      ← the number you use at a shop
 //   [━━━━━━━━━●──────]  Day 20 of 31 · 12 days left
 //   ● On track · ₸804 000 left after bills      ← ONE verdict, one color
-//   ▸ Breakdown (tap)  projected · avg daily · remaining bills · left
+//   ▸ Breakdown (tap)  projected · avg daily · remaining bills · left,
+//                      then this month's daily bars and Open Plan
 //
 // Tone comes from the forecast (projected end-of-month disposable):
 //   < 0                         → red   "Overshooting by X at this pace"
@@ -20,6 +21,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { theme, font, sizes, radii, spacing, activeThemeIsLight } from '@/constants/theme';
 import { formatMoney, type CurrencyCode } from '@/constants/currency';
+import { DailyBars } from '@/components/DailyBars';
 import { useT } from '@/hooks/useT';
 
 export interface SafeToSpendCardProps {
@@ -112,6 +114,7 @@ export function SafeToSpendCard({
           <Row label={t('forecast.avgPerDay')} value={formatMoney(avgDailyVariable, currency)} />
           <Row label={t('forecast.remainingBills')} value={formatMoney(remainingBills, currency)} />
           <Text style={styles.hint}>{t('forecast.basedOn', { days: daysLeft })}</Text>
+          <View style={styles.bars}><DailyBars /></View>
           {onOpenPlan && (
             <Pressable
               onPress={onOpenPlan}
@@ -199,6 +202,7 @@ const styles = StyleSheet.create({
   rowLabel: { color: theme.text3, fontSize: sizes.xs, textTransform: 'uppercase', letterSpacing: 0.4 },
   rowValue: { fontSize: sizes.sm, fontFamily: font.bodySemi },
   hint: { color: theme.text3, fontSize: sizes.xs, lineHeight: 16, marginTop: 2 },
+  bars: { marginVertical: spacing.xs },
   planLink: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', marginTop: 2 },
   planLinkText: { color: theme.accent, fontSize: sizes.sm, fontFamily: font.bodySemi },
 });
