@@ -207,7 +207,9 @@ Bugs:
     called InteractionManager, which React Native 0.88 (SDK 58, so 1.4
     too) no longer has; its reset after a drop never ran. Fixed in
     `patches/`; it covers account order and tab order as well.
-  - Not checked: a drop by hand after that fix; the S26.
+  - Seen working: drag and drop by hand on the iOS simulator after both
+    fixes (owner, 2026-12-25).
+  - Not checked: the S26.
 - Add screen: the numpad jumped on the first digit, because the Split
   link appeared then, and again when the over-budget line did. Split is
   now always there and the warning takes the budget line's place.
