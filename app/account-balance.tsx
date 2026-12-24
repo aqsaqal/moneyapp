@@ -14,6 +14,9 @@ import { formatMoney, type CurrencyCode } from '@/constants/currency';
 import { useAccounts } from '@/hooks/useAppData';
 import { useAccountBalanceHistory } from '@/hooks/useAccountBalanceHistory';
 
+/** formatMoney leaves the sign to the caller; a balance needs its minus. */
+const signed = (n: number, c: CurrencyCode) => `${n < 0 ? '−' : ''}${formatMoney(n, c)}`;
+
 type Period = 3 | 6 | 12 | 96;
 const PERIODS: { v: Period; k: string }[] = [
   { v: 3, k: '3m' },
@@ -91,7 +94,7 @@ export default function AccountBalanceDetail() {
 
       <ScrollView contentContainerStyle={styles.body}>
         <Text style={styles.label}>{t('account.chart.title')}</Text>
-        <Text style={styles.value}>{formatMoney(last, ac)}</Text>
+        <Text style={styles.value}>{signed(last, ac)}</Text>
         {history.length >= 2 && (
           <View style={styles.deltaRow}>
             <MaterialCommunityIcons
@@ -141,15 +144,15 @@ export default function AccountBalanceDetail() {
               <View style={styles.yAxis}>
                 <View style={styles.yTickRow}>
                   <View style={styles.yTick} />
-                  <Text style={styles.yLabel} numberOfLines={1}>{formatMoney(maxBal, ac)}</Text>
+                  <Text style={styles.yLabel} numberOfLines={1}>{signed(maxBal, ac)}</Text>
                 </View>
                 <View style={styles.yTickRow}>
                   <View style={[styles.yTick, styles.yTickDashed]} />
-                  <Text style={styles.yLabel} numberOfLines={1}>{formatMoney((maxBal + minBal) / 2, ac)}</Text>
+                  <Text style={styles.yLabel} numberOfLines={1}>{signed((maxBal + minBal) / 2, ac)}</Text>
                 </View>
                 <View style={styles.yTickRow}>
                   <View style={styles.yTick} />
-                  <Text style={styles.yLabel} numberOfLines={1}>{formatMoney(minBal, ac)}</Text>
+                  <Text style={styles.yLabel} numberOfLines={1}>{signed(minBal, ac)}</Text>
                 </View>
               </View>
             </View>
@@ -158,11 +161,11 @@ export default function AccountBalanceDetail() {
             <View style={styles.statRow}>
               <View style={styles.statCell}>
                 <Text style={styles.statLabel}>{t('account.chart.min')}</Text>
-                <Text style={styles.statValue}>{formatMoney(minBal, ac)}</Text>
+                <Text style={styles.statValue}>{signed(minBal, ac)}</Text>
               </View>
               <View style={styles.statCell}>
                 <Text style={styles.statLabel}>{t('account.chart.max')}</Text>
-                <Text style={styles.statValue}>{formatMoney(maxBal, ac)}</Text>
+                <Text style={styles.statValue}>{signed(maxBal, ac)}</Text>
               </View>
               <View style={styles.statCell}>
                 <Text style={styles.statLabel}>{t('account.chart.change')}</Text>

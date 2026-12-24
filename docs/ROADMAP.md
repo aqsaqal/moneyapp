@@ -241,8 +241,9 @@ Bugs:
     added: both, and net worth on Accounts and on its own screen (which
     already refreshed; `components/NetWorthChart.tsx` is not used anywhere).
 - A net worth below zero was shown without a minus, on the Accounts card
-  and the net worth screen.
-  - Seen working: iOS simulator.
+  and the net worth screen; so was a balance on an account's full-screen
+  chart, with its scale, minimum and maximum.
+  - Seen working: S26 demo build.
 - Split from the add screen lost the chosen date, note, event and scanned
   receipt, and took a foreign amount as if it were in the account's
   currency. All go along now.
