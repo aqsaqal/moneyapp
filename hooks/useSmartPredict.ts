@@ -232,7 +232,7 @@ export function useSmartPredict({
       source: null,
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [note, amount, accounts, t.length]);
+  }, [note, amount, accounts, t]);
 }
 
 /** Update merchant_memory on a successful add. Splits the note into tokens

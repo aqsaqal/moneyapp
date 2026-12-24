@@ -35,7 +35,7 @@ export function NetWorthChart({ height = 140 }: { height?: number }) {
     const rows = recentSnapshots(90);
     return rows.map((r, i) => ({ i, net: r.net }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [_bump.length]);
+  }, [_bump]);
 
   if (data.length < 2) {
     return (

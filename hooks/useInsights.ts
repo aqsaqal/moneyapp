@@ -182,5 +182,5 @@ export function useInsights(): Insights {
 
     return { deltas, spike };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [_bump.length]);
+  }, [_bump]);
 }

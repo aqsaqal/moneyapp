@@ -230,5 +230,5 @@ export function useSubscriptionAudit(): SubscriptionAudit {
 
     void sql; // ensure import is retained when the query falls back to raw
     return { detected, stale, annualBurn, perItemAnnual };
-  }, [recurring, _bumpSentinel.length]);
+  }, [recurring, _bumpSentinel]);
 }

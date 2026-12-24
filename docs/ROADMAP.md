@@ -232,7 +232,13 @@ Bugs:
   day; the daily chart and the months in Insights did the same. Now local
   time (`utils/dayKey.ts`); goals saved earlier still read right.
   - Seen working: tests in four time zones; S26 demo build: goal date.
-  - Not checked: the daily chart and Insights near midnight.
+  - Seen working: iOS simulator, five hours ahead of UTC: an entry at 00:10
+    today and one at 00:30 on the 1st sit on their own day in the daily
+    chart; the second counts for this month in Insights.
+- Insights on Home, the net worth chart and the subscription check did not
+  move after a new entry until the app restarted.
+  - Seen working: iOS simulator: Insights.
+  - Not checked: the other two.
 - Split from the add screen lost the chosen date, note, event and scanned
   receipt, and took a foreign amount as if it were in the account's
   currency. All go along now.
@@ -256,7 +262,8 @@ Bugs:
   above the numpad, the category guess and the account picker.
   - Seen working: S26 demo build: the line above the numpad; the picker
     warns at 600 and not at 600/4 on an account with $180.
-  - Not checked: the category guess.
+    The guess from the amount never reaches the screen: the last used
+    category wins over it.
 - The tick in the account picker covered part of the amount. Now on the
   icon.
   - Seen working: S26 demo build.
