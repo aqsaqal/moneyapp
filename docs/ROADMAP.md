@@ -244,6 +244,12 @@ Screens:
   - Not checked: Camera and Split from the new row, a scheduled date in a
     long language, a second currency together with a note on the S26 (the
     last numpad rows needed a scroll before the event moved up).
+- Today in one tap: in Activity and its breakdown while another month is
+  shown (Plan had it), and in every date picker (add, split, events,
+  goals), which now share one component.
+  - Seen working: S26 demo build: Activity from October back to December,
+    the date dialog on the add screen; the button in the breakdown.
+  - Not checked: the iOS calendar, the pickers in split, events and goals.
 - Activity: an arc with total expenses inside, income, percent left and
   spend per day below. Measured against expected income, since Flow has
   no overall monthly budget. No second ring: it would repeat the arc.

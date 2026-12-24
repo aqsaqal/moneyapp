@@ -20,7 +20,7 @@
 // Override path remains for power users who want explicit control.
 
 import React, { useEffect, useMemo, useState } from 'react';
-import { Alert, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
+import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -45,20 +45,7 @@ import { useT } from '@/hooks/useT';
 import { CurrencyPickerSheet } from '@/components/CurrencyPickerSheet';
 import { convert } from '@/utils/fx';
 import { CURRENCIES, formatMoney, formatSmartAddAmount } from '@/constants/currency';
-// Lazy-imported so a binary that predates the native module shows a
-// graceful fallback instead of crashing.
-type DateTimePickerModule = typeof import('@react-native-community/datetimepicker').default;
-let _datePicker: DateTimePickerModule | null = null;
-function getDatePicker(): DateTimePickerModule | null {
-  if (_datePicker) return _datePicker;
-  try {
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    _datePicker = require('@react-native-community/datetimepicker').default as DateTimePickerModule;
-    return _datePicker;
-  } catch {
-    return null;
-  }
-}
+import { NativeDatePicker } from '@/components/NativeDatePicker';
 import { allExpenseCategories, allIncomeCategories } from '@/constants/categories';
 import { type CurrencyCode } from '@/constants/currency';
 import { kv } from '@/utils/kv';
@@ -953,62 +940,14 @@ export default function AddScreen() {
             </View>
           );
         })()}
-        {datePickerOpen && (() => {
-          const DateTimePicker = getDatePicker();
-          if (!DateTimePicker) {
-            setDatePickerOpen(false);
-            return null;
-          }
-          // Android shows a dialog that closes itself after one pick.
-          // iOS renders the calendar inline and fires onChange on every
-          // interaction — including moving between months — so closing
-          // on the first event made the picker vanish before the user
-          // could choose (and sometimes left a date a month ahead, which
-          // silently turned the entry into a scheduled one). Keep it open
-          // until Done.
-          if (Platform.OS === 'ios') {
-            return (
-              <View style={styles.datePickerCard}>
-                <DateTimePicker
-                  value={txDate}
-                  mode="date"
-                  display="inline"
-                  maximumDate={new Date(Date.now() + 365 * 86_400_000)}
-                  locale={locale}
-                  themeVariant="dark"
-                  accentColor={theme.accent}
-                  onChange={(_event, selected) => {
-                    if (selected) setTxDate(selected);
-                  }}
-                />
-                <Pressable
-                  onPress={() => setDatePickerOpen(false)}
-                  style={styles.datePickerDone}
-                  accessibilityRole="button"
-                  accessibilityLabel={t('common.done')}
-                >
-                  <Text style={styles.datePickerDoneText}>{t('common.done')}</Text>
-                </Pressable>
-              </View>
-            );
-          }
-          return (
-            <DateTimePicker
-              value={txDate}
-              mode="date"
-              display="default"
-              maximumDate={new Date(Date.now() + 365 * 86_400_000)}
-              // Honour the in-app language setting — without this the
-              // Android dialog falls back to the OS locale and reads
-              // English even when the app is Russian.
-              locale={locale}
-              onChange={(event, selected) => {
-                setDatePickerOpen(false);
-                if (event.type === 'set' && selected) setTxDate(selected);
-              }}
-            />
-          );
-        })()}
+        {datePickerOpen && (
+          <NativeDatePicker
+            value={txDate}
+            maximumDate={new Date(Date.now() + 365 * 86_400_000)}
+            onChange={setTxDate}
+            onClose={() => setDatePickerOpen(false)}
+          />
+        )}
         <PickerSheet
           visible={eventPickerOpen}
           title={t('add.event.pick')}
@@ -1702,17 +1641,6 @@ const styles = StyleSheet.create({
   actionEvent: { maxWidth: 130, flexShrink: 1 },
   actionChipText: { flexShrink: 1, color: theme.text2, fontSize: sizes.xs, fontFamily: font.bodySemi },
   actionCamera: { borderRadius: radii.md, borderWidth: 1, borderColor: theme.border, backgroundColor: theme.bg2 },
-  datePickerCard: {
-    marginTop: spacing.sm,
-    marginHorizontal: spacing.md,
-    borderRadius: radii.lg,
-    borderWidth: 1,
-    borderColor: theme.border,
-    backgroundColor: theme.bg2,
-    paddingBottom: spacing.xs,
-  },
-  datePickerDone: { alignSelf: 'flex-end', paddingHorizontal: spacing.md, paddingVertical: spacing.sm },
-  datePickerDoneText: { color: theme.accent, fontSize: sizes.md, fontFamily: font.bodySemi },
   noteRow: {
     flexDirection: 'row',
     alignItems: 'center',

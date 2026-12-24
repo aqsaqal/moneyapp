@@ -65,6 +65,11 @@ export default function Activity() {
     haptics.tap();
     setMonth((d) => new Date(d.getFullYear(), d.getMonth() + delta, 1));
   };
+  const goToToday = () => {
+    haptics.tap();
+    const d = new Date();
+    setMonth(new Date(d.getFullYear(), d.getMonth(), 1));
+  };
   const monthLabel = useMemo(() => formatMonthYear(month), [month]);
   const listMonthKey = useMemo(
     () => `${month.getFullYear()}-${String(month.getMonth() + 1).padStart(2, '0')}`,
@@ -258,10 +263,17 @@ export default function Activity() {
         <Pressable onPress={() => stepMonth(-1)} hitSlop={8} style={styles.periodArrow} accessibilityRole="button" accessibilityLabel={t('activity.month.prev')}>
           <MaterialCommunityIcons name="chevron-left" size={22} color={theme.text2} />
         </Pressable>
-        <Pressable onPress={() => setMonthPickerOpen(true)} style={styles.periodLabel} accessibilityRole="button" accessibilityLabel={t('activity.month.pick')} accessibilityValue={{ text: monthLabel }}>
-          <Text style={styles.periodLabelText}>{monthLabel}</Text>
-          <MaterialCommunityIcons name="chevron-down" size={16} color={theme.text2} />
-        </Pressable>
+        <View style={styles.periodMid}>
+          <Pressable onPress={() => setMonthPickerOpen(true)} style={styles.periodLabel} accessibilityRole="button" accessibilityLabel={t('activity.month.pick')} accessibilityValue={{ text: monthLabel }}>
+            <Text style={styles.periodLabelText} numberOfLines={1}>{monthLabel}</Text>
+            <MaterialCommunityIcons name="chevron-down" size={16} color={theme.text2} />
+          </Pressable>
+          {!isCurrentMonth && (
+            <Pressable onPress={goToToday} hitSlop={6} style={styles.todayPill} accessibilityRole="button" accessibilityLabel={t('date.today')}>
+              <Text style={styles.todayPillText}>{t('date.today')}</Text>
+            </Pressable>
+          )}
+        </View>
         <Pressable onPress={() => stepMonth(1)} hitSlop={8} style={styles.periodArrow} accessibilityRole="button" accessibilityLabel={t('activity.month.next')}>
           <MaterialCommunityIcons name="chevron-right" size={22} color={theme.text2} />
         </Pressable>
@@ -429,6 +441,7 @@ export default function Activity() {
             periodLabel={monthLabel}
             onPrevPeriod={() => stepMonth(-1)}
             onNextPeriod={() => stepMonth(1)}
+            onToday={isCurrentMonth ? undefined : goToToday}
             onPickPeriod={() => { setBreakdownOpen(false); setMonthPickerOpen(true); }}
             accountId={filterAccount}
             currency={currency}
@@ -505,9 +518,19 @@ const styles = StyleSheet.create({
   scroll: { paddingHorizontal: spacing.lg, paddingBottom: spacing.xxl },
   headerBlock: { gap: spacing.md, paddingBottom: spacing.sm },
   periodRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  periodMid: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm, minWidth: 0 },
+  todayPill: {
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: radii.pill,
+    borderWidth: 1,
+    borderColor: `${theme.accent}66`,
+    backgroundColor: `${theme.accent}14`,
+  },
+  todayPillText: { color: theme.accent, fontSize: sizes.xs, fontFamily: font.bodySemi },
   periodArrow: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: theme.bg2 },
-  periodLabel: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: spacing.md, paddingVertical: 8, borderRadius: radii.md, backgroundColor: theme.bg2 },
-  periodLabelText: { color: theme.text1, fontSize: sizes.md, fontFamily: font.bodySemi },
+  periodLabel: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: spacing.md, paddingVertical: 8, borderRadius: radii.md, backgroundColor: theme.bg2, flexShrink: 1 },
+  periodLabelText: { color: theme.text1, fontSize: sizes.md, fontFamily: font.bodySemi, flexShrink: 1 },
   totalsCard: {
     padding: spacing.md,
     borderRadius: radii.lg,

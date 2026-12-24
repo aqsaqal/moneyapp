@@ -44,6 +44,8 @@ export interface CategoriesAnalyticsProps {
   periodLabel: string;
   onPrevPeriod: () => void;
   onNextPeriod: () => void;
+  /** Back to the current month; left out while it is the one shown. */
+  onToday?: () => void;
   onPickPeriod: () => void;
   /** null = all accounts; otherwise filter to one account. */
   accountId: string | null;
@@ -68,6 +70,7 @@ export function CategoriesAnalytics({
   periodLabel,
   onPrevPeriod,
   onNextPeriod,
+  onToday,
   onPickPeriod,
   accountId,
   currency,
@@ -150,10 +153,17 @@ export function CategoriesAnalytics({
         <Pressable onPress={onPrevPeriod} hitSlop={8} style={styles.periodArrow}>
           <MaterialCommunityIcons name="chevron-left" size={22} color={theme.text2} />
         </Pressable>
-        <Pressable onPress={onPickPeriod} style={styles.periodLabel} accessibilityRole="button">
-          <Text style={styles.periodLabelText}>{periodLabel}</Text>
-          <MaterialCommunityIcons name="chevron-down" size={16} color={theme.text2} />
-        </Pressable>
+        <View style={styles.periodMid}>
+          <Pressable onPress={onPickPeriod} style={styles.periodLabel} accessibilityRole="button">
+            <Text style={styles.periodLabelText}>{periodLabel}</Text>
+            <MaterialCommunityIcons name="chevron-down" size={16} color={theme.text2} />
+          </Pressable>
+          {onToday && (
+            <Pressable onPress={onToday} hitSlop={6} style={styles.todayPill} accessibilityRole="button" accessibilityLabel={t('date.today')}>
+              <Text style={styles.todayPillText}>{t('date.today')}</Text>
+            </Pressable>
+          )}
+        </View>
         <Pressable onPress={onNextPeriod} hitSlop={8} style={styles.periodArrow}>
           <MaterialCommunityIcons name="chevron-right" size={22} color={theme.text2} />
         </Pressable>
@@ -235,6 +245,16 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
   },
+  periodMid: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm, minWidth: 0 },
+  todayPill: {
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: radii.pill,
+    borderWidth: 1,
+    borderColor: `${theme.accent}66`,
+    backgroundColor: `${theme.accent}14`,
+  },
+  todayPillText: { color: theme.accent, fontSize: sizes.xs, fontFamily: font.bodySemi },
   periodArrow: {
     width: 36,
     height: 36,

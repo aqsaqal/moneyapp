@@ -8,6 +8,9 @@
 //            event made it vanish mid-pick and sometimes left a date a
 //            month ahead. Render it in a card and keep it open until Done.
 //
+// Both offer Today in one tap, always: it is also the way back after
+// paging to another month.
+//
 // The native module is required lazily so platforms that don't bundle
 // it (web, tests) still import this file safely.
 
@@ -47,6 +50,10 @@ export function NativeDatePicker({ value, onChange, onClose, minimumDate, maximu
     onClose();
     return null;
   }
+  const now = new Date();
+  const showToday =
+    (!minimumDate || minimumDate <= now) &&
+    (!maximumDate || maximumDate >= now);
   if (Platform.OS === 'ios') {
     return (
       <View style={styles.card}>
@@ -61,9 +68,16 @@ export function NativeDatePicker({ value, onChange, onClose, minimumDate, maximu
           accentColor={theme.accent}
           onChange={(_e, selected) => { if (selected) onChange(selected); }}
         />
-        <Pressable onPress={onClose} style={styles.done} accessibilityRole="button" accessibilityLabel={t('common.done')}>
-          <Text style={styles.doneText}>{t('common.done')}</Text>
-        </Pressable>
+        <View style={styles.footer}>
+          {showToday ? (
+            <Pressable onPress={() => { onChange(new Date()); onClose(); }} style={styles.done} accessibilityRole="button" accessibilityLabel={t('date.today')}>
+              <Text style={styles.doneText}>{t('date.today')}</Text>
+            </Pressable>
+          ) : <View />}
+          <Pressable onPress={onClose} style={styles.done} accessibilityRole="button" accessibilityLabel={t('common.done')}>
+            <Text style={styles.doneText}>{t('common.done')}</Text>
+          </Pressable>
+        </View>
       </View>
     );
   }
@@ -77,9 +91,11 @@ export function NativeDatePicker({ value, onChange, onClose, minimumDate, maximu
       // Honour the in-app language setting — without this the Android
       // dialog falls back to the OS locale.
       locale={locale}
+      neutralButton={showToday ? { label: t('date.today') } : undefined}
       onChange={(event, selected) => {
         onClose();
-        if (event.type === 'set' && selected) onChange(selected);
+        if (event.type === 'neutralButtonPressed') onChange(new Date());
+        else if (event.type === 'set' && selected) onChange(selected);
       }}
     />
   );
@@ -94,6 +110,7 @@ const styles = StyleSheet.create({
     backgroundColor: theme.bg2,
     paddingBottom: spacing.xs,
   },
-  done: { alignSelf: 'flex-end', paddingHorizontal: spacing.md, paddingVertical: spacing.sm },
+  footer: { flexDirection: 'row', justifyContent: 'space-between' },
+  done: { paddingHorizontal: spacing.md, paddingVertical: spacing.sm },
   doneText: { color: theme.accent, fontSize: sizes.md, fontFamily: font.bodySemi },
 });
