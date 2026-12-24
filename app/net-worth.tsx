@@ -100,7 +100,7 @@ export default function NetWorthDetail() {
           <>
             <View style={styles.heroRow}>
               <Text style={styles.heroValue}>
-                {formatMoney(last!.net, currency)}
+                {last!.net < 0 ? '−' : ''}{formatMoney(last!.net, currency)}
               </Text>
             </View>
 

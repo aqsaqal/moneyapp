@@ -240,7 +240,9 @@ Bugs:
   - Seen working: iOS simulator, with the screen open while entries were
     added: both, and net worth on Accounts and on its own screen (which
     already refreshed; `components/NetWorthChart.tsx` is not used anywhere).
-- Open: a net worth below zero is shown without a minus.
+- A net worth below zero was shown without a minus, on the Accounts card
+  and the net worth screen.
+  - Seen working: iOS simulator.
 - Split from the add screen lost the chosen date, note, event and scanned
   receipt, and took a foreign amount as if it were in the account's
   currency. All go along now.
@@ -303,7 +305,7 @@ Screens:
     the date dialog on the add screen; the button in the breakdown.
     Pickers in split, events and goals too. iOS simulator: all of them
     seen (opened by a temporary edit, not by hand); Today run by a script.
-  - Not checked: a finger on Today on iOS.
+    Tapped by hand on iOS (owner, 2026-12-25).
 - Activity: an arc with total expenses inside, income, percent left and
   spend per day below. Measured against expected income, since Flow has
   no overall monthly budget. No second ring: it would repeat the arc.

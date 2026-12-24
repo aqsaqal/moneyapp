@@ -159,7 +159,7 @@ export function MeNetWorthCard({ initialFace }: { initialFace?: Face } = {}) {
       <View style={styles.headRow}>
         <View>
           <Text style={styles.label}>{t('netWorth.title')}</Text>
-          <Text style={styles.value}>{formatMoney(last, currency)}</Text>
+          <Text style={styles.value}>{last < 0 ? '−' : ''}{formatMoney(last, currency)}</Text>
         </View>
         <View style={styles.periodRow}>
           {PERIOD_OPTIONS.map((p) => {
