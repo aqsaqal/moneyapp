@@ -83,15 +83,28 @@ export function MonthArc({
           value={formatMoney(base, currency)}
           color={theme.income}
         />
+        <View style={styles.divider} />
         <Stat
           label={t('activity.stat.left')}
           value={leftText}
           color={color}
         />
+        <View style={styles.divider} />
         <Stat label={t('activity.stat.avgDay')} value={formatMoneyShort(perDay, currency)} color={theme.text1} />
       </View>
     </View>
   );
+}
+
+/** "+12% vs last month · $1.2k projected", under the arc. */
+export function MonthCompareLine({ vsPrev, projected, currency }: { vsPrev: number | null; projected: number | null; currency: CurrencyCode }) {
+  const t = useT();
+  const parts = [
+    vsPrev != null ? `${vsPrev >= 0 ? '+' : '−'}${Math.abs(Math.round(vsPrev))}% ${t('activity.vsLastMonth')}` : null,
+    projected != null ? t('activity.projectedShort', { amount: formatMoneyShort(projected, currency) }) : null,
+  ].filter(Boolean);
+  if (parts.length === 0) return null;
+  return <Text style={styles.compareLine} numberOfLines={2}>{parts.join(' · ')}</Text>;
 }
 
 function Stat({ label, value, color }: { label: string; value: string; color: string }) {
@@ -110,6 +123,8 @@ const styles = StyleSheet.create({
   label: { color: theme.text2, fontSize: sizes.xs, letterSpacing: 0.6 },
   total: { color: theme.expense, fontSize: sizes.xxxl, fontFamily: font.displayBold, marginTop: 2 },
   stats: { flexDirection: 'row', alignSelf: 'stretch', gap: spacing.sm },
+  divider: { width: 1, alignSelf: 'stretch', marginVertical: 2, backgroundColor: theme.border },
+  compareLine: { color: theme.text3, fontSize: sizes.xs, textAlign: 'center' },
   stat: { flex: 1, alignItems: 'center', gap: 2, minWidth: 0 },
   statValue: { fontSize: sizes.md, fontFamily: font.display },
   statLabel: { color: theme.text3, fontSize: sizes.xs, textAlign: 'center' },

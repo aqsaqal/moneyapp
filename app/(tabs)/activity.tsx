@@ -25,7 +25,8 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { theme, spacing, font, sizes, radii } from '@/constants/theme';
 import { TransactionRow } from '@/components/TransactionRow';
 import { SearchBar } from '@/components/SearchBar';
-import { MonthArc } from '@/components/MonthArc';
+import { MonthArc, MonthCompareLine } from '@/components/MonthArc';
+import { useMonthSummary } from '@/hooks/useMonthSummary';
 import { HeaderSettingsButton } from '@/components/HeaderSettingsButton';
 import { CategoriesAnalytics } from '@/components/CategoriesAnalytics';
 import { PickerSheet, type PickerOption } from '@/components/PickerSheet';
@@ -36,8 +37,6 @@ import { buildEditPrefill, encodePrefill } from '@/utils/prefill';
 import {
   useTransactions,
   useMonthTotalsByCategory,
-  useMonthFlow,
-  useRecurringIncome,
   useAccounts,
   useCategoriesWithMeta,
   useEvents,
@@ -83,8 +82,6 @@ export default function Activity() {
   const now = new Date();
   const isCurrentMonth = month.getFullYear() === now.getFullYear() && month.getMonth() === now.getMonth();
   const isFutureMonth = month.getTime() > now.getTime();
-  const dim = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
-  const elapsedDays = isCurrentMonth ? Math.max(1, now.getDate()) : dim;
 
   // ── Filters ──────────────────────────────────────────────────────
   const [filterCat, setFilterCat] = useState<string | null>(null);
@@ -171,25 +168,7 @@ export default function Activity() {
   const reachedLimit = txns.length >= pageLimit;
   const hasAnyTxns = useTransactions({ limit: 1 }).length > 0;
 
-  // Totals for the header: this month up to "now" (or the whole month
-  // when browsing the past) and the previous month cut at the same day
-  // so the comparison is like-for-like.
-  const thisCutoff = isCurrentMonth ? Date.now() : new Date(month.getFullYear(), month.getMonth() + 1, 0, 23, 59, 59).getTime();
-  // A future month has no applied rows yet, so its totals count the
-  // scheduled ones — that is what the month is planned to look like.
-  const flow = useMonthFlow(listMonthKey, thisCutoff, isFutureMonth);
-  // A month that is over has only what came in; nothing is expected.
-  const recurringIncome = useRecurringIncome(listMonthKey);
-  const expectedIncome = isCurrentMonth || isFutureMonth ? recurringIncome : 0;
-  const prevMonth = new Date(month.getFullYear(), month.getMonth() - 1, 1);
-  const prevKey = `${prevMonth.getFullYear()}-${String(prevMonth.getMonth() + 1).padStart(2, '0')}`;
-  const prevDim = new Date(prevMonth.getFullYear(), prevMonth.getMonth() + 1, 0).getDate();
-  const prevCutoff = new Date(prevMonth.getFullYear(), prevMonth.getMonth(), Math.min(elapsedDays, prevDim), 23, 59, 59).getTime();
-  const prevFlow = useMonthFlow(prevKey, prevCutoff);
-  // An empty month ahead is not "−100%", it just has not happened.
-  const vsPrev = prevFlow.expense > 0 && !(isFutureMonth && flow.expense === 0) ? ((flow.expense - prevFlow.expense) / prevFlow.expense) * 100 : null;
-  const perDay = flow.expense / elapsedDays;
-  const projected = isCurrentMonth ? perDay * dim : null;
+  const { flow, expectedIncome, vsPrev, perDay, projected } = useMonthSummary(month);
 
   // Category chips: top 5 by spend in the VIEWED month.
   const allCategories = useCategoriesWithMeta();
@@ -330,12 +309,7 @@ export default function Activity() {
           >
             <MaterialCommunityIcons name="chart-bar" size={20} color={theme.accent} />
           </Pressable>
-          <Text style={styles.compareLine} numberOfLines={2}>
-            {vsPrev != null
-              ? `${vsPrev >= 0 ? '+' : '−'}${Math.abs(Math.round(vsPrev))}% ${t('activity.vsLastMonth')}`
-              : ''}
-            {projected != null && flow.expense > 0 ? `${vsPrev != null ? ' · ' : ''}${t('activity.projectedShort', { amount: formatMoneyShort(projected, currency) })}` : ''}
-          </Text>
+          <MonthCompareLine vsPrev={vsPrev} projected={flow.expense > 0 ? projected : null} currency={currency} />
         </View>
       </GestureDetector>
 
@@ -586,7 +560,6 @@ const styles = StyleSheet.create({
     borderColor: theme.border,
     gap: spacing.sm,
   },
-  compareLine: { color: theme.text3, fontSize: sizes.xs, textAlign: 'center' },
   breakdownBtn: { position: 'absolute', top: spacing.md, right: spacing.md },
   iconBtn: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: theme.bg3 },
   chipRow: { gap: 8, paddingVertical: 2 },

@@ -26,6 +26,7 @@
   "tabs.activity": "ธุรกรรม",
   "tabs.me": "บัญชี",
   "home.recent": "ล่าสุด",
+  "home.reminders": "การเตือนที่กำลังจะถึง",
   "home.viewAll": "ดูทั้งหมด",
   "home.disposable": "{month} · เหลือใช้",
   "home.daysLeft": "เหลือ {n} วัน",

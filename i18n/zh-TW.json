@@ -26,6 +26,7 @@
   "tabs.activity": "活動",
   "tabs.me": "帳戶",
   "home.recent": "最近",
+  "home.reminders": "即將到來的提醒",
   "home.viewAll": "查看全部",
   "home.disposable": "{month} · 可支配",
   "home.daysLeft": "剩餘 {n} 天",

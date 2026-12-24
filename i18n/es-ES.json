@@ -26,6 +26,7 @@
   "tabs.activity": "Actividad",
   "tabs.me": "Cuentas",
   "home.recent": "Recientes",
+  "home.reminders": "Próximos recordatorios",
   "home.viewAll": "Ver todo",
   "home.disposable": "{month} · Disponible",
   "home.daysLeft": "Quedan {n} días",

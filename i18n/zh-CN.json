@@ -26,6 +26,7 @@
   "tabs.activity": "记录",
   "tabs.me": "账户",
   "home.recent": "最近",
+  "home.reminders": "即将到来的提醒",
   "home.viewAll": "查看全部",
   "home.disposable": "{month} · 可支配",
   "home.daysLeft": "还剩 {n} 天",

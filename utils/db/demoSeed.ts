@@ -195,7 +195,7 @@ function seedRecurring(): void {
     { id: 'demo-r-gym',     name: L('Gym'),              amount: 39.99, type: 'expense', category: 'health',   accountId: 'demo-checking', dayOfMonth: 18, icon: 'Activity',   color: '#4ADE80' },
     { id: 'demo-r-ins',     name: L('Auto Insurance'),   amount: 125,   type: 'expense', category: 'bills',    accountId: 'demo-checking', dayOfMonth: 25, icon: 'Shield',     color: '#A3A3A3' },
     { id: 'demo-r-carloan', name: L('Car Loan Payment'), amount: 320,   type: 'expense', category: 'bills',    accountId: 'demo-checking', dayOfMonth: 20, icon: 'Car',        color: '#EAB308' },
-    { id: 'demo-r-salary',  name: L('Salary'),           amount: 4000,  type: 'income',  category: 'salary',   accountId: 'demo-checking', dayOfMonth: 1,  icon: 'Briefcase',  color: '#00E09E' },
+    { id: 'demo-r-salary',  name: L('Salary'),           amount: 4500,  type: 'income',  category: 'salary',   accountId: 'demo-checking', dayOfMonth: 1,  icon: 'Briefcase',  color: '#00E09E' },
     { id: 'demo-r-side',    name: L('Freelance'),        amount: 700,   type: 'income',  category: 'freelance',accountId: 'demo-checking', dayOfMonth: 15, icon: 'TrendingUp', color: '#818CF8' },
   ]).run();
 }
@@ -417,7 +417,7 @@ function seedTransactions(): void {
       toInsert.push({
         id: `demo-inc-salary-${m}`,
         type: 'income',
-        amount: 4000,
+        amount: 4500,
         category: 'salary',
         accountId: 'demo-checking',
         date: notLater(salaryDay.getTime()),

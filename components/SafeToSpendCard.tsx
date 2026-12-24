@@ -18,7 +18,7 @@
 import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { theme, font, sizes, radii, spacing } from '@/constants/theme';
+import { theme, font, sizes, radii, spacing, activeThemeIsLight } from '@/constants/theme';
 import { formatMoney, type CurrencyCode } from '@/constants/currency';
 import { useT } from '@/hooks/useT';
 
@@ -143,7 +143,7 @@ function Row({ label, value, color = theme.text1 }: { label: string; value: stri
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: theme.bg2,
+    backgroundColor: activeThemeIsLight() ? theme.bg1 : theme.bg2,
     borderRadius: radii.xl,
     padding: spacing.lg,
     gap: spacing.sm,

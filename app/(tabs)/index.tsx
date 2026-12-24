@@ -1,18 +1,13 @@
-// Home — v2: stripped to one decisive view.
+// Home — one number, the month, and what is coming.
 //
-// Sections (top to bottom):
-//   1. Brand row (APP_NAME)
-//   2. HomeHeroExtras (islamic only — Hijri date hero)
-//   3. DisposableHeroCard (THE one number)
-//   4. HomeExtras (islamic only — ZakatHomeCard + RamadanHomeCard)
-//   5. HomeActionCard (max-1 actionable insight; renders nothing if none)
-//   6. Recent — 3 rows + "View all →" link to Activity
+//   1. Brand row (APP_NAME), HomeHeroExtras (islamic only)
+//   2. SafeToSpendCard (THE one number), or the set-up card without data
+//   3. StartGuideCard, HomeExtras (islamic only)
+//   4. MonthSummaryCard: the month's arc, the same as on Activity
+//   5. HomeActionStrip: the running event, bills due and alerts
 //
-// What v1 had on Home that's no longer here:
-//   - Net Balance (moved to Me/Accounts header)
-//   - MiniTrendChart "Daily Spend" (now on Activity, in collapsible analytics)
-//   - 18-tile CategoryGrid with MoM deltas (now on Activity analytics header)
-//   - 4 recent rows (now 3 + "View all" to Activity)
+// Recent entries and the daily bars left Home on 2026-12-25 (owner's
+// mock): the list is one tap away in Activity.
 
 import React, { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -26,13 +21,11 @@ import { FeatureSlots } from '@/features';
 import { DisposableHeroCard } from '@/components/BalanceCard';
 import { SafeToSpendCard } from '@/components/SafeToSpendCard';
 import { HomeActionStrip } from '@/components/HomeActionCard';
-import { MonthStripCard } from '@/components/MonthStripCard';
-import { ActiveEventCard } from '@/components/ActiveEventCard';
+import { MonthSummaryCard } from '@/components/MonthSummaryCard';
 import { WidgetNudgeCard } from '@/components/WidgetNudgeCard';
 import { StartGuideCard, startGuideOn } from '@/components/StartGuideCard';
 import { askForRating, ratingDue, stampFirstRun } from '@/utils/rating';
 import { findDemoProfile } from '@/utils/db/demoSeed';
-import { TransactionRow } from '@/components/TransactionRow';
 import {
   useTransactions,
   useRecurring as useRecurringList,
@@ -40,8 +33,6 @@ import {
   usePaidItemsForMonth,
   useRecurringIncome,
   useMonthFlow,
-  useTagsByTransaction,
-  useSubcategoryNames,
 } from '@/hooks/useAppData';
 import { useT } from '@/hooks/useT';
 import { getLocale } from '@/utils/i18n';
@@ -49,23 +40,16 @@ import { useActiveProfile, useProfiles } from '@/hooks/useProfile';
 import { ProfileSheet } from '@/components/ProfileSheet';
 import { HeaderSettingsButton } from '@/components/HeaderSettingsButton';
 import { monthKey } from '@/utils/format';
-import { buildEditPrefill } from '@/utils/prefill';
 import { convert as fxConvert } from '@/utils/fx';
 import { type CurrencyCode } from '@/constants/currency';
 import { kv } from '@/utils/kv';
 
 export default function Home() {
   const router = useRouter();
-  const tagsByTx = useTagsByTransaction();
-  const subNames = useSubcategoryNames();
-  // Recent → "View all" — drop the user into Activity's LIST view
-  // anchored to the current month (mirrors MonthGlance's handoff but
-  // with view='list' since that section is the chronological feed).
-  const goActivity = useOncePress(() => {
-    const now = new Date();
-    const monthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
-    kv.set('activityJumpToMonth', monthKey);
-    kv.set('activityJumpToView', 'list');
+  // Into Activity on the current month, its list or its breakdown.
+  const openActivity = useOncePress((view: 'list' | 'categories') => {
+    kv.set('activityJumpToMonth', monthKey(new Date()));
+    kv.set('activityJumpToView', view);
     router.push('/activity');
   });
   const t = useT();
@@ -80,38 +64,14 @@ export default function Home() {
   // a future bill). They shouldn't shrink today's Disposable until
   // they actually fire — clamp the rollup to right-now.
   const thisMoTxns = useTransactions({ monthKey: thisMonth, dateLte: Date.now() });
-  const recentTxns = useTransactions({ limit: 3, dateLte: Date.now() });
   const recurring = useRecurringList();
   const accounts = useAccounts();
-  // Include archived in the lookup map so historical recent rows still
-  // display their account name after the wallet was retired.
-  const allAccountsForLookup = useAccounts({ includeArchived: true });
-  const accountName = useMemo(() => {
-    const m = new Map<string, string>();
-    allAccountsForLookup.forEach((a) => m.set(a.id, a.name));
-    return m;
-  }, [allAccountsForLookup]);
-  const accountMeta = useMemo(() => {
-    const m = new Map<string, { icon: string; color: string }>();
-    allAccountsForLookup.forEach((a) => m.set(a.id, { icon: a.icon, color: a.color }));
-    return m;
-  }, [allAccountsForLookup]);
-  const accountCcyMap = useMemo(() => {
-    const m = new Map<string, CurrencyCode>();
-    allAccountsForLookup.forEach((a) =>
-      m.set(a.id, ((a.currency ?? currency) as CurrencyCode)),
-    );
-    return m;
-  }, [allAccountsForLookup, currency]);
-  const labelForTx = (tx: typeof recentTxns[number]): string | undefined => {
-    if (tx.type === 'transfer') {
-      const from = accountName.get(tx.accountId ?? '');
-      const to = accountName.get(tx.toAccountId ?? '');
-      return from && to ? `${from} → ${to}` : (from ?? to);
-    }
-    return accountName.get(tx.accountId ?? '');
-  };
-
+  // Archived accounts included: their entries still count this month.
+  const allAccounts = useAccounts({ includeArchived: true });
+  const accountCcyMap = useMemo(
+    () => new Map(allAccounts.map((a) => [a.id, (a.currency ?? currency) as CurrencyCode])),
+    [allAccounts, currency],
+  );
   // Income / expense for this month — SQL-aggregated so a busy month
   // (≥ DEFAULT_TX_LIMIT entries) doesn't silently drop older rows
   // like a day-1 salary. 'adjustment' category + scheduled-but-not-
@@ -313,64 +273,19 @@ export default function Home() {
         {/* Islamic flavor: ZakatHomeCard + RamadanHomeCard. Generic: nothing. */}
         <FeatureSlots.HomeExtras />
 
-        {/* Events / trips: shown only while one is running. */}
-        <ActiveEventCard />
+        {accounts.length > 0 && (
+          <MonthSummaryCard
+            currency={currency}
+            onOpenMonth={() => openActivity('list')}
+            onOpenBreakdown={() => openActivity('categories')}
+          />
+        )}
 
-        {/* Up to three actionable insights, swipeable; empty when nothing's wrong. */}
+        {/* The running event, bills and alerts; empty when there are none. */}
         <HomeActionStrip />
-
-        {/* Where in the month the money went: daily bars + in/out. */}
-        <MonthStripCard monthKey={thisMonth} income={income} spending={expense} currency={currency} />
 
         {/* One-time nudge to put the Safe to spend widget on the home screen. */}
         {plannedIncome > 0 && <WidgetNudgeCard />}
-
-        {/* Recent — 3 rows + "View all" tail link to /activity */}
-        {recentTxns.length > 0 && (
-          <View style={styles.section}>
-            <View style={styles.recentHead}>
-              <Text style={styles.sectionTitle}>{t('home.recent')}</Text>
-              <Pressable
-                onPress={goActivity}
-                hitSlop={10}
-                accessibilityRole="link"
-                accessibilityLabel={t('home.viewAll')}
-                style={styles.viewAll}
-              >
-                <Text style={styles.viewAllText}>{t('home.viewAll')}</Text>
-                <MaterialCommunityIcons name="chevron-right" size={14} color={theme.text2} />
-              </Pressable>
-            </View>
-            <View style={{ gap: 4 }}>
-              {recentTxns.map((tx, i) => {
-                const label = dayLabel(tx.date, t);
-                const prev = i > 0 ? dayLabel(recentTxns[i - 1].date, t) : null;
-                return (
-                <React.Fragment key={tx.id}>
-                {label !== prev && <Text style={styles.dayLabel}>{label}</Text>}
-                <TransactionRow
-                  t={tx}
-                  currency={currency}
-                  accountLabel={labelForTx(tx)}
-                  fromCurrency={accountCcyMap.get(tx.accountId ?? '')}
-                  toCurrency={tx.toAccountId ? accountCcyMap.get(tx.toAccountId) : undefined}
-                  accountIcon={accountMeta.get(tx.accountId ?? '')?.icon}
-                  accountColor={accountMeta.get(tx.accountId ?? '')?.color}
-                  tags={tagsByTx.get(tx.id)}
-                  subcategory={subNames.get(tx.subcategoryId ?? '')}
-                  onPressMore={() =>
-                    router.push({
-                      pathname: '/add',
-                      params: { prefill: buildEditPrefill(tx) },
-                    } as never)
-                  }
-                />
-                </React.Fragment>
-                );
-              })}
-            </View>
-          </View>
-        )}
 
         <View style={{ height: 100 }} />
       </ScrollView>
@@ -378,31 +293,10 @@ export default function Home() {
   );
 }
 
-/** Today / Yesterday / short date, localized via t(). */
-function dayLabel(ts: number, t: (k: string) => string): string {
-  const d = new Date(ts);
-  const today = new Date();
-  const yesterday = new Date();
-  yesterday.setDate(today.getDate() - 1);
-  if (d.toDateString() === today.toDateString()) return t('home.today');
-  if (d.toDateString() === yesterday.toDateString()) return t('home.yesterday');
-  return d.toLocaleDateString(getLocale(), { day: 'numeric', month: 'short' });
-}
-
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: theme.bg },
   scroll: { paddingHorizontal: spacing.lg, paddingBottom: spacing.lg, gap: spacing.lg },
   dateLine: { color: theme.text3, fontSize: sizes.xs, marginTop: 2 },
-  dayLabel: {
-    color: theme.text3,
-    fontSize: 10,
-    fontFamily: font.bodySemi,
-    textTransform: 'uppercase',
-    letterSpacing: 0.6,
-    marginTop: 6,
-    marginBottom: 2,
-    paddingHorizontal: 4,
-  },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -430,30 +324,6 @@ const styles = StyleSheet.create({
   },
   disabledNextTitle: { color: theme.text2, fontSize: sizes.md, marginTop: 2, fontFamily: font.bodySemi },
   disabledNextHint: { color: theme.text3, fontSize: sizes.xs, marginTop: 2 },
-  section: { gap: spacing.sm },
-  sectionTitle: {
-    color: theme.text2,
-    fontSize: sizes.sm,
-    fontFamily: font.body,
-    textTransform: 'uppercase',
-    letterSpacing: 1,
-  },
-  recentHead: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  viewAll: { flexDirection: 'row', alignItems: 'center', gap: 2 },
-  // Match the Recent header's neutral styling so the row reads as a
-  // single section line — caps + letter-spacing + theme.text2 grey.
-  viewAllText: {
-    color: theme.text2,
-    fontSize: sizes.sm,
-    fontFamily: font.body,
-    textTransform: 'uppercase',
-    letterSpacing: 1,
-    lineHeight: sizes.sm * 1.2,
-  },
   profileChip: {
     flexDirection: 'row',
     alignItems: 'center',

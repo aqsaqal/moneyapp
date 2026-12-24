@@ -324,6 +324,22 @@ Screens:
   on the right. Built.
   - Seen working: iOS simulator, also seven digits in German; S26 demo
     build.
+- Home, after the owner's mock (2026-12-25): Safe to spend, the month's
+  arc (the same figures as Activity, from one hook), and "Upcoming
+  reminders": the running event, overdue bills, a budget that ran over
+  and bills due within two weeks, with "View all" and "+ Add". The daily
+  bars, the recent entries and the separate event card left Home. A
+  reminder now shows the bill in its own currency; cards are white in the
+  light theme.
+  - Seen working: iOS simulator: dark, light, German, a new profile
+    without data; the page "+ Add" opens (by its address).
+  - Not checked: by finger; Android; large text; a bill in another
+    currency; an overdue bill; the last days of a month.
+- Sample data: a renter with a positive net worth, bills before today
+  paid, budgets that fit the spending, three subcategories under Food and
+  nothing dated later than now (Home and Activity disagreed by such an
+  entry).
+  - Seen working: iOS simulator, English.
 - The current colour themes stay; the mockup's lime is not adopted.
 
 - A swiped entry row stayed open after "repeat" or a cancelled delete.
