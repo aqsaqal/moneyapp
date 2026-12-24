@@ -187,8 +187,9 @@ Bugs:
 - Accounts: the Transfer and Adjust swipe buttons stayed open. Now one
   row at most is open; a touch anywhere else, a scroll or leaving the
   screen closes it, and that tap does not open an account by accident.
-  - Seen working: by hand on the iOS simulator (owner, 2026-12-25).
-  - Not checked: the S26.
+  - Seen working: by hand on the iOS simulator (owner) and on the S26
+    demo build, 2026-12-25: tap elsewhere, another card, second row,
+    scroll, tab switch; both buttons open.
 - Categories: reordering. Several causes, all fixed: the sideways
   Expense / Income pager could take the touch and leave the row stuck
   (pager locked during a drag; the drag library now handles a cancelled
@@ -208,14 +209,21 @@ Bugs:
     too) no longer has; its reset after a drop never ran. Fixed in
     `patches/`; it covers account order and tab order as well.
   - Seen working: drag and drop by hand on the iOS simulator after both
-    fixes (owner, 2026-12-25).
-  - Not checked: the S26.
+    fixes (owner, 2026-12-25); S26 demo build: down three places, back up
+    with a sideways drift, order kept after reopening and the same in the
+    category grid; account order too.
+  - Not checked: tab order, pinned categories, by hand.
 - Add screen: the numpad jumped on the first digit, because the Split
   link appeared then, and again when the over-budget line did. Split is
   now always there and the warning takes the budget line's place.
-  - Seen working: iOS simulator: same numpad position at 0, 5 and
-    1,234,567.89, with the warning showing.
-  - Not checked: accounts in another currency, large system font.
+  - Seen working: iOS simulator, normal and very large text, and the S26
+    demo build: same numpad position from 0 to 1,000,000 with the warning
+    showing.
+  - Not checked: accounts in another currency.
+- Transfer opened with the same account on both sides when started from
+  the first swipe button of some accounts, and could not be saved. It now
+  picks another account.
+  - Seen working: S26 demo build.
 
 Screens:
 
@@ -223,7 +231,7 @@ Screens:
   figure and never finer than a cent; the far end takes everything.
   - Seen working: iOS simulator: the step reads 1.00, 0.01 and 0.01 for
     totals of 100, 1 and 0.10; unit test for the rest.
-  - Not checked: dragging a bar by hand.
+  - Seen working: S26 demo build: total 100, a bar dragged to 39 and 67.
 - Add screen: one action row under the amount (date, Note, Split,
   Camera) in place of the note field. A note that exists shows its text,
   because notes drive the category suggestions. The event selector needs
