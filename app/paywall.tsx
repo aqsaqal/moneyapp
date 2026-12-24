@@ -106,36 +106,7 @@ export default function Paywall() {
           })}
         </View>
 
-        {pro ? (
-          <Pressable onPress={() => router.back()} style={styles.cta} accessibilityRole="button">
-            <Text style={styles.ctaText}>{t('common.done')}</Text>
-          </Pressable>
-        ) : (
-          <>
-            <Text style={styles.price}>{t('pro.price.once', { price: shown })}</Text>
-            <Pressable
-              onPress={() => void onBuy()}
-              style={[styles.cta, busy && { opacity: 0.6 }]}
-              disabled={!!busy}
-              accessibilityRole="button"
-            >
-              {busy === 'buy' ? (
-                <ActivityIndicator color={theme.bg} />
-              ) : (
-                <Text style={styles.ctaText}>{t('pro.buy', { price: shown })}</Text>
-              )}
-            </Pressable>
-            <Pressable onPress={() => void onRestore()} style={styles.restore} disabled={!!busy} hitSlop={8} accessibilityRole="button">
-              {busy === 'restore' ? (
-                <ActivityIndicator color={theme.text2} />
-              ) : (
-                <Text style={styles.restoreText}>{t('pro.restore')}</Text>
-              )}
-            </Pressable>
-            <Text style={styles.fine}>{t(Platform.OS === 'ios' ? 'pro.fine.ios' : 'pro.fine.android')}</Text>
-          </>
-        )}
-
+        {!pro && <Text style={styles.fine}>{t(Platform.OS === 'ios' ? 'pro.fine.ios' : 'pro.fine.android')}</Text>}
         <View style={styles.legal}>
           <Pressable onPress={() => Linking.openURL(TERMS_URL).catch(() => {})} hitSlop={8}>
             <Text style={styles.legalText}>{t('me.terms')}</Text>
@@ -146,6 +117,37 @@ export default function Paywall() {
           </Pressable>
         </View>
       </ScrollView>
+      {/* Outside the scroller: the button stays in view however long the list is. */}
+      <View style={styles.footer}>
+          {pro ? (
+            <Pressable onPress={() => router.back()} style={styles.cta} accessibilityRole="button">
+              <Text style={styles.ctaText}>{t('common.done')}</Text>
+            </Pressable>
+          ) : (
+            <>
+              <Text style={styles.price}>{t('pro.price.once', { price: shown })}</Text>
+              <Pressable
+                onPress={() => void onBuy()}
+                style={[styles.cta, busy && { opacity: 0.6 }]}
+                disabled={!!busy}
+                accessibilityRole="button"
+              >
+                {busy === 'buy' ? (
+                  <ActivityIndicator color={theme.bg} />
+                ) : (
+                  <Text style={styles.ctaText}>{t('pro.buy', { price: shown })}</Text>
+                )}
+              </Pressable>
+              <Pressable onPress={() => void onRestore()} style={styles.restore} disabled={!!busy} hitSlop={8} accessibilityRole="button">
+                {busy === 'restore' ? (
+                  <ActivityIndicator color={theme.text2} />
+                ) : (
+                  <Text style={styles.restoreText}>{t('pro.restore')}</Text>
+                )}
+              </Pressable>
+            </>
+          )}
+      </View>
     </SafeAreaView>
   );
 }
@@ -153,7 +155,7 @@ export default function Paywall() {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: theme.bg },
   header: { flexDirection: 'row', justifyContent: 'flex-end', paddingHorizontal: spacing.lg, paddingTop: spacing.sm },
-  scroll: { paddingHorizontal: spacing.xl, paddingBottom: spacing.xxl },
+  scroll: { paddingHorizontal: spacing.xl, paddingBottom: spacing.lg },
   hero: { alignItems: 'center', gap: spacing.sm, marginTop: spacing.md, marginBottom: spacing.xl },
   heroIcon: {
     width: 64, height: 64, borderRadius: 20, backgroundColor: theme.accent,
@@ -161,7 +163,7 @@ const styles = StyleSheet.create({
   },
   title: { color: theme.text1, fontSize: sizes.xxl, fontFamily: font.displayBold },
   sub: { color: theme.text2, fontSize: sizes.md, fontFamily: font.body, textAlign: 'center' },
-  list: { gap: spacing.xs, marginBottom: spacing.xl },
+  list: { gap: spacing.xs, marginBottom: spacing.md },
   row: {
     flexDirection: 'row', alignItems: 'center', gap: spacing.md,
     paddingVertical: spacing.sm, paddingHorizontal: spacing.sm, borderRadius: radii.md,
@@ -170,12 +172,13 @@ const styles = StyleSheet.create({
   rowHi: { backgroundColor: theme.bg2, borderColor: theme.accentMid },
   rowIcon: { width: 36, height: 36, borderRadius: radii.sm, backgroundColor: theme.bg2, alignItems: 'center', justifyContent: 'center' },
   rowText: { flex: 1, color: theme.text2, fontSize: sizes.md, fontFamily: font.body },
+  footer: { paddingHorizontal: spacing.xl, paddingTop: spacing.md, paddingBottom: spacing.sm, borderTopWidth: 1, borderTopColor: theme.border },
   price: { color: theme.text2, fontSize: sizes.sm, fontFamily: font.body, textAlign: 'center', marginBottom: spacing.sm },
   cta: { backgroundColor: theme.accent, borderRadius: radii.lg, paddingVertical: 16, alignItems: 'center' },
   ctaText: { color: theme.bg, fontSize: sizes.lg, fontFamily: font.bodySemi },
   restore: { alignItems: 'center', paddingVertical: spacing.md },
   restoreText: { color: theme.text2, fontSize: sizes.md, fontFamily: font.bodySemi },
   fine: { color: theme.text3, fontSize: sizes.xs, fontFamily: font.body, textAlign: 'center', marginTop: spacing.xs },
-  legal: { flexDirection: 'row', justifyContent: 'center', marginTop: spacing.xl },
+  legal: { flexDirection: 'row', justifyContent: 'center', marginTop: spacing.md },
   legalText: { color: theme.text3, fontSize: sizes.xs, fontFamily: font.body },
 });

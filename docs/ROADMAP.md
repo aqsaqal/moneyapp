@@ -327,8 +327,7 @@ Screens:
 - The current colour themes stay; the mockup's lime is not adopted.
 
 - A swiped entry row stayed open after "repeat" or a cancelled delete.
-  - Seen working: iOS simulator, run by a script: repeat.
-  - Not checked: cancelling a delete; a finger, on the phone.
+  - Seen working: S26 demo build, both; iOS simulator: repeat.
 
 Features (moved here from 1.6 on 2026-12-25, owner; the bugs and screens
 above are done and wait for these):
@@ -345,9 +344,14 @@ above are done and wait for these):
   Making one needs Pro, using one that exists does not.
   - Seen working: iOS simulator: all of these screens; moving an entry to
     another category, rename, delete and backup restore run by a script.
-  - Not checked: by finger, on Android; the add screen on the S26 with a
-    note, tags and subcategories all open; saving a Split with one;
-    search; the CSV column.
+    S26 demo build, by tapping: make, rename, delete, Pro gate, the add
+    screen with a note, tags and subcategories all open, a Split with
+    one, search, the filter row, "repeat" keeping it.
+  - CSV: the query was run on a copy of the sample data; the exported
+    file itself was not opened.
+- The Pro page keeps its price and buy button at the bottom of the
+  screen; with nine features listed they had slid out of view.
+  - Seen working: S26 demo build, with and without Pro.
 - Tags, global across categories: 3 free, unlimited with Pro. Created,
   renamed, merged and deleted in one place; a quick row on the add
   screen; chips in Activity's rows and filter bar.
