@@ -4,6 +4,7 @@
 // we render Arabic-Indic digits (٠١٢٣٤٥٦٧٨٩) by appending the BCP-47
 // `-u-nu-arab` extension to the locale passed to Intl.NumberFormat.
 
+import { roundTo } from '@/utils/amount';
 import { kv } from '@/utils/kv';
 
 // ISO 4217. `CurrencyCode` is the discriminated string union of every
@@ -490,6 +491,16 @@ export function formatMoney(amount: number, code: CurrencyCode = 'USD', locale?:
   } catch {
     return `${c.symbol}${abs.toFixed(digits)}`;
   }
+}
+
+/** An amount at the decimals its currency has. */
+export function roundMoney(amount: number, code: CurrencyCode = 'USD'): number {
+  return roundTo(amount, CURRENCIES[code]?.decimalDigits ?? 2);
+}
+
+/** An amount as the plain text an edit field starts with. */
+export function amountText(amount: number | null | undefined, code: CurrencyCode = 'USD'): string {
+  return amount == null ? '' : String(roundMoney(amount, code));
 }
 
 /** Short formatter for dense displays — v4's fmts(). `$1.5k` style. */

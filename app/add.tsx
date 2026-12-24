@@ -44,7 +44,7 @@ import { useSmartPredict, setDefaultAccount } from '@/hooks/useSmartPredict';
 import { useT } from '@/hooks/useT';
 import { CurrencyPickerSheet } from '@/components/CurrencyPickerSheet';
 import { convert } from '@/utils/fx';
-import { CURRENCIES, formatMoney, formatSmartAddAmount } from '@/constants/currency';
+import { CURRENCIES, amountText, formatMoney, formatSmartAddAmount, roundMoney } from '@/constants/currency';
 import { NativeDatePicker } from '@/components/NativeDatePicker';
 import { allExpenseCategories, allIncomeCategories } from '@/constants/categories';
 import { type CurrencyCode } from '@/constants/currency';
@@ -556,7 +556,8 @@ export default function AddScreen() {
   const submitInner = (opts: { skipCashCheck?: boolean }) => {
     // Amount may be a tiny expression like "100+50*2" when calc mode
     // was used. evalAmount() returns the resolved number or NaN.
-    const v = evalAmount(amount);
+    // Rounded, so that 10 ÷ 3 is saved as 3.33 and balances stay clean.
+    const v = roundMoney(evalAmount(amount), effectiveEntryCurrency);
     if (!Number.isFinite(v) || v <= 0) {
       // Don't fail silently — buzz and show a hint under the amount.
       haptics.error();
@@ -572,9 +573,12 @@ export default function AddScreen() {
       ? evalAmount(accountAmountOverride.replace(',', '.'))
       : NaN;
     const accountAmount = isMixed
-      ? Number.isFinite(overrideNum) && overrideNum > 0
-        ? overrideNum
-        : convert(v, effectiveEntryCurrency, accountCurrency)
+      ? roundMoney(
+          Number.isFinite(overrideNum) && overrideNum > 0
+            ? overrideNum
+            : convert(v, effectiveEntryCurrency, accountCurrency),
+          accountCurrency,
+        )
       : v;
     const originalAmount = isMixed ? v : null;
     const originalCurrency = isMixed ? effectiveEntryCurrency : null;
@@ -613,9 +617,12 @@ export default function AddScreen() {
         : NaN;
       const toAmount =
         fromAccountCcy && toCcy && fromAccountCcy !== toCcy
-          ? Number.isFinite(overrideToNum) && overrideToNum > 0
-            ? overrideToNum
-            : convert(v, effectiveEntryCurrency, toCcy)
+          ? roundMoney(
+              Number.isFinite(overrideToNum) && overrideToNum > 0
+                ? overrideToNum
+                : convert(v, effectiveEntryCurrency, toCcy),
+              toCcy,
+            )
           : null;
       if (isEditing && prefill?.editId) {
         updateTransaction(prefill.editId, {
@@ -941,7 +948,7 @@ export default function AddScreen() {
                 size={18}
                 style={styles.actionCamera}
                 onScanned={({ amount: a, note: n, receiptUri }) => {
-                  if (a !== null) setAmount(String(a));
+                  if (a !== null) setAmount(amountText(a, effectiveEntryCurrency));
                   if (n) setNote(n);
                   setDraft((d) => ({ ...d, receiptImagePath: receiptUri }));
                 }}
@@ -1013,7 +1020,7 @@ export default function AddScreen() {
             amount={amount}
             onMore={() => setGridOpen(true)}
             onPickExact={(tx) => {
-              setAmount(String(tx.amount));
+              setAmount(amountText(tx.amount, effectiveEntryCurrency));
               setNote(tx.note ?? '');
               if (tx.category) setCatOverride(tx.category);
               if (tx.accountId !== effectiveAcct) resetFxOverrides();
@@ -1254,10 +1261,9 @@ export default function AddScreen() {
           onEvaluate={() => {
             const v = evalAmount(focusedString);
             if (Number.isFinite(v)) {
-              // Trim a trailing zero on integers so the buffer reads
-              // "150" not "150.0" after an evaluation.
-              const s = Number.isInteger(v) ? String(v) : String(v);
-              setFocusedAmount(s);
+              const ccy =
+                focus === 'from' ? accountCurrency : focus === 'entry' ? effectiveEntryCurrency : (toAccountCcy ?? currency);
+              setFocusedAmount(amountText(v, ccy));
             }
           }}
           onCalcOp={onCalcOp}

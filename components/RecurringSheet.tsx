@@ -34,7 +34,7 @@ import { useHaptics } from '@/hooks/useHaptics';
 import { showToast } from '@/components/Toast';
 import { CurrencyPickerSheet } from '@/components/CurrencyPickerSheet';
 import { kv } from '@/utils/kv';
-import type { CurrencyCode } from '@/constants/currency';
+import { amountText, type CurrencyCode } from '@/constants/currency';
 import type { Recurring } from '@/utils/db/schema';
 import { closeOrDismissKeyboard } from '@/utils/keyboard';
 
@@ -55,14 +55,14 @@ export function RecurringSheet({ visible, recurring, defaultType, onClose }: Rec
   const accounts = useAccounts();
   const [type, setType] = useState<Mode>(recurring?.type ?? defaultType ?? 'expense');
   const [name, setName] = useState(recurring?.name ?? '');
-  const [amount, setAmount] = useState(String(recurring?.amount ?? ''));
+  const defaultCurrency = (kv.get('currency') ?? 'USD') as CurrencyCode;
+  const [amount, setAmount] = useState(amountText(recurring?.amount, (recurring?.currency as CurrencyCode | null | undefined) ?? defaultCurrency));
   const [amountNumpadOpen, setAmountNumpadOpen] = useState(false);
   const [category, setCategory] = useState<string>(recurring?.category ?? 'subs');
   const [accountId, setAccountId] = useState<string>(
     recurring?.accountId ?? accounts[0]?.id ?? 'cash',
   );
   const [day, setDay] = useState(String(recurring?.dayOfMonth ?? 1));
-  const defaultCurrency = (kv.get('currency') ?? 'USD') as CurrencyCode;
   const [currency, setCurrency] = useState<CurrencyCode>(
     (recurring?.currency as CurrencyCode | undefined) ?? defaultCurrency,
   );
@@ -74,7 +74,7 @@ export function RecurringSheet({ visible, recurring, defaultType, onClose }: Rec
     if (visible) {
       setType(recurring?.type ?? defaultType ?? 'expense');
       setName(recurring?.name ?? '');
-      setAmount(String(recurring?.amount ?? ''));
+      setAmount(amountText(recurring?.amount, (recurring?.currency as CurrencyCode | null | undefined) ?? defaultCurrency));
       setCategory(recurring?.category ?? (defaultType === 'income' ? 'salary' : 'subs'));
       setAccountId(recurring?.accountId ?? accounts[0]?.id ?? 'cash');
       setDay(String(recurring?.dayOfMonth ?? 1));

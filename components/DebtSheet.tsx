@@ -24,7 +24,7 @@ import { kv } from '@/utils/kv';
 import { useT } from '@/hooks/useT';
 import { useHaptics } from '@/hooks/useHaptics';
 import { showToast } from '@/components/Toast';
-import type { CurrencyCode } from '@/constants/currency';
+import { amountText, type CurrencyCode } from '@/constants/currency';
 import type { Account, Debt } from '@/utils/db/schema';
 import { closeOrDismissKeyboard } from '@/utils/keyboard';
 
@@ -61,14 +61,14 @@ export function DebtSheet({ visible, debt, account, onClose }: DebtSheetProps) {
   const linkedMode = !!account;
   const accounts = useAccounts();
   const [name, setName] = useState(debt?.name ?? account?.name ?? '');
-  const [balance, setBalance] = useState(String(debt?.balance ?? ''));
+  const defaultCurrency = (kv.get('currency') ?? 'USD') as CurrencyCode;
+  const [balance, setBalance] = useState(amountText(debt?.balance, (debt?.currency as CurrencyCode | null | undefined) ?? defaultCurrency));
   const [apr, setApr] = useState(String(debt?.apr ?? ''));
-  const [minPayment, setMinPayment] = useState(String(debt?.minPayment ?? ''));
+  const [minPayment, setMinPayment] = useState(amountText(debt?.minPayment, (debt?.currency as CurrencyCode | null | undefined) ?? defaultCurrency));
   const [color, setColor] = useState(debt?.color ?? account?.color ?? PALETTE[0]);
   const [icon, setIcon] = useState<string>(debt?.icon ?? ICONS[0]);
   const [accountId, setAccountId] = useState<string | null>(debt?.accountId ?? account?.id ?? null);
   const [accountPicker, setAccountPicker] = useState(false);
-  const defaultCurrency = (kv.get('currency') ?? 'USD') as CurrencyCode;
   const [currency, setCurrency] = useState<CurrencyCode>(
     (debt?.currency as CurrencyCode | undefined) ?? (account?.currency as CurrencyCode | undefined) ?? defaultCurrency,
   );
@@ -77,9 +77,9 @@ export function DebtSheet({ visible, debt, account, onClose }: DebtSheetProps) {
   useEffect(() => {
     if (!visible) return;
     setName(debt?.name ?? account?.name ?? '');
-    setBalance(String(debt?.balance ?? ''));
+    setBalance(amountText(debt?.balance, (debt?.currency as CurrencyCode | null | undefined) ?? defaultCurrency));
     setApr(String(debt?.apr ?? ''));
-    setMinPayment(String(debt?.minPayment ?? ''));
+    setMinPayment(amountText(debt?.minPayment, (debt?.currency as CurrencyCode | null | undefined) ?? defaultCurrency));
     setColor(debt?.color ?? account?.color ?? PALETTE[0]);
     setIcon(debt?.icon ?? ICONS[0]);
     setAccountId(debt?.accountId ?? account?.id ?? null);

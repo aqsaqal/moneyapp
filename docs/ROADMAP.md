@@ -324,6 +324,8 @@ Moved from 1.5 on 2026-12-25, so the new screens are mirrored only once.
 - Apple Watch, Wear OS (home screen widgets shipped in 1.3).
 - AI monthly review and spike explanations (API cost, so subscription).
 - Trip cost splitting with friends; shared events.
+- Split a saved entry: the parts replace the original, which today can only
+  be split while adding it.
 - Reports: yearly PDF, tax CSV packs, scheduled backups to Drive / iCloud.
 
 ## Growth levers (no ad spend)

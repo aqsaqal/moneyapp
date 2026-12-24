@@ -33,7 +33,7 @@ import { useHaptics } from '@/hooks/useHaptics';
 import { showToast } from '@/components/Toast';
 import { CurrencyPickerSheet } from '@/components/CurrencyPickerSheet';
 import { kv } from '@/utils/kv';
-import type { CurrencyCode } from '@/constants/currency';
+import { amountText, type CurrencyCode } from '@/constants/currency';
 import type { Goal } from '@/utils/db/schema';
 import { closeOrDismissKeyboard } from '@/utils/keyboard';
 
@@ -66,7 +66,8 @@ export function GoalSheet({ visible, goal, onClose }: GoalSheetProps) {
   const accounts = useAccounts();
 
   const [name, setName] = useState(goal?.name ?? '');
-  const [target, setTarget] = useState(String(goal?.targetAmount ?? ''));
+  const defaultCurrency = (kv.get('currency') ?? 'USD') as CurrencyCode;
+  const [target, setTarget] = useState(amountText(goal?.targetAmount, (goal?.currency as CurrencyCode | null | undefined) ?? defaultCurrency));
   const [numpadOpen, setNumpadOpen] = useState(false);
   const [datePickerOpen, setDatePickerOpen] = useState(false);
   const [accountId, setAccountId] = useState<string>(
@@ -77,7 +78,6 @@ export function GoalSheet({ visible, goal, onClose }: GoalSheetProps) {
   const [targetDate, setTargetDate] = useState(
     goal?.targetDate ? storedDayKey(goal.targetDate) : '',
   );
-  const defaultCurrency = (kv.get('currency') ?? 'USD') as CurrencyCode;
   const [currency, setCurrency] = useState<CurrencyCode>(
     (goal?.currency as CurrencyCode | undefined) ?? defaultCurrency,
   );
@@ -88,7 +88,7 @@ export function GoalSheet({ visible, goal, onClose }: GoalSheetProps) {
   useEffect(() => {
     if (!visible) return;
     setName(goal?.name ?? '');
-    setTarget(String(goal?.targetAmount ?? ''));
+    setTarget(amountText(goal?.targetAmount, (goal?.currency as CurrencyCode | null | undefined) ?? defaultCurrency));
     setAccountId(
       goal?.accountId ?? accounts.find((a) => a.type === 'savings')?.id ?? accounts[0]?.id ?? '',
     );

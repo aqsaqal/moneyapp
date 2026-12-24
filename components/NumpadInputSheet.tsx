@@ -16,7 +16,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { theme, spacing, font, sizes, radii } from '@/constants/theme';
 import { Numpad, type CalcOp } from '@/components/Numpad';
-import { formatMoney, type CurrencyCode } from '@/constants/currency';
+import { formatMoney, roundMoney, type CurrencyCode } from '@/constants/currency';
+import { evalExpr } from '@/utils/amount';
 import { useT } from '@/hooks/useT';
 
 interface Props {
@@ -48,12 +49,14 @@ export function NumpadInputSheet({
   // left-to-right; standard shunting-yard).
   const [expr, setExpr] = useState<string>('');
   const [awaitingEval, setAwaitingEval] = useState(false);
+  const tidy = (n: number) => (currency ? roundMoney(n, currency) : n);
 
   useEffect(() => {
     if (visible) {
-      setExpr(initial != null && initial !== 0 ? String(initial) : '');
+      setExpr(initial != null && initial !== 0 ? String(tidy(initial)) : '');
       setAwaitingEval(false);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [visible, initial]);
 
   const value = evalExpr(expr);
@@ -64,7 +67,8 @@ export function NumpadInputSheet({
   const onKey = (k: string) => {
     if (k === 'del') {
       setExpr((s) => s.slice(0, -1));
-      setAwaitingEval(/[+\-*/]/.test(expr.slice(0, -1)));
+      // From 1: a leading minus is a sign, not an operation.
+      setAwaitingEval(/[+\-*/]/.test(expr.slice(1, -1)));
       return;
     }
     if (k === '%') {
@@ -96,13 +100,13 @@ export function NumpadInputSheet({
   const onEvaluate = () => {
     const resolved = evalExpr(expr);
     if (Number.isFinite(resolved)) {
-      setExpr(String(resolved));
+      setExpr(String(tidy(resolved)));
     }
     setAwaitingEval(false);
   };
 
   const onSubmitInternal = () => {
-    const v = evalExpr(expr);
+    const v = tidy(evalExpr(expr));
     if (!Number.isFinite(v)) return;
     if (!allowZero && v === 0) return;
     onSubmit(v);
@@ -142,43 +146,6 @@ export function NumpadInputSheet({
       </SafeAreaView>
     </Modal>
   );
-}
-
-// Tiny left-to-right evaluator. % is treated as a trailing literal
-// converter (50% → 0.5 of the previous operand) when it follows a
-// number, mirroring Smart Add's behaviour. Returns NaN for malformed
-// or empty input.
-function evalExpr(raw: string): number {
-  if (!raw) return NaN;
-  // Strip a trailing operator.
-  let s = raw;
-  if (/[+\-*/]$/.test(s)) s = s.slice(0, -1);
-  if (!s) return NaN;
-  // Tokenise.
-  const tokens = s.match(/(\d+\.?\d*%?|[+\-*/])/g);
-  if (!tokens) return NaN;
-  let acc = parseNumber(tokens[0]);
-  for (let i = 1; i + 1 < tokens.length; i += 2) {
-    const op = tokens[i];
-    const next = parseNumber(tokens[i + 1]);
-    if (!Number.isFinite(next)) return NaN;
-    if (op === '+') acc += next;
-    else if (op === '-') acc -= next;
-    else if (op === '*') acc *= next;
-    else if (op === '/') {
-      if (next === 0) return NaN;
-      acc /= next;
-    }
-  }
-  return acc;
-}
-
-function parseNumber(tok: string): number {
-  if (tok.endsWith('%')) {
-    const n = parseFloat(tok.slice(0, -1));
-    return Number.isFinite(n) ? n / 100 : NaN;
-  }
-  return parseFloat(tok);
 }
 
 const styles = StyleSheet.create({

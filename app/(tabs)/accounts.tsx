@@ -41,7 +41,7 @@ import { HeaderSettingsButton } from '@/components/HeaderSettingsButton';
 import { useAccounts, useRecurring, useTransactions, reorderAccounts } from '@/hooks/useAppData';
 import { balanceAt, balanceSeriesDaily } from '@/hooks/useAccountBalanceHistory';
 import type { Account } from '@/utils/db/schema';
-import { type CurrencyCode } from '@/constants/currency';
+import { type CurrencyCode, roundMoney } from '@/constants/currency';
 import { kv } from '@/utils/kv';
 import { formatMoney } from '@/utils/format';
 import { convert, isApproximate, oldestFetchedAt } from '@/utils/fx';
@@ -510,13 +510,15 @@ function AccountCard({
   const isExcluded = a.includeInTotal === 0;
   const isArchived = a.archived === 1;
   const foreign = accountCcy !== displayCcy;
-  const delta = stats?.delta ?? 0;
+  // Rounded: adding noise left over from sums is not a change.
+  const delta = roundMoney(stats?.delta ?? 0, accountCcy);
+  const balance = roundMoney(a.balance, accountCcy);
   const deltaColor = delta > 0 ? theme.accent : delta < 0 ? theme.expense : theme.text3;
   const deltaText =
     delta === 0
       ? t('accounts.noChange')
       : `${delta > 0 ? '+' : '−'}${formatMoney(Math.abs(delta), accountCcy)} ${t('accounts.thisMonth')}`;
-  const balColor = a.balance > 0 ? theme.accent : a.balance < 0 ? theme.expense : theme.text1;
+  const balColor = balance > 0 ? theme.accent : balance < 0 ? theme.expense : theme.text1;
 
   // Credit: what's left to spend matters more than % used.
   const limit = a.type === 'credit' && a.creditLimit && a.creditLimit > 0 ? a.creditLimit : null;
@@ -616,10 +618,10 @@ function AccountCard({
         </View>
 
         <View style={styles.cardBottom}>
-          <Sparkline values={stats?.series ?? []} width={88} height={22} color={deltaColor} />
           <Text style={[styles.delta, { color: deltaColor }]} numberOfLines={1}>
             {deltaText}
           </Text>
+          <Sparkline values={stats?.series ?? []} width={88} height={22} color={deltaColor} />
         </View>
 
         {limit != null && (

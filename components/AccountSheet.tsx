@@ -46,7 +46,7 @@ import {
   addTransaction,
   useTransactions,
 } from '@/hooks/useAppData';
-import { CURRENCIES, type CurrencyCode } from '@/constants/currency';
+import { CURRENCIES, amountText, roundMoney, type CurrencyCode } from '@/constants/currency';
 import { useT } from '@/hooks/useT';
 import { useHaptics } from '@/hooks/useHaptics';
 import { showToast } from '@/components/Toast';
@@ -118,10 +118,13 @@ export function AccountSheet({ visible, account, initialType: initialTypeProp, o
   const defaultCurrency = (kv.get('currency') ?? 'USD') as CurrencyCode;
   const [type, setType] = useState<AccountType>(account?.type ?? initialTypeProp ?? 'cash');
   const [name, setName] = useState(account?.name ?? '');
-  const [balance, setBalance] = useState(
-    account ? String(displayBalance(account.type as AccountType, account.balance)) : '',
-  );
-  const [limit, setLimit] = useState(String(account?.creditLimit ?? ''));
+  // Rounded for the field: a stored balance carries the noise of every
+  // addition so far (1234.5600000000013).
+  const accountCcy = (account?.currency as CurrencyCode | null | undefined) ?? defaultCurrency;
+  const initialBalance = () =>
+    account ? amountText(displayBalance(account.type as AccountType, account.balance), accountCcy) : '';
+  const [balance, setBalance] = useState(initialBalance);
+  const [limit, setLimit] = useState(amountText(account?.creditLimit, accountCcy));
   // Open-state for the shared NumpadInputSheet. Each field that takes
   // an amount routes through here so the user gets the same numpad
   // UX as Smart Add (compact variant, ✓ spans 3 rows).
@@ -159,8 +162,8 @@ export function AccountSheet({ visible, account, initialType: initialTypeProp, o
       const initialType = account?.type ?? initialTypeProp ?? 'cash';
       setType(initialType);
       setName(account?.name ?? '');
-      setBalance(account ? String(displayBalance(account.type as AccountType, account.balance)) : '');
-      setLimit(String(account?.creditLimit ?? ''));
+      setBalance(initialBalance());
+      setLimit(amountText(account?.creditLimit, accountCcy));
       setColor(account?.color ?? TYPES.find((t) => t.value === initialType)!.defaultColor);
       setCurrency((account?.currency as CurrencyCode | null | undefined) ?? defaultCurrency);
       setIsRiba(account?.isRiba === 1);
@@ -192,17 +195,16 @@ export function AccountSheet({ visible, account, initialType: initialTypeProp, o
     // Adjustment transaction. This preserves auditability — "where did
     // this $500 come from?" always has an Activity row to point at.
     const balanceChanged =
-      editing && account && balanceNum !== account.balance;
+      editing && account && balanceNum !== roundMoney(account.balance, currency);
 
     const writeMeta = () => {
       upsertAccount({
         id,
         name: name.trim(),
         type,
-        // When balanceChanged we KEEP the old balance and let the
-        // adjustment txn move it (via addTransaction's accounting). For
-        // creates and unchanged edits we set directly.
-        balance: balanceChanged ? account!.balance : balanceNum,
+        // An existing account keeps its balance here; a changed one is
+        // moved by the adjustment txn (via addTransaction's accounting).
+        balance: account ? account.balance : balanceNum,
         creditLimit: type === 'credit' ? parseFloat(limit) || null : null,
         icon: iconOverride ?? typeMeta.icon,
         color,
@@ -215,7 +217,7 @@ export function AccountSheet({ visible, account, initialType: initialTypeProp, o
     };
 
     if (balanceChanged && !opts.skipBalanceCheck) {
-      const diff = balanceNum - account!.balance;
+      const diff = roundMoney(balanceNum - account!.balance, currency);
       const sign = diff > 0 ? '+' : '−';
       Alert.alert(
         t('account.reconcile.title'),
@@ -400,7 +402,7 @@ export function AccountSheet({ visible, account, initialType: initialTypeProp, o
             </Pressable>
             {editing && account && (() => {
               const entered = signedBalance(type, parseFloat(balance.replace(',', '.')));
-              if (!Number.isFinite(entered) || entered === account.balance) return null;
+              if (!Number.isFinite(entered) || entered === roundMoney(account.balance, currency)) return null;
               return (
                 <Text style={styles.adjustHint}>
                   {t('account.adjustHint', {
