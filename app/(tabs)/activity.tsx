@@ -25,6 +25,7 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { theme, spacing, font, sizes, radii } from '@/constants/theme';
 import { TransactionRow } from '@/components/TransactionRow';
 import { SearchBar } from '@/components/SearchBar';
+import { MonthArc } from '@/components/MonthArc';
 import { MonthlyRecap } from '@/components/MonthlyRecap';
 import { HeaderSettingsButton } from '@/components/HeaderSettingsButton';
 import { CategoriesAnalytics } from '@/components/CategoriesAnalytics';
@@ -37,6 +38,7 @@ import {
   useTransactions,
   useMonthTotalsByCategory,
   useMonthFlow,
+  useRecurringIncome,
   useAccounts,
   useCategoriesWithMeta,
   useEvents,
@@ -156,6 +158,9 @@ export default function Activity() {
   // A future month has no applied rows yet, so its totals count the
   // scheduled ones — that is what the month is planned to look like.
   const flow = useMonthFlow(listMonthKey, thisCutoff, isFutureMonth);
+  // A month that is over has only what came in; nothing is expected.
+  const recurringIncome = useRecurringIncome(listMonthKey);
+  const expectedIncome = isCurrentMonth || isFutureMonth ? recurringIncome : 0;
   const prevMonth = new Date(month.getFullYear(), month.getMonth() - 1, 1);
   const prevKey = `${prevMonth.getFullYear()}-${String(prevMonth.getMonth() + 1).padStart(2, '0')}`;
   const prevDim = new Date(prevMonth.getFullYear(), prevMonth.getMonth() + 1, 0).getDate();
@@ -280,34 +285,28 @@ export default function Activity() {
       </View>
 
       <GestureDetector gesture={monthSwipe}>
-        <View style={styles.totalsCard} accessible accessibilityLabel={`${t('analytics.expense')} ${formatMoney(flow.expense, currency)}, ${t('analytics.income')} ${formatMoney(flow.income, currency)}`}>
-          <View style={styles.totalsHead}>
-            <View style={{ flex: 1, minWidth: 0 }}>
-              <Text style={styles.totalsLabel}>{t('analytics.expense').toUpperCase()}</Text>
-              <Text style={styles.totalsValue} adjustsFontSizeToFit numberOfLines={1}>
-                {formatMoney(flow.expense, currency)}
-              </Text>
-              <Text style={styles.totalsIncome}>
-                {t('analytics.income')} · {formatMoney(flow.income, currency)}
-              </Text>
-            </View>
-            <Pressable
-              onPress={() => setRecapOpen(true)}
-              style={styles.iconBtn}
-              hitSlop={8}
-              accessibilityRole="button"
-              accessibilityLabel={t('activity.shareMonth')}
-            >
-              <MaterialCommunityIcons name="share-variant" size={18} color={theme.text2} />
-            </Pressable>
-          </View>
+        <View style={styles.totalsCard}>
+          <MonthArc
+            expense={flow.expense}
+            income={flow.income}
+            expectedIncome={expectedIncome}
+            perDay={perDay}
+            currency={currency}
+          />
+          <Pressable
+            onPress={() => setRecapOpen(true)}
+            style={[styles.iconBtn, styles.shareBtn]}
+            hitSlop={8}
+            accessibilityRole="button"
+            accessibilityLabel={t('activity.shareMonth')}
+          >
+            <MaterialCommunityIcons name="share-variant" size={18} color={theme.text2} />
+          </Pressable>
           <Text style={styles.compareLine} numberOfLines={2}>
             {vsPrev != null
               ? `${vsPrev >= 0 ? '+' : '−'}${Math.abs(Math.round(vsPrev))}% ${t('activity.vsLastMonth')}`
               : ''}
-            {vsPrev != null && flow.expense > 0 ? ' · ' : ''}
-            {flow.expense > 0 ? t('activity.perDay', { amount: formatMoneyShort(perDay, currency) }) : ''}
-            {projected != null && flow.expense > 0 ? ` · ${t('activity.projectedShort', { amount: formatMoneyShort(projected, currency) })}` : ''}
+            {projected != null && flow.expense > 0 ? `${vsPrev != null ? ' · ' : ''}${t('activity.projectedShort', { amount: formatMoneyShort(projected, currency) })}` : ''}
           </Text>
         </View>
       </GestureDetector>
@@ -537,13 +536,10 @@ const styles = StyleSheet.create({
     backgroundColor: theme.bg2,
     borderWidth: 1,
     borderColor: theme.border,
-    gap: 6,
+    gap: spacing.sm,
   },
-  totalsHead: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm },
-  totalsLabel: { color: theme.text2, fontSize: sizes.xs, letterSpacing: 0.6 },
-  totalsValue: { color: theme.expense, fontSize: sizes.xxxl, fontFamily: font.displayBold, marginTop: 2 },
-  totalsIncome: { color: theme.accent, fontSize: sizes.sm, fontFamily: font.bodySemi, marginTop: 2 },
-  compareLine: { color: theme.text3, fontSize: sizes.xs },
+  compareLine: { color: theme.text3, fontSize: sizes.xs, textAlign: 'center' },
+  shareBtn: { position: 'absolute', top: spacing.md, right: spacing.md },
   iconBtn: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: theme.bg3 },
   chipRow: { gap: 8, paddingVertical: 2 },
   chip: {

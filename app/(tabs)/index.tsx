@@ -39,6 +39,7 @@ import {
   useRecurring as useRecurringList,
   useAccounts,
   usePaidItemsForMonth,
+  useRecurringIncome,
   useMonthFlow,
 } from '@/hooks/useAppData';
 import { useStreak } from '@/hooks/useStreak';
@@ -142,23 +143,7 @@ export default function Home() {
   // the way it includes unpaid bills. Without it a new user who had just
   // added a salary still saw "Set your income", and everyone saw it again
   // at the start of each month until payday.
-  //
-  // Planned income is the larger of what has come in and what the
-  // recurring items add up to, not their sum: some people mark a salary
-  // "received" on Plan (a linked transaction), others log it by hand and
-  // never touch the recurring row. Taking the maximum never counts a
-  // salary twice; the cost is that a one-off bonus hides a still-pending
-  // recurring income until it arrives, which errs on the careful side.
-  const recurringIncome = useMemo(
-    () => {
-      const skipped = new Set(paidThisMonth.filter((p) => p.transactionId === '__skip__').map((p) => p.recurringId));
-      return recurring
-        .filter((r) => r.type === 'income' && !skipped.has(r.id))
-        .reduce((s, r) => s + recurringToDisplay(r), 0);
-    },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [recurring, paidThisMonth, currency],
-  );
+  const recurringIncome = useRecurringIncome(thisMonth);
   const plannedIncome = Math.max(income, recurringIncome);
   const disposable = plannedIncome - fixedExp - expense;
 

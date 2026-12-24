@@ -41,6 +41,8 @@
   "activity.loadMore": "もっと読み込む",
   "activity.shareMonth": "今月を共有",
   "activity.stat.avgDay": "1日平均",
+  "activity.stat.expectedIncome": "予定収入",
+  "activity.stat.left": "残り",
   "activity.stat.projected": "予測",
   "activity.stat.total": "合計",
   "activity.stat.categories": "カテゴリ",

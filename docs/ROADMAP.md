@@ -285,6 +285,12 @@ Screens:
 - Activity: an arc with total expenses inside, income, percent left and
   spend per day below. Measured against expected income, since Flow has
   no overall monthly budget. No second ring: it would repeat the arc.
+  Built. Green to 80% of income, yellow to 100%, red above. A finished
+  month uses only what came in. The rule for expected income is now one
+  function shared with Home and the widget (`useRecurringIncome`).
+  - Seen working: iOS simulator: this month, a finished month, over
+    income, no income, a nine-digit amount; German, Russian, Kazakh.
+  - Not checked: S26, light theme, a future month, large system text.
 - Accounts: this month's change on the left of the card, the trend line
   on the right. Built.
   - Seen working: iOS simulator, S26 demo build.

@@ -41,6 +41,8 @@
   "activity.loadMore": "Charger plus",
   "activity.shareMonth": "Partager ce mois",
   "activity.stat.avgDay": "Moy./jour",
+  "activity.stat.expectedIncome": "Revenus attendus",
+  "activity.stat.left": "Restant",
   "activity.stat.projected": "Prévu",
   "activity.stat.total": "Total",
   "activity.stat.categories": "Catégories",

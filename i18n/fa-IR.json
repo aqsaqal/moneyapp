@@ -41,6 +41,8 @@
   "activity.loadMore": "بارگذاری بیشتر",
   "activity.shareMonth": "اشتراک‌گذاری این ماه",
   "activity.stat.avgDay": "میانگین/روز",
+  "activity.stat.expectedIncome": "درآمد مورد انتظار",
+  "activity.stat.left": "باقی‌مانده",
   "activity.stat.projected": "پیش‌بینی",
   "activity.stat.total": "مجموع",
   "activity.stat.categories": "دسته‌ها",

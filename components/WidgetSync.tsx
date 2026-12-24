@@ -15,7 +15,7 @@ import { encodePrefill } from '@/utils/prefill';
 import { usePro } from '@/utils/pro';
 import { useT } from '@/hooks/useT';
 import {
-  useAccounts, useCategoriesWithMeta, useCategorySpendSince, useMonthFlow, usePaidItemsForMonth,
+  useAccounts, useCategoriesWithMeta, useCategorySpendSince, useMonthFlow, usePaidItemsForMonth, useRecurringIncome,
   useRecurring, useTransactions,
 } from '@/hooks/useAppData';
 import { APP_SCHEME, pushWidgetSnapshot, type WidgetSnapshot } from '@/utils/widget';
@@ -35,6 +35,7 @@ export function WidgetSync() {
   const { income, expense } = useMonthFlow(thisMonth);
   const recurring = useRecurring();
   const paid = usePaidItemsForMonth(thisMonth);
+  const recurringIncome = useRecurringIncome(thisMonth);
   const txns = useTransactions({ monthKey: thisMonth, dateLte: Date.now() });
   const accounts = useAccounts({ includeArchived: true });
   const cats = useCategoriesWithMeta();
@@ -45,10 +46,6 @@ export function WidgetSync() {
     const toDisplay = (r: { amount: number; currency: string | null }) =>
       r.currency && r.currency !== currency ? fxConvert(r.amount, r.currency, currency) : r.amount;
     const bills = recurring.filter((r) => r.type === 'expense' && !paidIds.has(r.id)).reduce((s, r) => s + toDisplay(r), 0);
-    // Same rule as Home: planned income is the larger of what came in and what the
-    // recurring income items add up to (skipped ones left out).
-    const skipped = new Set(paid.filter((p) => p.transactionId === '__skip__').map((p) => p.recurringId));
-    const recurringIncome = recurring.filter((r) => r.type === 'income' && !skipped.has(r.id)).reduce((s, r) => s + toDisplay(r), 0);
     const disposable = Math.max(income, recurringIncome) - bills - expense;
     const dim = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
     const day = now.getDate();

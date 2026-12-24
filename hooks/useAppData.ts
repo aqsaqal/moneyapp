@@ -628,6 +628,25 @@ export function usePaidItemsForMonth(key: string): PaidItem[] {
   );
 }
 
+/** What the recurring income items add up to for a month, in the main
+ *  currency, skipped ones left out. Planned income is the LARGER of this
+ *  and what has come in, never the sum: some people mark a salary
+ *  "received" on Plan, others log it by hand and never touch the recurring
+ *  row, and the maximum counts it once either way. The cost is that a
+ *  one-off bonus hides a still-pending recurring income until it arrives,
+ *  which errs on the careful side. Shared by Home, the widget and Activity. */
+export function useRecurringIncome(key: string): number {
+  const items = useRecurring();
+  const paid = usePaidItemsForMonth(key);
+  const main = (kv.get('currency') ?? 'USD') as string;
+  return useMemo(() => {
+    const skipped = new Set(paid.filter((p) => p.transactionId === '__skip__').map((p) => p.recurringId));
+    return items
+      .filter((r) => r.type === 'income' && !skipped.has(r.id))
+      .reduce((s, r) => s + (r.currency && r.currency !== main ? fxConvert(r.amount, r.currency, main) : r.amount), 0);
+  }, [items, paid, main]);
+}
+
 // ---- Aggregations (SQL, not JS array reduce) ----
 
 export interface CategoryTotal {
