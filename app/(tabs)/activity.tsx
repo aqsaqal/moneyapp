@@ -166,7 +166,8 @@ export default function Activity() {
   const prevDim = new Date(prevMonth.getFullYear(), prevMonth.getMonth() + 1, 0).getDate();
   const prevCutoff = new Date(prevMonth.getFullYear(), prevMonth.getMonth(), Math.min(elapsedDays, prevDim), 23, 59, 59).getTime();
   const prevFlow = useMonthFlow(prevKey, prevCutoff);
-  const vsPrev = prevFlow.expense > 0 ? ((flow.expense - prevFlow.expense) / prevFlow.expense) * 100 : null;
+  // An empty month ahead is not "−100%", it just has not happened.
+  const vsPrev = prevFlow.expense > 0 && !(isFutureMonth && flow.expense === 0) ? ((flow.expense - prevFlow.expense) / prevFlow.expense) * 100 : null;
   const perDay = flow.expense / elapsedDays;
   const projected = isCurrentMonth ? perDay * dim : null;
 

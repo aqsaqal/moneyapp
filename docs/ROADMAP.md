@@ -253,8 +253,14 @@ Bugs:
     itself was not saved).
 - A sum still being typed (10/3) counted as its first number in the line
   above the numpad, the category guess and the account picker.
-  - Seen working: S26 demo build: the line above the numpad.
-  - Not checked: the guess and the picker.
+  - Seen working: S26 demo build: the line above the numpad; the picker
+    warns at 600 and not at 600/4 on an account with $180.
+  - Not checked: the category guess.
+- The tick in the account picker covered part of the amount. Now on the
+  icon.
+  - Seen working: S26 demo build.
+- Open: "may go negative" and "available" in the account picker are English
+  in every language.
 
 Screens:
 
@@ -289,8 +295,8 @@ Screens:
   month uses only what came in. The rule for expected income is now one
   function shared with Home and the widget (`useRecurringIncome`).
   - Seen working: iOS simulator: this month, a finished month, over
-    income, no income, a nine-digit amount; German, Russian, Kazakh.
-  - Not checked: S26, light theme, a future month, large system text.
+    income, no income, a nine-digit amount; German, Russian, Kazakh. S26
+    demo build, light theme: this, last and next month, text at 1.5×.
 - Accounts: this month's change on the left of the card, the trend line
   on the right. Built.
   - Seen working: iOS simulator, S26 demo build.

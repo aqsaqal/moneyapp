@@ -116,6 +116,12 @@ export function AccountPicker({
               >
                 <View style={[styles.iconBox, { backgroundColor: `${a.color}22` }]}>
                   <Icon name={a.icon} size={20} color={a.color} />
+                  {/* On the icon: in the row's corner it covered the amount. */}
+                  {isSelected && (
+                    <View style={[styles.checkBadge, { backgroundColor: a.color }]}>
+                      <MaterialCommunityIcons name="check" size={12} color={theme.bg} />
+                    </View>
+                  )}
                 </View>
                 <View style={{ flex: 1 }}>
                   <View style={styles.nameRow}>
@@ -143,11 +149,6 @@ export function AccountPicker({
                     </Text>
                   )}
                 </View>
-                {isSelected && (
-                  <View style={[styles.checkBadge, { backgroundColor: a.color }]}>
-                    <MaterialCommunityIcons name="check" size={12} color={theme.bg} />
-                  </View>
-                )}
               </Pressable>
             );
           })}
@@ -240,8 +241,8 @@ const styles = StyleSheet.create({
   },
   checkBadge: {
     position: 'absolute',
-    top: 8,
-    right: 8,
+    top: -6,
+    right: -6,
     width: 18,
     height: 18,
     borderRadius: 9,
