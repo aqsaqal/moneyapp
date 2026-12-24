@@ -55,6 +55,9 @@ export const transactions = sqliteTable(
     amountMain: real('amount_main'),
     // Events / trips: the event this row is counted under (nullable).
     eventId: text('event_id'),
+    // One of the category's subcategories (nullable). Totals and budgets
+    // go by `category` alone.
+    subcategoryId: text('subcategory_id'),
   },
   (t) => ({
     dateIdx: index('tx_date_idx').on(t.date),
@@ -224,6 +227,15 @@ export const tags = sqliteTable('tags', {
   createdAt: integer('created_at').notNull(),
 });
 export type Tag = typeof tags.$inferSelect;
+
+// Subcategories: one level under a category; they have only a name.
+export const subcategories = sqliteTable('subcategories', {
+  id: text('id').primaryKey(),
+  categoryId: text('category_id').notNull(),
+  name: text('name').notNull(),
+  createdAt: integer('created_at').notNull(),
+});
+export type Subcategory = typeof subcategories.$inferSelect;
 
 export const budgets = sqliteTable('budgets', {
   id: text('id').primaryKey(),

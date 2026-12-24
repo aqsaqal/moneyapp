@@ -337,6 +337,17 @@ above are done and wait for these):
   colour and budget. One tap still picks the category; subcategories are
   offered as chips on the add screen. Shown as "Category › Subcategory"
   in Activity, found by search, usable in Split.
+  Built 2026-12-25: a `subcategories` table and `transactions.
+  subcategory_id`; totals and budgets still go by category alone. Made
+  and edited in the category's edit window; chips on the add screen and
+  in Split (one per category) once a category has any; a second filter
+  row in Activity; shares in the breakdown; a CSV column; in the backup.
+  Making one needs Pro, using one that exists does not.
+  - Seen working: iOS simulator: all of these screens; moving an entry to
+    another category, rename, delete and backup restore run by a script.
+  - Not checked: by finger, on Android; the add screen on the S26 with a
+    note, tags and subcategories all open; saving a Split with one;
+    search; the CSV column.
 - Tags, global across categories: 3 free, unlimited with Pro. Created,
   renamed, merged and deleted in one place; a quick row on the add
   screen; chips in Activity's rows and filter bar.
@@ -357,7 +368,6 @@ above are done and wait for these):
     file itself was not opened.
 - Tags and subcategories that already exist stay visible without Pro
   (for example after restoring a backup). Both go into the backup file.
-- Subcategories are not started.
 
 ## After that — 1.6
 

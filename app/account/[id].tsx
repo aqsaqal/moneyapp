@@ -31,6 +31,7 @@ import {
   deleteAccountCascade,
   upsertAccount,
   useTagsByTransaction,
+  useSubcategoryNames,
 } from '@/hooks/useAppData';
 import { useAccountBalanceHistory } from '@/hooks/useAccountBalanceHistory';
 import { TransactionRow } from '@/components/TransactionRow';
@@ -44,6 +45,7 @@ export default function AccountDetail() {
   const t = useT();
   const router = useRouter();
   const tagsByTx = useTagsByTransaction();
+  const subNames = useSubcategoryNames();
   const params = useLocalSearchParams<{ id: string }>();
   const id = typeof params.id === 'string' ? params.id : Array.isArray(params.id) ? params.id[0] : '';
   const accounts = useAccounts({ includeArchived: true });
@@ -361,6 +363,7 @@ export default function AccountDetail() {
                 t={tx}
                 currency={ac}
                 tags={tagsByTx.get(tx.id)}
+                subcategory={subNames.get(tx.subcategoryId ?? '')}
                 onPressMore={() =>
                   router.push({
                     pathname: '/add',

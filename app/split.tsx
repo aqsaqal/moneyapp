@@ -39,6 +39,7 @@ import {
   type CategoryWithMeta,
 } from '@/hooks/useAppData';
 import { NumpadInputSheet } from '@/components/NumpadInputSheet';
+import { SubcategoryChips } from '@/components/SubcategoryChips';
 import { AccountPicker } from '@/components/AccountPicker';
 import { NativeDatePicker } from '@/components/NativeDatePicker';
 import { Icon } from '@/components/Icon';
@@ -88,6 +89,8 @@ export default function SplitScreen() {
   const allTags = useTags();
   const [tagIds, setTagIds] = useState<string[]>(prefill?.tagIds ?? []);
   const [alloc, setAlloc] = useState<Record<string, number>>({});
+  // Chosen subcategory per category; optional.
+  const [subs, setSubs] = useState<Record<string, string | null>>({});
   const [exactFor, setExactFor] = useState<CategoryWithMeta | null>(null);
 
   // Categories ordered by what you actually spend on — last 90 days —
@@ -148,7 +151,7 @@ export default function SplitScreen() {
       for (const c of categories) {
         const v = alloc[c.id] ?? 0;
         if (v <= 0) continue;
-        addTransaction({ type: 'expense', amount: v, category: c.id, accountId: account.id, note: text, date: date.getTime(), eventId: event?.id ?? null, tagIds, receiptImagePath: prefill?.receiptImagePath ?? null });
+        addTransaction({ type: 'expense', amount: v, category: c.id, subcategoryId: subs[c.id] ?? null, accountId: account.id, note: text, date: date.getTime(), eventId: event?.id ?? null, tagIds, receiptImagePath: prefill?.receiptImagePath ?? null });
       }
     } catch (e) {
       Alert.alert(t('errorBoundary.title'), e instanceof Error ? e.message : String(e));
@@ -256,6 +259,8 @@ export default function SplitScreen() {
             onChange={(v) => setAmount(c.id, v)}
             onExact={() => setExactFor(c)}
             onRest={() => putRest(c.id)}
+            subcategoryId={subs[c.id] ?? null}
+            onSubcategory={(id) => setSubs((m) => ({ ...m, [c.id]: id }))}
           />
         ))}
         <View style={{ height: 96 }} />
@@ -318,6 +323,8 @@ function SplitRow({
   onChange,
   onExact,
   onRest,
+  subcategoryId,
+  onSubcategory,
 }: {
   category: CategoryWithMeta;
   amount: number;
@@ -329,6 +336,8 @@ function SplitRow({
   onChange: (v: number) => void;
   onExact: () => void;
   onRest: () => void;
+  subcategoryId: string | null;
+  onSubcategory: (id: string | null) => void;
 }) {
   const [width, setWidth] = useState(0);
   const onLayout = (e: LayoutChangeEvent) => setWidth(e.nativeEvent.layout.width);
@@ -372,6 +381,7 @@ function SplitRow({
           <View style={[styles.fill, { width: `${pct * 100}%`, backgroundColor: c.color }]} />
         </View>
       </GestureDetector>
+      {active && <SubcategoryChips categoryId={c.id} categoryName={c.name} color={c.color} value={subcategoryId} onChange={onSubcategory} />}
     </View>
   );
 }

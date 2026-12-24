@@ -13,4 +13,4 @@ export const FREE_PROFILE_LIMIT = 2;
 export const FREE_EVENT_LIMIT = 1;
 export const FREE_TAG_LIMIT = 3;
 
-export type ProFeature = 'themes' | 'events' | 'tags' | 'split' | 'pdf' | 'profiles' | 'widgets';
+export type ProFeature = 'themes' | 'events' | 'tags' | 'subcategories' | 'split' | 'pdf' | 'profiles' | 'widgets';

@@ -27,7 +27,7 @@ import {
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { theme, spacing, font, sizes, radii } from '@/constants/theme';
 import { useT } from '@/hooks/useT';
-import { useTransactions, useCategoriesWithMeta, useAccounts } from '@/hooks/useAppData';
+import { useTransactions, useCategoriesWithMeta, useAccounts, useSubcategoryNames } from '@/hooks/useAppData';
 import { catInfo } from '@/constants/categories';
 import { formatMoney, type CurrencyCode } from '@/constants/currency';
 import { convert } from '@/utils/fx';
@@ -53,7 +53,7 @@ export interface CategoriesAnalyticsProps {
   currency: CurrencyCode;
   /** When the user taps a category row, the parent should switch back
    *  to List view with this category prefilled. */
-  onSelectCategory: (categoryId: string) => void;
+  onSelectCategory: (categoryId: string, subcategoryId?: string) => void;
 }
 
 interface Row {
@@ -62,6 +62,8 @@ interface Row {
   icon: string;
   color: string;
   total: number;
+  /** Subcategories used in the period, largest first. */
+  subs: { id: string; name: string; total: number }[];
 }
 
 export function CategoriesAnalytics({
@@ -88,6 +90,7 @@ export function CategoriesAnalytics({
     limit: 10_000,
   });
   const categories = useCategoriesWithMeta();
+  const subNames = useSubcategoryNames();
   // `amount` is stored in the ACCOUNT's currency, so each row converts
   // from its account currency (archived included — historical rows
   // still need their wallet's currency). A row with no account match
@@ -107,6 +110,7 @@ export function CategoriesAnalytics({
   // matching Home / budgets / insights.
   const { rowsForType, otherTotal } = useMemo(() => {
     const sums = new Map<string, number>();
+    const subSums = new Map<string, Map<string, number>>();
     let other = 0;
     for (const x of txns) {
       if (x.type === 'transfer') continue;
@@ -116,6 +120,11 @@ export function CategoriesAnalytics({
       if (x.type === type) {
         const key = x.category ?? (type === 'expense' ? 'other' : 'other_in');
         sums.set(key, (sums.get(key) ?? 0) + inDisplay);
+        if (x.subcategoryId) {
+          const m = subSums.get(key) ?? new Map<string, number>();
+          m.set(x.subcategoryId, (m.get(x.subcategoryId) ?? 0) + inDisplay);
+          subSums.set(key, m);
+        }
       } else if (x.type === (type === 'expense' ? 'income' : 'expense')) {
         other += inDisplay;
       }
@@ -132,11 +141,14 @@ export function CategoriesAnalytics({
         icon: meta?.icon ?? info.icon,
         color: meta?.color ?? info.color,
         total,
+        subs: [...(subSums.get(catId) ?? [])]
+          .flatMap(([id, sum]) => (subNames.has(id) ? [{ id, name: subNames.get(id)!, total: sum }] : []))
+          .sort((a, b) => b.total - a.total),
       });
     }
     rows.sort((a, b) => b.total - a.total);
     return { rowsForType: rows, otherTotal: other };
-  }, [txns, type, categories, currency, accountCcy]);
+  }, [txns, type, categories, currency, accountCcy, subNames]);
 
   const total = rowsForType.reduce((s, r) => s + r.total, 0);
   const headlineColor = type === 'expense' ? theme.expense : theme.accent;
@@ -203,8 +215,8 @@ export function CategoriesAnalytics({
           {rowsForType.map((r) => {
             const pct = total > 0 ? (r.total / total) * 100 : 0;
             return (
+              <View key={r.categoryId}>
               <Pressable
-                key={r.categoryId}
                 onPress={() => onSelectCategory(r.categoryId)}
                 style={({ pressed }) => [styles.row, pressed && { opacity: 0.7 }]}
                 accessibilityRole="button"
@@ -228,6 +240,20 @@ export function CategoriesAnalytics({
                   />
                 </View>
               </Pressable>
+              {r.subs.map((s) => (
+                <Pressable
+                  key={s.id}
+                  onPress={() => onSelectCategory(r.categoryId, s.id)}
+                  style={({ pressed }) => [styles.subRow, pressed && { opacity: 0.7 }]}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${r.name}, ${s.name}, ${formatMoney(s.total, currency)}`}
+                >
+                  <Text style={styles.subName} numberOfLines={1}>{s.name}</Text>
+                  <Text style={styles.subAmount}>{formatMoney(s.total, currency)}</Text>
+                  <Text style={styles.rowPct}>{r.total > 0 ? ((s.total / r.total) * 100).toFixed(0) : 0}%</Text>
+                </Pressable>
+              ))}
+              </View>
             );
           })}
         </ScrollView>
@@ -324,6 +350,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  // Indented to the category's name (icon 32 + gap 10).
+  subRow: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 34, paddingRight: spacing.md, paddingLeft: spacing.md + 42 },
+  subName: { flex: 1, color: theme.text2, fontSize: sizes.sm, fontFamily: font.body },
+  subAmount: { color: theme.text2, fontSize: sizes.sm, fontFamily: font.body },
   rowName: { flex: 1, color: theme.text1, fontSize: sizes.md },
   rowAmount: { color: theme.text1, fontSize: sizes.sm, fontFamily: font.bodySemi },
   rowPct: { color: theme.text3, fontSize: sizes.xs, width: 40, textAlign: 'right' },

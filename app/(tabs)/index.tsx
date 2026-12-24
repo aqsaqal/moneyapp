@@ -41,6 +41,7 @@ import {
   useRecurringIncome,
   useMonthFlow,
   useTagsByTransaction,
+  useSubcategoryNames,
 } from '@/hooks/useAppData';
 import { useT } from '@/hooks/useT';
 import { getLocale } from '@/utils/i18n';
@@ -56,6 +57,7 @@ import { kv } from '@/utils/kv';
 export default function Home() {
   const router = useRouter();
   const tagsByTx = useTagsByTransaction();
+  const subNames = useSubcategoryNames();
   // Recent → "View all" — drop the user into Activity's LIST view
   // anchored to the current month (mirrors MonthGlance's handoff but
   // with view='list' since that section is the chronological feed).
@@ -354,6 +356,7 @@ export default function Home() {
                   accountIcon={accountMeta.get(tx.accountId ?? '')?.icon}
                   accountColor={accountMeta.get(tx.accountId ?? '')?.color}
                   tags={tagsByTx.get(tx.id)}
+                  subcategory={subNames.get(tx.subcategoryId ?? '')}
                   onPressMore={() =>
                     router.push({
                       pathname: '/add',

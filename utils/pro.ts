@@ -69,6 +69,7 @@ export function canUse(feature: ProFeature, n?: number): boolean {
   switch (feature) {
     case 'themes':
     case 'split':
+    case 'subcategories':
     case 'widgets':
       return false;
     case 'pdf':

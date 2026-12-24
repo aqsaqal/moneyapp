@@ -30,7 +30,7 @@ import {
   type NewTransaction,
   type PaidItem,
   type Recurring,
-  type Transaction, events, type SpendEvent, type NewSpendEvent, tags, type Tag } from '@/utils/db/schema';
+  type Transaction, events, type SpendEvent, type NewSpendEvent, tags, type Tag, subcategories, type Subcategory } from '@/utils/db/schema';
 import { monthKey } from '@/utils/format';
 import { seedIfEmpty } from '@/utils/db/seed';
 import { onProfileChange } from '@/utils/profiles';
@@ -220,6 +220,8 @@ export interface UseTransactionsOpts {
   eventId?: string | null;
   /** Only rows carrying this tag. */
   tagId?: string | null;
+  /** Only rows in this subcategory. */
+  subcategoryId?: string | null;
 }
 
 /** Default page size for transaction queries when no limit is passed.
@@ -254,12 +256,14 @@ export function useTransactions(opts: UseTransactionsOpts = {}): Transaction[] {
         like(transactions.note, s),
         like(transactions.category, s),
         sql`${transactions.id} IN (SELECT tt.transaction_id FROM transaction_tags tt JOIN tags g ON g.id = tt.tag_id WHERE g.name LIKE ${s})`,
+        sql`${transactions.subcategoryId} IN (SELECT id FROM subcategories WHERE name LIKE ${s})`,
       )!);
     }
     if (typeof opts.dateLte === 'number') clauses.push(lte(transactions.date, opts.dateLte));
     if (typeof opts.dateGt === 'number') clauses.push(gt(transactions.date, opts.dateGt));
     if (opts.eventId) clauses.push(eq(transactions.eventId, opts.eventId));
     if (opts.tagId) clauses.push(sql`${transactions.id} IN (SELECT transaction_id FROM transaction_tags WHERE tag_id = ${opts.tagId})`);
+    if (opts.subcategoryId) clauses.push(eq(transactions.subcategoryId, opts.subcategoryId));
     const where = clauses.length ? and(...clauses) : undefined;
     let q = db.select().from(transactions).where(where).orderBy(desc(transactions.date));
     // Always cap. The caller can override with an explicit limit; otherwise
@@ -268,7 +272,7 @@ export function useTransactions(opts: UseTransactionsOpts = {}): Transaction[] {
     q = q.limit(cap) as typeof q;
     return q.all();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [version, opts.monthKey, opts.category, opts.accountId, opts.type, opts.search, opts.halalStatus, opts.limit, opts.dateLte, opts.dateGt, opts.eventId, opts.tagId]);
+  }, [version, opts.monthKey, opts.category, opts.accountId, opts.type, opts.search, opts.halalStatus, opts.limit, opts.dateLte, opts.dateGt, opts.eventId, opts.tagId, opts.subcategoryId]);
 }
 
 export interface UseAccountsOpts {
@@ -825,6 +829,7 @@ export interface AddTxnInput {
   /** Events / trips: tag the row with an event (null = none). */
   eventId?: string | null;
   tagIds?: string[];
+  subcategoryId?: string | null;
 }
 
 /** Pre-flight checks. Throws AccountValidationError with `code='cash_negative'`
@@ -879,6 +884,7 @@ export function addTransaction(
     halalStatus: input.halalStatus ?? null,
     recurringId: input.recurringId ?? null,
     eventId: input.eventId ?? null,
+    subcategoryId: input.subcategoryId ?? null,
     receiptImagePath: input.receiptImagePath ?? null,
     asnaf: input.asnaf ?? null,
     originalAmount: input.originalAmount ?? null,
@@ -1035,6 +1041,10 @@ export function updateTransaction(id: string, patch: Partial<Transaction>): void
   const existing = db.select().from(transactions).where(eq(transactions.id, id)).get();
   if (!existing) return;
 
+  // A subcategory belongs to one category; it can't follow to another.
+  if (patch.category !== undefined && patch.category !== existing.category && patch.subcategoryId === undefined) {
+    patch = { ...patch, subcategoryId: null };
+  }
   const next = { ...existing, ...patch };
   if (
     patch.amount !== undefined || patch.type !== undefined ||
@@ -1427,6 +1437,60 @@ export function upsertEvent(e: NewSpendEvent): void {
 export function deleteEvent(id: string): void {
   getRawDB().runSync('UPDATE transactions SET event_id = NULL WHERE event_id = ?', [id]);
   getDB().delete(events).where(eq(events.id, id)).run();
+  bump();
+}
+
+// ---- Subcategories ----
+
+/** All of them, by name. One list for the app; callers filter by category. */
+export function useSubcategories(): Subcategory[] {
+  useVersion();
+  const db = getDB();
+  return useMemo(() => {
+    return db.select().from(subcategories).all().sort((a, b) => a.name.localeCompare(b.name));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [version]);
+}
+
+/** Subcategory id → name, for list rows. */
+export function useSubcategoryNames(): Map<string, string> {
+  const all = useSubcategories();
+  return useMemo(() => new Map(all.map((s) => [s.id, s.name])), [all]);
+}
+
+export function useSubcategoryCounts(): Map<string, number> {
+  useVersion();
+  return useMemo(() => {
+    const rows = getRawDB().getAllSync<{ id: string; n: number }>(
+      'SELECT subcategory_id AS id, COUNT(*) AS n FROM transactions WHERE subcategory_id IS NOT NULL GROUP BY subcategory_id',
+    );
+    return new Map(rows.map((r) => [r.id, r.n]));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [version]);
+}
+
+/** The category's subcategory with this name, ignoring case and outer spaces. */
+export function findSubcategoryByName(categoryId: string, name: string, exceptId?: string): Subcategory | undefined {
+  const key = name.trim().toLocaleLowerCase();
+  return getDB().select().from(subcategories).where(eq(subcategories.categoryId, categoryId)).all()
+    .find((s) => s.id !== exceptId && s.name.trim().toLocaleLowerCase() === key);
+}
+
+export function createSubcategory(categoryId: string, name: string): Subcategory {
+  const row: Subcategory = { id: newId(), categoryId, name: name.trim(), createdAt: Date.now() };
+  getDB().insert(subcategories).values(row).run();
+  bump();
+  return row;
+}
+
+export function renameSubcategory(id: string, name: string): void {
+  getDB().update(subcategories).set({ name: name.trim() }).where(eq(subcategories.id, id)).run();
+  bump();
+}
+
+/** Its entries stay in the category (trigger sub_deleted). */
+export function deleteSubcategory(id: string): void {
+  getDB().delete(subcategories).where(eq(subcategories.id, id)).run();
   bump();
 }
 

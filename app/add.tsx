@@ -33,8 +33,9 @@ import { PredictedStrip } from '@/components/PredictedStrip';
 import { ReceiptScanButton } from '@/components/ReceiptScanButton';
 import { PickerSheet } from '@/components/PickerSheet';
 import { FeatureSlots } from '@/features';
+import { SubcategoryChips } from '@/components/SubcategoryChips';
 import { TagChips } from '@/components/TagChips';
-import { useAccounts, addTransaction, linkRecurringPaid, updateTransaction, deleteTransaction, useTransactions, useCategoriesWithMeta, useMonthTotalsByCategory, AccountValidationError, useEvents, useTags, getTransactionTagIds, setTransactionTags, eventCoversDate, eventStatus } from '@/hooks/useAppData';
+import { useAccounts, addTransaction, linkRecurringPaid, updateTransaction, deleteTransaction, useTransactions, useCategoriesWithMeta, useMonthTotalsByCategory, AccountValidationError, useEvents, useSubcategories, useTags, getTransactionTagIds, setTransactionTags, eventCoversDate, eventStatus } from '@/hooks/useAppData';
 import { formatEventRange } from '@/components/EventSheet';
 import { CategoryPicker } from '@/components/CategoryPicker';
 import { AccountPicker } from '@/components/AccountPicker';
@@ -110,6 +111,7 @@ export default function AddScreen() {
       eventId?: string;
       /** Tags for a new entry; an edited one reads its own. */
       tagIds?: string[];
+      subcategoryId?: string;
     } | null;
   }, [params.prefill]);
 
@@ -162,6 +164,8 @@ export default function AddScreen() {
 
   // Allow user override of predicted cat / account. Prefill seeds them.
   const [catOverride, setCatOverride] = useState<string | null>(prefill?.category ?? null);
+  const [subPicked, setSubPicked] = useState<string | null>(prefill?.subcategoryId ?? null);
+  const subcategories = useSubcategories();
   const [accountOverride, setAccountOverride] = useState<string | null>(prefill?.accountId ?? null);
   // Multi-currency entry: when the user is spending in a currency different
   // from their account's currency, they enter the original currency's
@@ -269,6 +273,7 @@ export default function AddScreen() {
     setTagIds(tagsNow);
     if (tagsNow.length > 0) setTagsOpen(true);
     if (prefill.category != null) setCatOverride(prefill.category);
+    setSubPicked(prefill.subcategoryId ?? null);
     if (prefill.accountId != null) setAccountOverride(prefill.accountId);
     if (prefill.originalCurrency != null) {
       setEntryCurrency(prefill.originalCurrency as CurrencyCode);
@@ -314,6 +319,8 @@ export default function AddScreen() {
     ? predicted.accountId
     : lastOfMode?.accountId ?? predicted.accountId;
   const effectiveCat = mode === 'transfer' ? null : catOverride ?? fallbackCat;
+  // Belongs to one category, so changing the category drops it.
+  const subcategoryId = subcategories.some((s) => s.id === subPicked && s.categoryId === effectiveCat) ? subPicked : null;
   const effectiveAcct =
     accountOverride ?? fallbackAcct ?? accounts[0]?.id ?? 'cash';
 
@@ -608,6 +615,7 @@ export default function AddScreen() {
           accountId: fromAcct,
           toAccountId: toAcct,
           category: null,
+          subcategoryId: null,
           note: note || null,
           date: txDate.getTime(),
           originalAmount,
@@ -648,6 +656,7 @@ export default function AddScreen() {
           type: mode,
           amount: accountAmount,
           category: effectiveCat,
+          subcategoryId,
           accountId: effectiveAcct,
           toAccountId: null,
           note: note || null,
@@ -663,6 +672,7 @@ export default function AddScreen() {
             type: mode,
             amount: accountAmount,
             category: effectiveCat,
+            subcategoryId,
             accountId: effectiveAcct,
             note: note || null,
             date: txDate.getTime(),
@@ -723,6 +733,11 @@ export default function AddScreen() {
     }, 900);
   };
 
+  // Note, tags and subcategories each add a row; two or more need the tight
+  // spacing, or the numpad's last row leaves a phone's screen.
+  const extraRows = Number(noteOpen || !!note)
+    + Number(mode !== 'transfer' && tagsOpen)
+    + Number(subcategories.some((s) => s.categoryId === effectiveCat));
   const cats = mode === 'income' ? allIncomeCategories() : allExpenseCategories();
 
   return (
@@ -749,7 +764,7 @@ export default function AddScreen() {
         <View style={{ width: 24 }} />
       </View>
 
-      <ScrollView contentContainerStyle={[styles.scroll, (hasFromField || hasToField) && styles.scrollDual]} keyboardShouldPersistTaps="handled">
+      <ScrollView contentContainerStyle={[styles.scroll, (hasFromField || hasToField || extraRows > 1) && styles.scrollDual]} keyboardShouldPersistTaps="handled">
         {(() => {
           const dual = hasFromField || hasToField;
           const acctName = (id: string) => accounts.find((a) => a.id === id)?.name ?? '';
@@ -1028,6 +1043,7 @@ export default function AddScreen() {
               setAmount(amountText(tx.amount, effectiveEntryCurrency));
               setNote(tx.note ?? '');
               if (tx.category) setCatOverride(tx.category);
+              setSubPicked(null);
               if (tx.accountId !== effectiveAcct) resetFxOverrides();
               setAccountOverride(tx.accountId);
             }}
@@ -1165,6 +1181,13 @@ export default function AddScreen() {
             );
           })()
         )}
+
+        {effectiveCat && (() => {
+          const cat = categories.find((c) => c.id === effectiveCat);
+          return cat ? (
+            <SubcategoryChips key={cat.id} categoryId={cat.id} categoryName={cat.name} color={cat.color} value={subcategoryId} onChange={setSubPicked} />
+          ) : null;
+        })()}
 
         {/* Phase 10z: budget context line sits directly below From/To.
             Three states:

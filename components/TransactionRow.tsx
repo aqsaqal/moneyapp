@@ -44,9 +44,11 @@ export interface TransactionRowProps {
   accountColor?: string;
   /** The entry's tags (useTagsByTransaction, looked up once per list). */
   tags?: Tag[];
+  /** Name of the entry's subcategory, shown after the category. */
+  subcategory?: string;
 }
 
-function TransactionRowInner({ t, currency = 'USD', onPressMore, onRepeat, tag, accountLabel, fromCurrency, toCurrency, accountIcon, accountColor, tags }: TransactionRowProps) {
+function TransactionRowInner({ t, currency = 'USD', onPressMore, onRepeat, tag, accountLabel, fromCurrency, toCurrency, accountIcon, accountColor, tags, subcategory }: TransactionRowProps) {
   const [sheetOpen, setSheetOpen] = useState(false);
   const swipeRef = useRef<SwipeableMethods>(null);
   const closeSwipe = () => swipeRef.current?.close();
@@ -86,6 +88,7 @@ function TransactionRowInner({ t, currency = 'USD', onPressMore, onRepeat, tag, 
     sign = '-';
     amountColor = theme.text1;
   }
+  if (subcategory && t.type !== 'transfer') name = `${name} › ${subcategory}`;
   const note = t.note?.trim() || null;
 
   const confirmDelete = () => {

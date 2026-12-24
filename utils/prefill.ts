@@ -68,5 +68,6 @@ export function buildEditPrefill(tx: Transaction): string {
     originalCurrency: tx.originalCurrency ?? undefined,
     date: tx.date,
     eventId: tx.eventId ?? undefined,
+    subcategoryId: tx.subcategoryId ?? undefined,
   });
 }

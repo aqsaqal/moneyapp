@@ -32,6 +32,7 @@ import {
   eventStatus,
   eventDayCount,
   useTagsByTransaction,
+  useSubcategoryNames,
 } from '@/hooks/useAppData';
 import { TransactionRow } from '@/components/TransactionRow';
 import { EventSheet, formatEventRange, formatDay } from '@/components/EventSheet';
@@ -47,6 +48,7 @@ export default function EventDetail() {
   const t = useT();
   const router = useRouter();
   const tagsByTx = useTagsByTransaction();
+  const subNames = useSubcategoryNames();
   const params = useLocalSearchParams<{ id: string; review?: string }>();
   const id = typeof params.id === 'string' ? params.id : Array.isArray(params.id) ? params.id[0] : '';
   const currency = (kv.get('currency') ?? 'USD') as CurrencyCode;
@@ -236,6 +238,7 @@ export default function EventDetail() {
               accountIcon={accountMeta.get(tx.accountId ?? '')?.icon}
               accountColor={accountMeta.get(tx.accountId ?? '')?.color}
               tags={tagsByTx.get(tx.id)}
+              subcategory={subNames.get(tx.subcategoryId ?? '')}
               onPressMore={() => edit(tx)}
             />
           ))}

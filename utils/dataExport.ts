@@ -28,7 +28,7 @@ export type ExportFormat = 'json' | 'csv';
 /** JSON-export schema version. Bump when the on-disk shape changes.
  *  Import checks this for forward-compat — older payloads are upcast,
  *  newer ones are rejected with a clear error. */
-const EXPORT_SCHEMA_VERSION = 5; // v4: + events, transactions.event_id; v5: + tags, transaction_tags
+const EXPORT_SCHEMA_VERSION = 5; // v4: + events, transactions.event_id; v5: + tags, transaction_tags, subcategories
 
 /** Profile-scoped preferences that travel with the data. Without these a
  *  restore onto a fresh install lands KZT data under the USD default.
@@ -50,6 +50,7 @@ const BACKUP_TABLES = [
   'fx_history',
   'accounts',
   'custom_categories',
+  'subcategories',
   'events',
   'tags',
   'transactions',
@@ -82,7 +83,8 @@ export async function exportData(format: ExportFormat = 'json'): Promise<void> {
               t.note, t.date, t.recurring_id, t.halal_status, t.applied,
               (SELECT GROUP_CONCAT(g.name, '; ') FROM transaction_tags tt
                  JOIN tags g ON g.id = tt.tag_id
-                WHERE tt.transaction_id = t.id) AS tags
+                WHERE tt.transaction_id = t.id) AS tags,
+              (SELECT s.name FROM subcategories s WHERE s.id = t.subcategory_id) AS subcategory
          FROM transactions t
          LEFT JOIN accounts a ON a.id = t.account_id
          LEFT JOIN accounts b ON b.id = t.to_account_id
@@ -115,6 +117,7 @@ export async function exportData(format: ExportFormat = 'json'): Promise<void> {
       'halal_status',
       'applied',
       'tags',
+      'subcategory',
     ];
     const header = cols.join(',');
     const lines = rows.map((r) => cols.map((c) => csvEscape(r[c])).join(','));

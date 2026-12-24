@@ -43,6 +43,8 @@ import {
   useEvents,
   useTags,
   useTagsByTransaction,
+  useSubcategoryNames,
+  useSubcategories,
 } from '@/hooks/useAppData';
 import { convert as fxConvert } from '@/utils/fx';
 import { catInfo } from '@/constants/categories';
@@ -86,11 +88,16 @@ export default function Activity() {
 
   // ── Filters ──────────────────────────────────────────────────────
   const [filterCat, setFilterCat] = useState<string | null>(null);
+  // Only inside its own category: another category, or none, drops it.
+  const subcategories = useSubcategories();
+  const [subPicked, setFilterSub] = useState<string | null>(null);
+  const filterSub = subcategories.some((s) => s.id === subPicked && s.categoryId === filterCat) ? subPicked : null;
   const [filterEvent, setFilterEvent] = useState<string | null>(null);
   const [eventPickerOpen, setEventPickerOpen] = useState(false);
   const eventsList = useEvents({ includeArchived: true });
   const tagsList = useTags();
   const tagsByTx = useTagsByTransaction();
+  const subNames = useSubcategoryNames();
   const [tagPicked, setFilterTag] = useState<string | null>(null);
   const [tagPickerOpen, setTagPickerOpen] = useState(false);
   // A tag deleted or merged away in Settings stops filtering.
@@ -104,7 +111,7 @@ export default function Activity() {
   const [pageLimit, setPageLimit] = useState(200);
   const anyFilter = !!(filterCat || filterAccount || search || halalFilter || filterEvent || filterTag);
   const clearFilters = () => {
-    setFilterCat(null); setFilterAccount(null); setSearch(''); setSearchOpen(false); setHalalFilter(null); setFilterEvent(null); setFilterTag(null);
+    setFilterCat(null); setFilterAccount(null); setSearch(''); setSearchOpen(false); setHalalFilter(null); setFilterEvent(null); setFilterTag(null); setFilterSub(null);
   };
 
   // Deep link: flow://activity?view=categories opens the breakdown sheet.
@@ -146,6 +153,7 @@ export default function Activity() {
     halalStatus: halalFilter,
     eventId: filterEvent,
     tagId: filterTag,
+    subcategoryId: filterSub,
     dateLte: isFutureMonth ? undefined : endOfToday,
     limit: pageLimit,
   });
@@ -156,6 +164,7 @@ export default function Activity() {
     halalStatus: halalFilter,
     eventId: filterEvent,
     tagId: filterTag,
+    subcategoryId: filterSub,
     dateGt: endOfToday,
     limit: 100,
   });
@@ -261,6 +270,7 @@ export default function Activity() {
           note: tx.note ?? undefined,
           originalCurrency: tx.originalCurrency ?? undefined,
           tagIds: tagsByTx.get(tx.id)?.map((g) => g.id),
+          subcategoryId: tx.subcategoryId ?? undefined,
         }),
       },
     } as never);
@@ -343,7 +353,7 @@ export default function Activity() {
             label={`${c.name} ${c.kind === 'income' ? '+' : ''}${formatMoneyShort(c.total, currency)}`}
             active={filterCat === c.id}
             color={c.color}
-            onPress={() => setFilterCat(filterCat === c.id ? null : c.id)}
+            onPress={() => { setFilterCat(filterCat === c.id ? null : c.id); setFilterSub(null); }}
           />
         ))}
         {filterCat && !usedCategories.some((c) => c.id === filterCat) && (
@@ -370,6 +380,14 @@ export default function Activity() {
           <Chip label={t('activity.filter.clear')} active={false} icon="close" onPress={clearFilters} />
         )}
       </ScrollView>
+      {/* The chosen category's subcategories, as a second row. */}
+      {filterCat && subcategories.some((s) => s.categoryId === filterCat) && (
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow} keyboardShouldPersistTaps="handled">
+          {subcategories.filter((s) => s.categoryId === filterCat).map((s) => (
+            <Chip key={s.id} label={s.name} active={filterSub === s.id} color={catInfo(filterCat).color} onPress={() => setFilterSub(filterSub === s.id ? null : s.id)} />
+          ))}
+        </ScrollView>
+      )}
       {(searchOpen || !!search) && (
         <SearchBar value={search} onChange={setSearch} placeholder={t('activity.searchPlaceholder')} />
       )}
@@ -427,6 +445,7 @@ export default function Activity() {
               accountColor={accountMeta.get(tx.accountId ?? '')?.color}
               tag={section.scheduled ? { text: t('activity.scheduled'), color: '#F59E0B' } : undefined}
               tags={tagsByTx.get(tx.id)}
+              subcategory={subNames.get(tx.subcategoryId ?? '')}
               onPressMore={() => edit(tx)}
               onRepeat={() => repeat(tx)}
             />
@@ -463,7 +482,7 @@ export default function Activity() {
             onPickPeriod={() => { setBreakdownOpen(false); setMonthPickerOpen(true); }}
             accountId={filterAccount}
             currency={currency}
-            onSelectCategory={(id) => { setFilterCat(id); setBreakdownOpen(false); }}
+            onSelectCategory={(id, sub) => { setFilterCat(id); setFilterSub(sub ?? null); setBreakdownOpen(false); }}
           />
         </SafeAreaView>
       </Modal>

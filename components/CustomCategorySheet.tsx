@@ -24,6 +24,7 @@ import { theme, spacing, font, sizes, radii } from '@/constants/theme';
 import {
   setCategoryMeta,
   categoryTxnCount,
+  useSubcategories,
   type CategoryWithMeta,
 } from '@/hooks/useAppData';
 import { useT } from '@/hooks/useT';
@@ -33,6 +34,10 @@ import { CurrencyPickerSheet } from '@/components/CurrencyPickerSheet';
 import { NumpadInputSheet } from '@/components/NumpadInputSheet';
 import { kv } from '@/utils/kv';
 import type { CurrencyCode } from '@/constants/currency';
+import { SubcategorySheet } from '@/components/SubcategorySheet';
+import { useRouter } from 'expo-router';
+import { canUse } from '@/utils/pro';
+import type { Subcategory } from '@/utils/db/schema';
 import { closeOrDismissKeyboard } from '@/utils/keyboard';
 
 const PALETTE = [
@@ -87,6 +92,16 @@ export function CustomCategorySheet({ visible, category, onClose }: CustomCatego
   const [pinned, setPinned] = useState<boolean>(category?.isPinned ?? false);
   const [archived, setArchived] = useState<boolean>(category?.archived ?? false);
   const [currencyPicker, setCurrencyPicker] = useState(false);
+  const router = useRouter();
+  const subs = useSubcategories().filter((s) => s.categoryId === category?.id);
+  // undefined = closed, null = new one.
+  const [subEditing, setSubEditing] = useState<Subcategory | null | undefined>(undefined);
+  const addSub = () => {
+    if (canUse('subcategories')) { setSubEditing(null); return; }
+    // The paywall is a screen; it can't open over this window.
+    onClose();
+    router.push('/paywall?feature=subcategories' as never);
+  };
 
   useEffect(() => {
     if (!visible) return;
@@ -220,6 +235,27 @@ export function CustomCategorySheet({ visible, category, onClose }: CustomCatego
               ))}
             </View>
           </View>
+
+          {/* Saved at once, apart from the fields around it. A new category
+              gets them after its first save. */}
+          {category && category.id !== 'adjustment' && (
+            <View style={styles.field}>
+              <Text style={styles.fieldLabel}>{t('subcat.title')}</Text>
+              <View style={styles.subRow}>
+                {subs.map((s) => (
+                  <Pressable key={s.id} onPress={() => setSubEditing(s)} style={styles.subChip} accessibilityRole="button" accessibilityLabel={`${s.name}, ${t('common.edit')}`}>
+                    <Text style={styles.subText} numberOfLines={1}>{s.name}</Text>
+                    <MaterialCommunityIcons name="pencil-outline" size={13} color={theme.text3} />
+                  </Pressable>
+                ))}
+                <Pressable onPress={addSub} style={[styles.subChip, { borderStyle: 'dashed' }]} accessibilityRole="button" accessibilityLabel={t('subcat.new')}>
+                  <MaterialCommunityIcons name="plus" size={14} color={theme.accent} />
+                  <Text style={[styles.subText, { color: theme.accent }]}>{t('subcat.new')}</Text>
+                </Pressable>
+              </View>
+              <Text style={styles.fieldHint}>{t('subcat.hint')}</Text>
+            </View>
+          )}
 
           <View style={styles.field}>
             <Text style={styles.fieldLabel}>{t('category.field.budget')}</Text>
@@ -376,6 +412,15 @@ export function CustomCategorySheet({ visible, category, onClose }: CustomCatego
           />
         </ScrollView>
 
+        {category && (
+          <SubcategorySheet
+            visible={subEditing !== undefined}
+            categoryId={category.id}
+            categoryName={category.name}
+            sub={subEditing ?? undefined}
+            onClose={() => setSubEditing(undefined)}
+          />
+        )}
         <NumpadInputSheet
           visible={budgetNumpadOpen}
           title={t('category.field.budget')}
@@ -444,6 +489,12 @@ const styles = StyleSheet.create({
     backgroundColor: theme.bg2,
   },
   currencyChipText: { color: theme.text1, fontSize: 13, fontFamily: font.bodySemi },
+  subRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  subChip: {
+    minHeight: 38, maxWidth: '100%', flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12,
+    borderRadius: radii.pill, borderWidth: 1, borderColor: theme.border, backgroundColor: theme.bg2,
+  },
+  subText: { flexShrink: 1, color: theme.text1, fontSize: sizes.sm, fontFamily: font.bodySemi },
   typeRow: { flexDirection: 'row', gap: 8 },
   typeChip: {
     flex: 1,

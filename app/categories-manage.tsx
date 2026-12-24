@@ -26,6 +26,7 @@ import { theme, spacing, font, sizes, radii } from '@/constants/theme';
 import {
   useCategoriesWithMeta,
   reorderCategories,
+  useSubcategories,
   type CategoryWithMeta,
 } from '@/hooks/useAppData';
 import { CustomCategorySheet } from '@/components/CustomCategorySheet';
@@ -83,13 +84,15 @@ export default function CategoriesManageScreen() {
     );
   };
 
+  const subs = useSubcategories();
   const hintFor = (c: CategoryWithMeta) => {
     const budgetLabel = c.monthlyBudget != null
       ? `${c.monthlyBudget.toFixed(0)} ${c.budgetCurrency ?? ''}`.trim()
       : c.type === 'income' ? t('categories.type.income')
         : c.type === 'both' ? t('categories.type.both')
         : t('categories.type.expense');
-    return (c.isSystem ? `🔒 ${t('categories.system')} · ` : '') + budgetLabel;
+    return (c.isSystem ? `🔒 ${t('categories.system')} · ` : '') + budgetLabel
+      + subs.filter((s) => s.categoryId === c.id).map((s, i) => (i === 0 ? ' · ' : ', ') + s.name).join('');
   };
 
   const switchTab = (next: Tab) => {

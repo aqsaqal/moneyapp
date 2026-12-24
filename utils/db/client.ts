@@ -171,6 +171,14 @@ function createTables(db: SQLite.SQLiteDatabase) {
     CREATE TRIGGER IF NOT EXISTS tt_tag_deleted AFTER DELETE ON tags
     BEGIN DELETE FROM transaction_tags WHERE tag_id = OLD.id; END;
 
+    -- Subcategories: one level under a category (seeded or custom id).
+    CREATE TABLE IF NOT EXISTS subcategories (
+      id TEXT PRIMARY KEY NOT NULL,
+      category_id TEXT NOT NULL,
+      name TEXT NOT NULL,
+      created_at INTEGER NOT NULL
+    );
+
     -- Phase 10o: liability tracker — debts with APR + min payment.
     CREATE TABLE IF NOT EXISTS debts (
       id TEXT PRIMARY KEY NOT NULL,
@@ -279,6 +287,14 @@ function createTables(db: SQLite.SQLiteDatabase) {
     if (!cols.some((c) => c.name === 'event_id')) {
       db.execSync(`ALTER TABLE transactions ADD COLUMN event_id TEXT;`);
     }
+    if (!cols.some((c) => c.name === 'subcategory_id')) {
+      db.execSync(`ALTER TABLE transactions ADD COLUMN subcategory_id TEXT;`);
+    }
+    // Entries of a deleted subcategory stay in the category itself.
+    db.execSync(`
+      CREATE TRIGGER IF NOT EXISTS sub_deleted AFTER DELETE ON subcategories
+      BEGIN UPDATE transactions SET subcategory_id = NULL WHERE subcategory_id = OLD.id; END;
+    `);
   } catch {
     /* swallow — fresh DB will already have the column from CREATE TABLE if we add it there in a future major. */
   }
