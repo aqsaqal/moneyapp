@@ -336,9 +336,20 @@ above are done and wait for these):
 - Tags, global across categories: 3 free, unlimited with Pro. Created,
   renamed, merged and deleted in one place; a quick row on the add
   screen; chips in Activity's rows and filter bar.
+  Built 2026-12-25: `tags` and `transaction_tags` tables, a # button and
+  tag row on the add screen, carried into Split and "repeat", shown on
+  every entry row, found by search, filter in Activity, Settings → Tags,
+  a tags column in the CSV. Backup format is now version 5: a 1.4 app
+  refuses a 1.5 backup and says it is too new.
+  - Seen working: iOS simulator: add row, Activity rows and filter,
+    Split, Settings page, edit sheet, paywall; create, merge and backup
+    restore run by a script.
+  - Not checked: by finger, on Android: making a tag from the add screen,
+    editing an entry's tags, rename onto an existing name, delete, the
+    fourth tag without Pro, search by tag, CSV.
 - Tags and subcategories that already exist stay visible without Pro
   (for example after restoring a backup). Both go into the backup file.
-- Neither is started.
+- Subcategories are not started.
 
 ## After that — 1.6
 

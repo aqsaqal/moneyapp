@@ -215,6 +215,16 @@ export const events = sqliteTable('events', {
   createdAt: integer('created_at').notNull(),
 });
 
+// Tags: free labels across categories. Links live in transaction_tags and
+// are removed by triggers when the entry or the tag goes (see client.ts).
+export const tags = sqliteTable('tags', {
+  id: text('id').primaryKey(),
+  name: text('name').notNull(),
+  color: text('color').notNull(),
+  createdAt: integer('created_at').notNull(),
+});
+export type Tag = typeof tags.$inferSelect;
+
 export const budgets = sqliteTable('budgets', {
   id: text('id').primaryKey(),
   category: text('category').notNull(),

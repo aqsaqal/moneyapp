@@ -14,7 +14,7 @@ import { deleteTransaction } from '@/hooks/useAppData';
 import { dayStr } from '@/utils/format';
 import { convert } from '@/utils/fx';
 import { t as i18nT } from '@/utils/i18n';
-import type { Transaction } from '@/utils/db/schema';
+import type { Tag, Transaction } from '@/utils/db/schema';
 
 export interface TransactionRowProps {
   t: Transaction;
@@ -42,9 +42,11 @@ export interface TransactionRowProps {
    *  the FROM-side account (the debit, the "where the money came from"). */
   accountIcon?: string;
   accountColor?: string;
+  /** The entry's tags (useTagsByTransaction, looked up once per list). */
+  tags?: Tag[];
 }
 
-function TransactionRowInner({ t, currency = 'USD', onPressMore, onRepeat, tag, accountLabel, fromCurrency, toCurrency, accountIcon, accountColor }: TransactionRowProps) {
+function TransactionRowInner({ t, currency = 'USD', onPressMore, onRepeat, tag, accountLabel, fromCurrency, toCurrency, accountIcon, accountColor, tags }: TransactionRowProps) {
   const [sheetOpen, setSheetOpen] = useState(false);
   // `t.amount` is stored in the ACCOUNT's currency (balance math), not the
   // app's display currency. Non-transfer rows must format with the account
@@ -130,6 +132,7 @@ function TransactionRowInner({ t, currency = 'USD', onPressMore, onRepeat, tag, 
       ? `transfer ${formatMoney(t.amount, rowCcy)}`
       : `${t.type === 'income' ? 'received' : 'spent'} ${formatMoney(t.amount, rowCcy)}`,
     dayStr(t.date),
+    tags?.map((g) => g.name).join(', ') ?? '',
     t.halalStatus && t.halalStatus !== 'unspecified' ? `marked ${t.halalStatus}` : '',
   ].filter(Boolean).join(', ');
 
@@ -173,6 +176,13 @@ function TransactionRowInner({ t, currency = 'USD', onPressMore, onRepeat, tag, 
             )}
             {note && (
               <Text style={styles.note} numberOfLines={1}>{note}</Text>
+            )}
+            {!!tags?.length && (
+              <Text style={styles.tags} numberOfLines={1}>
+                {tags.map((g, i) => (
+                  <Text key={g.id} style={{ color: g.color }}>{i > 0 ? '  ' : ''}#{g.name}</Text>
+                ))}
+              </Text>
             )}
             {/* Halal badge — islamic only. The require() and the file
                 it loads both live behind APP_FLAVOR so the badge's
@@ -331,6 +341,7 @@ const styles = StyleSheet.create({
     fontFamily: font.body,
     marginTop: 2,
   },
+  tags: { fontSize: sizes.xs, fontFamily: font.bodySemi, marginTop: 2 },
   tag: {
     fontSize: 10,
     fontFamily: font.bodySemi,

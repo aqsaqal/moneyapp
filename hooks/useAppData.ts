@@ -30,7 +30,7 @@ import {
   type NewTransaction,
   type PaidItem,
   type Recurring,
-  type Transaction, events, type SpendEvent, type NewSpendEvent } from '@/utils/db/schema';
+  type Transaction, events, type SpendEvent, type NewSpendEvent, tags, type Tag } from '@/utils/db/schema';
 import { monthKey } from '@/utils/format';
 import { seedIfEmpty } from '@/utils/db/seed';
 import { onProfileChange } from '@/utils/profiles';
@@ -218,6 +218,8 @@ export interface UseTransactionsOpts {
   dateGt?: number;
   /** Only rows tagged with this event. */
   eventId?: string | null;
+  /** Only rows carrying this tag. */
+  tagId?: string | null;
 }
 
 /** Default page size for transaction queries when no limit is passed.
@@ -248,11 +250,16 @@ export function useTransactions(opts: UseTransactionsOpts = {}): Transaction[] {
     if (opts.halalStatus) clauses.push(eq(transactions.halalStatus, opts.halalStatus));
     if (opts.search) {
       const s = `%${opts.search}%`;
-      clauses.push(or(like(transactions.note, s), like(transactions.category, s))!);
+      clauses.push(or(
+        like(transactions.note, s),
+        like(transactions.category, s),
+        sql`${transactions.id} IN (SELECT tt.transaction_id FROM transaction_tags tt JOIN tags g ON g.id = tt.tag_id WHERE g.name LIKE ${s})`,
+      )!);
     }
     if (typeof opts.dateLte === 'number') clauses.push(lte(transactions.date, opts.dateLte));
     if (typeof opts.dateGt === 'number') clauses.push(gt(transactions.date, opts.dateGt));
     if (opts.eventId) clauses.push(eq(transactions.eventId, opts.eventId));
+    if (opts.tagId) clauses.push(sql`${transactions.id} IN (SELECT transaction_id FROM transaction_tags WHERE tag_id = ${opts.tagId})`);
     const where = clauses.length ? and(...clauses) : undefined;
     let q = db.select().from(transactions).where(where).orderBy(desc(transactions.date));
     // Always cap. The caller can override with an explicit limit; otherwise
@@ -261,7 +268,7 @@ export function useTransactions(opts: UseTransactionsOpts = {}): Transaction[] {
     q = q.limit(cap) as typeof q;
     return q.all();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [version, opts.monthKey, opts.category, opts.accountId, opts.type, opts.search, opts.halalStatus, opts.limit, opts.dateLte, opts.dateGt, opts.eventId]);
+  }, [version, opts.monthKey, opts.category, opts.accountId, opts.type, opts.search, opts.halalStatus, opts.limit, opts.dateLte, opts.dateGt, opts.eventId, opts.tagId]);
 }
 
 export interface UseAccountsOpts {
@@ -817,6 +824,7 @@ export interface AddTxnInput {
   toAmount?: number | null;
   /** Events / trips: tag the row with an event (null = none). */
   eventId?: string | null;
+  tagIds?: string[];
 }
 
 /** Pre-flight checks. Throws AccountValidationError with `code='cash_negative'`
@@ -883,6 +891,7 @@ export function addTransaction(
   };
   raw.withTransactionSync(() => {
     db.insert(transactions).values(row).run();
+    if (input.tagIds?.length) writeTagLinks(id, input.tagIds);
     if (isFuture) {
       // Scheduled — don't touch account balances yet. Editing or
       // deletion before the date is a no-op on balances; once the
@@ -1418,6 +1427,113 @@ export function upsertEvent(e: NewSpendEvent): void {
 export function deleteEvent(id: string): void {
   getRawDB().runSync('UPDATE transactions SET event_id = NULL WHERE event_id = ?', [id]);
   getDB().delete(events).where(eq(events.id, id)).run();
+  bump();
+}
+
+// ---- Tags ----
+
+export function useTags(): Tag[] {
+  useVersion();
+  const db = getDB();
+  return useMemo(() => {
+    return db.select().from(tags).all().sort((a, b) => a.name.localeCompare(b.name));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [version]);
+}
+
+/** How many entries carry each tag. */
+export function useTagCounts(): Map<string, number> {
+  useVersion();
+  return useMemo(() => {
+    const rows = getRawDB().getAllSync<{ tag_id: string; n: number }>(
+      'SELECT tag_id, COUNT(*) AS n FROM transaction_tags GROUP BY tag_id',
+    );
+    return new Map(rows.map((r) => [r.tag_id, r.n]));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [version]);
+}
+
+/** Tags per entry, for list rows. One query for the whole list; the arrays
+ *  keep their identity until something changes, so memoized rows hold. */
+export function useTagsByTransaction(): Map<string, Tag[]> {
+  const all = useTags();
+  return useMemo(() => {
+    const byId = new Map(all.map((g) => [g.id, g]));
+    const out = new Map<string, Tag[]>();
+    if (byId.size === 0) return out;
+    const rows = getRawDB().getAllSync<{ transaction_id: string; tag_id: string }>(
+      'SELECT transaction_id, tag_id FROM transaction_tags',
+    );
+    for (const r of rows) {
+      const g = byId.get(r.tag_id);
+      if (!g) continue;
+      const list = out.get(r.transaction_id);
+      if (list) list.push(g);
+      else out.set(r.transaction_id, [g]);
+    }
+    return out;
+  }, [all]);
+}
+
+export function getTransactionTagIds(txId: string): string[] {
+  return getRawDB()
+    .getAllSync<{ tag_id: string }>('SELECT tag_id FROM transaction_tags WHERE transaction_id = ?', [txId])
+    .map((r) => r.tag_id);
+}
+
+/** Replaces an entry's tags. No bump: callers do that. */
+function writeTagLinks(txId: string, tagIds: string[]): void {
+  const raw = getRawDB();
+  raw.runSync('DELETE FROM transaction_tags WHERE transaction_id = ?', [txId]);
+  for (const id of tagIds) {
+    raw.runSync('INSERT OR IGNORE INTO transaction_tags (transaction_id, tag_id) VALUES (?, ?)', [txId, id]);
+  }
+}
+
+export function setTransactionTags(txId: string, tagIds: string[]): void {
+  getRawDB().withTransactionSync(() => writeTagLinks(txId, tagIds));
+  bump();
+}
+
+/** The tag with this name, ignoring case and outer spaces. */
+export function findTagByName(name: string, exceptId?: string): Tag | undefined {
+  const key = name.trim().toLocaleLowerCase();
+  return getDB().select().from(tags).all().find((g) => g.id !== exceptId && g.name.trim().toLocaleLowerCase() === key);
+}
+
+export function countTags(): number {
+  return getDB().select().from(tags).all().length;
+}
+
+export function createTag(name: string, color: string): Tag {
+  const row: Tag = { id: newId(), name: name.trim(), color, createdAt: Date.now() };
+  getDB().insert(tags).values(row).run();
+  bump();
+  return row;
+}
+
+export function updateTag(id: string, patch: { name?: string; color?: string }): void {
+  getDB().update(tags).set(patch).where(eq(tags.id, id)).run();
+  bump();
+}
+
+/** Entries stay; they only lose the tag (trigger tt_tag_deleted). */
+export function deleteTag(id: string): void {
+  getDB().delete(tags).where(eq(tags.id, id)).run();
+  bump();
+}
+
+/** Every entry tagged `fromId` becomes tagged `intoId`; `fromId` is removed. */
+export function mergeTag(fromId: string, intoId: string): void {
+  if (fromId === intoId) return;
+  const raw = getRawDB();
+  raw.withTransactionSync(() => {
+    raw.runSync(
+      'INSERT OR IGNORE INTO transaction_tags (transaction_id, tag_id) SELECT transaction_id, ? FROM transaction_tags WHERE tag_id = ?',
+      [intoId, fromId],
+    );
+    raw.runSync('DELETE FROM tags WHERE id = ?', [fromId]);
+  });
   bump();
 }
 

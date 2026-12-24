@@ -41,6 +41,8 @@ import {
   useAccounts,
   useCategoriesWithMeta,
   useEvents,
+  useTags,
+  useTagsByTransaction,
 } from '@/hooks/useAppData';
 import { convert as fxConvert } from '@/utils/fx';
 import { catInfo } from '@/constants/categories';
@@ -87,6 +89,12 @@ export default function Activity() {
   const [filterEvent, setFilterEvent] = useState<string | null>(null);
   const [eventPickerOpen, setEventPickerOpen] = useState(false);
   const eventsList = useEvents({ includeArchived: true });
+  const tagsList = useTags();
+  const tagsByTx = useTagsByTransaction();
+  const [tagPicked, setFilterTag] = useState<string | null>(null);
+  const [tagPickerOpen, setTagPickerOpen] = useState(false);
+  // A tag deleted or merged away in Settings stops filtering.
+  const filterTag = tagsList.some((g) => g.id === tagPicked) ? tagPicked : null;
   const [filterAccount, setFilterAccount] = useState<string | null>(null);
   const [search, setSearch] = useState('');
   const [searchOpen, setSearchOpen] = useState(false);
@@ -94,13 +102,13 @@ export default function Activity() {
   const [accountPickerOpen, setAccountPickerOpen] = useState(false);
   const [breakdownOpen, setBreakdownOpen] = useState(false);
   const [pageLimit, setPageLimit] = useState(200);
-  const anyFilter = !!(filterCat || filterAccount || search || halalFilter || filterEvent);
+  const anyFilter = !!(filterCat || filterAccount || search || halalFilter || filterEvent || filterTag);
   const clearFilters = () => {
-    setFilterCat(null); setFilterAccount(null); setSearch(''); setSearchOpen(false); setHalalFilter(null); setFilterEvent(null);
+    setFilterCat(null); setFilterAccount(null); setSearch(''); setSearchOpen(false); setHalalFilter(null); setFilterEvent(null); setFilterTag(null);
   };
 
   // Deep link: flow://activity?view=categories opens the breakdown sheet.
-  const params = useLocalSearchParams<{ view?: string; event?: string }>();
+  const params = useLocalSearchParams<{ view?: string; event?: string; tag?: string }>();
   React.useEffect(() => {
     if (params.view === 'categories') setBreakdownOpen(true);
     else if (params.view === 'list') setBreakdownOpen(false);
@@ -109,6 +117,9 @@ export default function Activity() {
   React.useEffect(() => {
     if (typeof params.event === 'string') setFilterEvent(params.event || null);
   }, [params.event]);
+  React.useEffect(() => {
+    if (typeof params.tag === 'string') setFilterTag(params.tag || null);
+  }, [params.tag]);
   // Home / Insights hand off a month (and formerly a view) via kv.
   useFocusEffect(useCallback(() => {
     const jump = kv.get('activityJumpToMonth');
@@ -134,6 +145,7 @@ export default function Activity() {
     search: search || undefined,
     halalStatus: halalFilter,
     eventId: filterEvent,
+    tagId: filterTag,
     dateLte: isFutureMonth ? undefined : endOfToday,
     limit: pageLimit,
   });
@@ -143,6 +155,7 @@ export default function Activity() {
     search: search || undefined,
     halalStatus: halalFilter,
     eventId: filterEvent,
+    tagId: filterTag,
     dateGt: endOfToday,
     limit: 100,
   });
@@ -247,6 +260,7 @@ export default function Activity() {
           toAccountId: tx.toAccountId ?? undefined,
           note: tx.note ?? undefined,
           originalCurrency: tx.originalCurrency ?? undefined,
+          tagIds: tagsByTx.get(tx.id)?.map((g) => g.id),
         }),
       },
     } as never);
@@ -260,6 +274,11 @@ export default function Activity() {
       if (e.translationX < -60) stepMonth(1);
       else if (e.translationX > 60) stepMonth(-1);
     });
+
+  const activeTag = tagsList.find((g) => g.id === filterTag);
+  const tagChip = tagsList.length > 0 && (
+    <Chip label={activeTag?.name ?? t('tags.title')} active={!!activeTag} color={activeTag?.color} icon="pound" onPress={() => setTagPickerOpen(true)} />
+  );
 
   const Header = (
     <View style={styles.headerBlock}>
@@ -311,10 +330,13 @@ export default function Activity() {
       </GestureDetector>
 
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow} keyboardShouldPersistTaps="handled">
-        <Chip label={t('activity.allChip')} active={!filterCat} onPress={() => setFilterCat(null)} />
+        <Chip label={t('activity.allChip')} active={!anyFilter} onPress={clearFilters} />
         {/* Search is an action, not a filter value — it sits by All as an
             icon-only chip and stays lit while a search is active. */}
         <Chip iconOnly label={t('activity.search')} active={searchOpen || !!search} icon="magnify" onPress={() => setSearchOpen((v) => !v)} />
+        {/* A chosen tag moves next to All, or nothing on screen says the
+            list is filtered. */}
+        {filterTag && tagChip}
         {usedCategories.map((c) => (
           <Chip
             key={`${c.kind}-${c.id}`}
@@ -342,6 +364,7 @@ export default function Activity() {
             onPress={() => setEventPickerOpen(true)}
           />
         )}
+        {!filterTag && tagChip}
         <FeatureSlots.HistoryFilterExtras value={halalFilter} onChange={setHalalFilter} />
         {anyFilter && (
           <Chip label={t('activity.filter.clear')} active={false} icon="close" onPress={clearFilters} />
@@ -403,6 +426,7 @@ export default function Activity() {
               accountIcon={accountMeta.get(tx.accountId ?? '')?.icon}
               accountColor={accountMeta.get(tx.accountId ?? '')?.color}
               tag={section.scheduled ? { text: t('activity.scheduled'), color: '#F59E0B' } : undefined}
+              tags={tagsByTx.get(tx.id)}
               onPressMore={() => edit(tx)}
               onRepeat={() => repeat(tx)}
             />
@@ -476,6 +500,17 @@ export default function Activity() {
         ]}
         onPick={(id) => setFilterEvent(id || null)}
         onClose={() => setEventPickerOpen(false)}
+      />
+      <PickerSheet
+        visible={tagPickerOpen}
+        title={t('tags.title')}
+        selected={filterTag ?? ''}
+        options={[
+          { value: '', label: t('activity.filter.allTags'), icon: 'pound' },
+          ...tagsList.map<PickerOption<string>>((g) => ({ value: g.id, label: g.name, icon: 'pound', iconColor: g.color })),
+        ]}
+        onPick={(id) => setFilterTag(id || null)}
+        onClose={() => setTagPickerOpen(false)}
       />
     </SafeAreaView>
   );

@@ -305,6 +305,7 @@ export default function RootLayout() {
               <Stack.Screen name="category-grid" options={{ presentation: 'modal', animation: 'fade', animationDuration: 1 }} />
               {/* Full screen, not a sheet: on iOS a sheet follows a downward
                   drag, so moving a category moved the whole page. */}
+              <Stack.Screen name="tags-manage" options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom', animationDuration: 75 }} />
               <Stack.Screen name="categories-manage" options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom', animationDuration: 75 }} />
               <Stack.Screen name="onboarding" options={{ presentation: 'fullScreenModal' }} />
             </Stack>

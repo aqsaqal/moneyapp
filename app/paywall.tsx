@@ -1,5 +1,5 @@
 // Paywall — the one place Pro is bought or restored. Opened with
-// /paywall?feature=<themes|events|split|pdf|profiles> from a gate, which
+// /paywall?feature=<themes|events|tags|split|pdf|profiles> from a gate, which
 // highlights that row.
 
 import React, { useEffect, useState } from 'react';
@@ -19,6 +19,7 @@ type Icon = React.ComponentProps<typeof MaterialCommunityIcons>['name'];
 const FEATURES: { key: ProFeature | 'future'; icon: Icon }[] = [
   { key: 'themes', icon: 'palette-swatch-outline' },
   { key: 'events', icon: 'airplane' },
+  { key: 'tags', icon: 'pound' },
   { key: 'split', icon: 'call-split' },
   { key: 'pdf', icon: 'file-pdf-box' },
   { key: 'profiles', icon: 'account-multiple-outline' },

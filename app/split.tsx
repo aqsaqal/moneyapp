@@ -35,6 +35,7 @@ import {
   useCategorySpendSince,
   addTransaction,
   useEvents,
+  useTags,
   type CategoryWithMeta,
 } from '@/hooks/useAppData';
 import { NumpadInputSheet } from '@/components/NumpadInputSheet';
@@ -61,7 +62,7 @@ export default function SplitScreen() {
     if (typeof params.prefill !== 'string') return null;
     return decodePrefill(params.prefill) as {
       amount?: number; accountId?: string; date?: number; note?: string;
-      eventId?: string; receiptImagePath?: string;
+      eventId?: string; tagIds?: string[]; receiptImagePath?: string;
     } | null;
   }, [params.prefill]);
 
@@ -84,6 +85,8 @@ export default function SplitScreen() {
   const events = useEvents();
   const [eventId, setEventId] = useState<string | null>(prefill?.eventId ?? null);
   const event = events.find((e) => e.id === eventId) ?? null;
+  const allTags = useTags();
+  const [tagIds, setTagIds] = useState<string[]>(prefill?.tagIds ?? []);
   const [alloc, setAlloc] = useState<Record<string, number>>({});
   const [exactFor, setExactFor] = useState<CategoryWithMeta | null>(null);
 
@@ -145,7 +148,7 @@ export default function SplitScreen() {
       for (const c of categories) {
         const v = alloc[c.id] ?? 0;
         if (v <= 0) continue;
-        addTransaction({ type: 'expense', amount: v, category: c.id, accountId: account.id, note: text, date: date.getTime(), eventId: event?.id ?? null, receiptImagePath: prefill?.receiptImagePath ?? null });
+        addTransaction({ type: 'expense', amount: v, category: c.id, accountId: account.id, note: text, date: date.getTime(), eventId: event?.id ?? null, tagIds, receiptImagePath: prefill?.receiptImagePath ?? null });
       }
     } catch (e) {
       Alert.alert(t('errorBoundary.title'), e instanceof Error ? e.message : String(e));
@@ -192,6 +195,12 @@ export default function SplitScreen() {
                 <MaterialCommunityIcons name="close" size={12} color={theme.text3} />
               </Pressable>
             )}
+            {allTags.filter((g) => tagIds.includes(g.id)).map((g) => (
+              <Pressable key={g.id} onPress={() => setTagIds((ids) => ids.filter((x) => x !== g.id))} style={styles.metaChip} accessibilityRole="button" accessibilityLabel={`#${g.name}, ${t('common.remove')}`}>
+                <Text style={[styles.metaText, { flexShrink: 1, color: g.color }]} numberOfLines={1}>#{g.name}</Text>
+                <MaterialCommunityIcons name="close" size={12} color={theme.text3} />
+              </Pressable>
+            ))}
           </View>
         </Pressable>
         {dateOpen && (

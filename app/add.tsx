@@ -33,7 +33,8 @@ import { PredictedStrip } from '@/components/PredictedStrip';
 import { ReceiptScanButton } from '@/components/ReceiptScanButton';
 import { PickerSheet } from '@/components/PickerSheet';
 import { FeatureSlots } from '@/features';
-import { useAccounts, addTransaction, linkRecurringPaid, updateTransaction, deleteTransaction, useTransactions, useCategoriesWithMeta, useMonthTotalsByCategory, AccountValidationError, useEvents, eventCoversDate, eventStatus } from '@/hooks/useAppData';
+import { TagChips } from '@/components/TagChips';
+import { useAccounts, addTransaction, linkRecurringPaid, updateTransaction, deleteTransaction, useTransactions, useCategoriesWithMeta, useMonthTotalsByCategory, AccountValidationError, useEvents, useTags, getTransactionTagIds, setTransactionTags, eventCoversDate, eventStatus } from '@/hooks/useAppData';
 import { formatEventRange } from '@/components/EventSheet';
 import { CategoryPicker } from '@/components/CategoryPicker';
 import { AccountPicker } from '@/components/AccountPicker';
@@ -107,6 +108,8 @@ export default function AddScreen() {
       editId?: string;
       /** Events / trips: the event the row is (or should be) tagged with. */
       eventId?: string;
+      /** Tags for a new entry; an edited one reads its own. */
+      tagIds?: string[];
     } | null;
   }, [params.prefill]);
 
@@ -141,6 +144,11 @@ export default function AddScreen() {
     const hit = allEvents.find((e) => eventCoversDate(e, ms));
     setEventId(hit?.id ?? null);
   }, [txDate, allEvents, isEditing, eventTouched]);
+  // Tags. The row opens from its button and stays while the entry has any.
+  const allTags = useTags();
+  const startTags = () => (prefill?.editId ? getTransactionTagIds(prefill.editId) : prefill?.tagIds ?? []);
+  const [tagIds, setTagIds] = useState<string[]>(startTags);
+  const [tagsOpen, setTagsOpen] = useState(tagIds.length > 0);
   const [draft, setDraft] = useState<Partial<Transaction>>({});
   const [success, setSuccess] = useState(false);
   const [successCaption, setSuccessCaption] = useState<string | null>(null);
@@ -257,6 +265,9 @@ export default function AddScreen() {
     if (prefill.note != null) setNote(prefill.note);
     if (prefill.date != null) setTxDate(new Date(prefill.date));
     if (prefill.eventId != null) { setEventId(prefill.eventId); setEventTouched(true); }
+    const tagsNow = startTags();
+    setTagIds(tagsNow);
+    if (tagsNow.length > 0) setTagsOpen(true);
     if (prefill.category != null) setCatOverride(prefill.category);
     if (prefill.accountId != null) setAccountOverride(prefill.accountId);
     if (prefill.originalCurrency != null) {
@@ -604,6 +615,7 @@ export default function AddScreen() {
           toAmount,
           eventId: null,
         });
+        setTransactionTags(prefill.editId, []);
       } else {
         try {
           const tx = addTransaction({
@@ -644,6 +656,7 @@ export default function AddScreen() {
           originalCurrency,
           eventId,
         });
+        setTransactionTags(prefill.editId, tagIds);
       } else {
         try {
           const tx = addTransaction({
@@ -665,6 +678,7 @@ export default function AddScreen() {
             // the row as fixed-cost rather than discretionary.
             recurringId: prefill?.recurringId ?? null,
             eventId,
+            tagIds,
           }, { skipCashCheck: opts.skipCashCheck });
           createdTxId = tx.id;
           // Remember the user's account choice so L4 fallback can lock in.
@@ -889,6 +903,7 @@ export default function AddScreen() {
                         date: txDate.getTime(),
                         note: note.trim() || undefined,
                         eventId: eventId ?? undefined,
+                        tagIds: tagIds.length ? tagIds : undefined,
                         receiptImagePath: draft.receiptImagePath ?? undefined,
                       }) },
                     } as never);
@@ -921,6 +936,17 @@ export default function AddScreen() {
                   </Pressable>
                 );
               })()}
+              {mode !== 'transfer' && (
+                <Pressable
+                  onPress={() => setTagsOpen((v) => !v)}
+                  style={[styles.actionChip, tagIds.length > 0 && styles.actionChipOn]}
+                  accessibilityRole="button"
+                  accessibilityState={{ expanded: tagsOpen }}
+                  accessibilityLabel={[t('tags.title'), ...allTags.filter((g) => tagIds.includes(g.id)).map((g) => g.name)].join(', ')}
+                >
+                  <MaterialCommunityIcons name="pound" size={18} color={tagIds.length > 0 ? theme.accent : theme.text2} />
+                </Pressable>
+              )}
               <ReceiptScanButton
                 size={18}
                 style={styles.actionCamera}
@@ -986,6 +1012,8 @@ export default function AddScreen() {
             />
           </View>
         )}
+
+        {mode !== 'transfer' && tagsOpen && <TagChips value={tagIds} onChange={setTagIds} />}
 
         {/* Frequent-merchant chip strip — opts in via Settings. Each
             chip prefills amount/note/account/category. A "More…" chip

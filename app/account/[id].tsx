@@ -30,6 +30,7 @@ import {
   useTransactions,
   deleteAccountCascade,
   upsertAccount,
+  useTagsByTransaction,
 } from '@/hooks/useAppData';
 import { useAccountBalanceHistory } from '@/hooks/useAccountBalanceHistory';
 import { TransactionRow } from '@/components/TransactionRow';
@@ -42,6 +43,7 @@ const PAGE = 50;
 export default function AccountDetail() {
   const t = useT();
   const router = useRouter();
+  const tagsByTx = useTagsByTransaction();
   const params = useLocalSearchParams<{ id: string }>();
   const id = typeof params.id === 'string' ? params.id : Array.isArray(params.id) ? params.id[0] : '';
   const accounts = useAccounts({ includeArchived: true });
@@ -358,6 +360,7 @@ export default function AccountDetail() {
                 key={tx.id}
                 t={tx}
                 currency={ac}
+                tags={tagsByTx.get(tx.id)}
                 onPressMore={() =>
                   router.push({
                     pathname: '/add',

@@ -12,7 +12,7 @@ import { useSyncExternalStore } from 'react';
 import { kv } from '@/utils/kv';
 import { listProfiles } from '@/utils/profiles';
 import { initPurchases } from '@/utils/purchases';
-import { FREE_EVENT_LIMIT, FREE_PROFILE_LIMIT, type ProFeature } from '@/constants/pro';
+import { FREE_EVENT_LIMIT, FREE_PROFILE_LIMIT, FREE_TAG_LIMIT, type ProFeature } from '@/constants/pro';
 import { DEMO_CONTROLS } from '@/constants/flavor';
 
 /** Overrides exist in dev and in demo builds only. */
@@ -62,7 +62,7 @@ export function ownProfileCount(): number {
 
 /**
  * `n` is the current count for the counted features: live events for
- * 'events', own profiles for 'profiles' (defaults to the real count).
+ * 'events', existing tags for 'tags', own profiles for 'profiles' (defaults to the real count).
  */
 export function canUse(feature: ProFeature, n?: number): boolean {
   if (isPro()) return true;
@@ -75,6 +75,8 @@ export function canUse(feature: ProFeature, n?: number): boolean {
       return isGrandfathered();
     case 'events':
       return isGrandfathered() || (n ?? 0) < FREE_EVENT_LIMIT;
+    case 'tags':
+      return (n ?? 0) < FREE_TAG_LIMIT;
     case 'profiles':
       return (n ?? ownProfileCount()) < FREE_PROFILE_LIMIT;
   }

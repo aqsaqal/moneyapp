@@ -31,6 +31,7 @@ import {
   deleteEvent,
   eventStatus,
   eventDayCount,
+  useTagsByTransaction,
 } from '@/hooks/useAppData';
 import { TransactionRow } from '@/components/TransactionRow';
 import { EventSheet, formatEventRange, formatDay } from '@/components/EventSheet';
@@ -45,6 +46,7 @@ import { Alert } from 'react-native';
 export default function EventDetail() {
   const t = useT();
   const router = useRouter();
+  const tagsByTx = useTagsByTransaction();
   const params = useLocalSearchParams<{ id: string; review?: string }>();
   const id = typeof params.id === 'string' ? params.id : Array.isArray(params.id) ? params.id[0] : '';
   const currency = (kv.get('currency') ?? 'USD') as CurrencyCode;
@@ -233,6 +235,7 @@ export default function EventDetail() {
               toCurrency={tx.toAccountId ? accountCcy.get(tx.toAccountId) : undefined}
               accountIcon={accountMeta.get(tx.accountId ?? '')?.icon}
               accountColor={accountMeta.get(tx.accountId ?? '')?.color}
+              tags={tagsByTx.get(tx.id)}
               onPressMore={() => edit(tx)}
             />
           ))}

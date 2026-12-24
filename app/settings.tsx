@@ -66,7 +66,7 @@ import { exportData, importData } from '@/utils/dataExport';
 import { exportMonthlyPdf, exportYearlyPdf } from '@/utils/pdfReport';
 import { monthKey as monthKeyOf, formatMonthYear } from '@/utils/format';
 import { useFxRates } from '@/hooks/useFxRates';
-import { useCategoriesWithMeta, setCategoryMeta, useRecurring, bumpVersion, backfillAmountMain } from '@/hooks/useAppData';
+import { useCategoriesWithMeta, useTags, setCategoryMeta, useRecurring, bumpVersion, backfillAmountMain } from '@/hooks/useAppData';
 import { DEFAULT_LEAD_DAYS } from '@/utils/notifications';
 import { convert } from '@/utils/fx';
 import { getRawDB } from '@/utils/db/client';
@@ -135,6 +135,7 @@ export default function SettingsScreen() {
 
         <Group title={t('settings.categories.title')}>
           <CategoriesRow key={`cats-${k}`} />
+          <TagsRow />
         </Group>
 
         <Group title={t('settings.groups.securityData')}>
@@ -732,6 +733,20 @@ function CategoriesRow() {
       value={t('categories.count', { n: active.length })}
       icon="tag-multiple-outline"
       onPress={() => router.push('/categories-manage' as never)}
+    />
+  );
+}
+
+function TagsRow() {
+  const t = useT();
+  const router = useRouter();
+  const n = useTags().length;
+  return (
+    <SettingRow
+      label={t('tags.title')}
+      value={n > 0 ? String(n) : undefined}
+      icon="pound"
+      onPress={() => router.push('/tags-manage' as never)}
     />
   );
 }

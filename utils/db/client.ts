@@ -152,6 +152,25 @@ function createTables(db: SQLite.SQLiteDatabase) {
       created_at INTEGER NOT NULL
     );
 
+    -- Tags: free labels across categories; an entry can carry several.
+    CREATE TABLE IF NOT EXISTS tags (
+      id TEXT PRIMARY KEY NOT NULL,
+      name TEXT NOT NULL,
+      color TEXT NOT NULL,
+      created_at INTEGER NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS transaction_tags (
+      transaction_id TEXT NOT NULL,
+      tag_id TEXT NOT NULL,
+      PRIMARY KEY (transaction_id, tag_id)
+    );
+    CREATE INDEX IF NOT EXISTS tt_tag_idx ON transaction_tags(tag_id);
+    -- Links go with their entry or tag, whichever code path deletes it.
+    CREATE TRIGGER IF NOT EXISTS tt_tx_deleted AFTER DELETE ON transactions
+    BEGIN DELETE FROM transaction_tags WHERE transaction_id = OLD.id; END;
+    CREATE TRIGGER IF NOT EXISTS tt_tag_deleted AFTER DELETE ON tags
+    BEGIN DELETE FROM transaction_tags WHERE tag_id = OLD.id; END;
+
     -- Phase 10o: liability tracker — debts with APR + min payment.
     CREATE TABLE IF NOT EXISTS debts (
       id TEXT PRIMARY KEY NOT NULL,
