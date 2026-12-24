@@ -30,6 +30,8 @@ interface Props {
   currency?: CurrencyCode;
   /** Allow zero as a valid submit value (e.g. setting a balance to 0). */
   allowZero?: boolean;
+  /** Let − on an empty field start a negative number (an overdrawn account). */
+  allowNegative?: boolean;
   onSubmit: (value: number) => void;
   onClose: () => void;
 }
@@ -40,6 +42,7 @@ export function NumpadInputSheet({
   initial,
   currency,
   allowZero = false,
+  allowNegative = false,
   onSubmit,
   onClose,
 }: Props) {
@@ -48,27 +51,25 @@ export function NumpadInputSheet({
   // submit via the same eval rules as Smart Add (no precedence beyond
   // left-to-right; standard shunting-yard).
   const [expr, setExpr] = useState<string>('');
-  const [awaitingEval, setAwaitingEval] = useState(false);
+  // From 1: a leading minus is a sign, not an operation.
+  const awaitingEval = /[+\-*/]/.test(expr.slice(1));
   const tidy = (n: number) => (currency ? roundMoney(n, currency) : n);
 
   useEffect(() => {
     if (visible) {
       setExpr(initial != null && initial !== 0 ? String(tidy(initial)) : '');
-      setAwaitingEval(false);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [visible, initial]);
 
   const value = evalExpr(expr);
   const previewMoney = currency && Number.isFinite(value)
-    ? formatMoney(value, currency)
+    ? `${value < 0 ? '−' : ''}${formatMoney(value, currency)}`
     : '';
 
   const onKey = (k: string) => {
     if (k === 'del') {
       setExpr((s) => s.slice(0, -1));
-      // From 1: a leading minus is a sign, not an operation.
-      setAwaitingEval(/[+\-*/]/.test(expr.slice(1, -1)));
       return;
     }
     if (k === '%') {
@@ -80,7 +81,7 @@ export function NumpadInputSheet({
       // Block multiple dots in the current number segment.
       const seg = expr.split(/[+\-*/]/).pop() ?? '';
       if (seg.includes('.')) return;
-      setExpr((s) => (s === '' ? '0.' : s + '.'));
+      setExpr((s) => (seg === '' ? s + '0.' : s + '.'));
       return;
     }
     // Digit
@@ -89,12 +90,12 @@ export function NumpadInputSheet({
 
   const onCalcOp = (op: CalcOp) => {
     setExpr((s) => {
-      if (s === '') return s; // ignore leading op
+      // An empty field takes only a minus sign, where that makes sense.
+      if (s === '' || s === '-') return allowNegative && op === '-' ? '-' : '';
       // Replace trailing op so user can switch between operators.
       if (/[+\-*/]$/.test(s)) return s.slice(0, -1) + op;
       return s + op;
     });
-    setAwaitingEval(true);
   };
 
   const onEvaluate = () => {
@@ -102,7 +103,6 @@ export function NumpadInputSheet({
     if (Number.isFinite(resolved)) {
       setExpr(String(tidy(resolved)));
     }
-    setAwaitingEval(false);
   };
 
   const onSubmitInternal = () => {

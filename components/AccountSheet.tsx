@@ -615,6 +615,8 @@ export function AccountSheet({ visible, account, initialType: initialTypeProp, o
           }
           currency={currency as CurrencyCode}
           allowZero={numpadField === 'balance'}
+          // What is owed is typed as a plain amount; its sign follows the type.
+          allowNegative={numpadField === 'balance' && type !== 'debt' && type !== 'receivable'}
           onSubmit={(v) => {
             if (numpadField === 'limit') setLimit(String(v));
             else setBalance(String(v));
