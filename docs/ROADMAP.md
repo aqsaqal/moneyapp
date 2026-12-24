@@ -227,6 +227,20 @@ Bugs:
   picks another account.
   - Seen working: S26 demo build.
 
+- Days were counted in UTC in places. A goal's date came back one day
+  early west of Greenwich, and the day streak could break for part of the
+  day. Now local time (`utils/dayKey.ts`); goals saved earlier still read
+  right.
+  - Seen working: tests in four time zones; S26 demo build: goal date.
+  - Not checked: the streak on a screen.
+- Split from the add screen lost the chosen date, note, event and scanned
+  receipt, and took a foreign amount as if it were in the account's
+  currency. All go along now.
+  - Seen working: S26 demo build: date, note and event saved.
+  - Not checked: receipt, foreign amount.
+- Open: editing an entry counts it twice in the line above the numpad
+  ("Rent: $7 → $14" for a $7 entry).
+
 Screens:
 
 - Split: bars move in hundredths of the total, rounded down to a 1/2/5
@@ -241,15 +255,18 @@ Screens:
   name, because Flow can choose it by date.
   - Seen working: iOS simulator: expense, transfer, with a note, with an
     event, German, Russian; S26 demo build: typing a note.
-  - Not checked: Camera and Split from the new row, a scheduled date in a
-    long language, a second currency together with a note on the S26 (the
+  - Seen working: S26 demo build: Split, event and Camera buttons (the
+    camera opens; no picture taken).
+  - Not checked: a scheduled date in a long language, a second currency together with a note on the S26 (the
     last numpad rows needed a scroll before the event moved up).
 - Today in one tap: in Activity and its breakdown while another month is
   shown (Plan had it), and in every date picker (add, split, events,
   goals), which now share one component.
   - Seen working: S26 demo build: Activity from October back to December,
     the date dialog on the add screen; the button in the breakdown.
-  - Not checked: the iOS calendar, the pickers in split, events and goals.
+    Pickers in split, events and goals too. iOS simulator: all of them
+    seen (opened by a temporary edit, not by hand).
+  - Not checked: tapping Today on iOS.
 - Activity: an arc with total expenses inside, income, percent left and
   spend per day below. Measured against expected income, since Flow has
   no overall monthly budget. No second ring: it would repeat the arc.
