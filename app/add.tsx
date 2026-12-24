@@ -735,7 +735,7 @@ export default function AddScreen() {
         <View style={{ width: 24 }} />
       </View>
 
-      <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
+      <ScrollView contentContainerStyle={[styles.scroll, (hasFromField || hasToField) && styles.scrollDual]} keyboardShouldPersistTaps="handled">
         {(() => {
           const dual = hasFromField || hasToField;
           const acctName = (id: string) => accounts.find((a) => a.id === id)?.name ?? '';
@@ -760,7 +760,14 @@ export default function AddScreen() {
                 accessibilityRole={dual ? 'button' : undefined}
                 accessibilityState={dual ? { selected: focus === 'entry' } : undefined}
               >
-                {dual && <Text style={styles.fieldLabel}>{entryLabel}</Text>}
+                {dual && (
+                  <Text
+                    style={[styles.fieldLabel, amountError && { color: theme.expense }]}
+                    accessibilityLiveRegion={amountError ? 'assertive' : 'none'}
+                  >
+                    {amountError ? t('add.amountRequired') : entryLabel}
+                  </Text>
+                )}
                 {/* Long amounts shrink the figure, never the row. */}
                 <View style={[styles.amountRow, { height: Math.ceil((dual ? 58 : 80) * fontScale) }]}>
                   <Text
@@ -818,13 +825,17 @@ export default function AddScreen() {
                   onReset={() => setToOverride(null)}
                 />
               )}
-              <View style={styles.errorSlot}>
-                {amountError && (
-                  <Text style={styles.amountError} accessibilityLiveRegion="assertive">
-                    {t('add.amountRequired')}
-                  </Text>
-                )}
-              </View>
+              {/* With two amounts the message takes the label's place: the slot
+                  would push the last numpad row off a phone's screen. */}
+              {!dual && (
+                <View style={styles.errorSlot}>
+                  {amountError && (
+                    <Text style={styles.amountError} accessibilityLiveRegion="assertive">
+                      {t('add.amountRequired')}
+                    </Text>
+                  )}
+                </View>
+              )}
             </View>
           );
         })()}
@@ -848,7 +859,7 @@ export default function AddScreen() {
                 style={styles.actionDate}
               >
                 <MaterialCommunityIcons name="calendar-blank-outline" size={16} color={tone} />
-                <Text style={[styles.actionDateText, { color: tone }]} numberOfLines={2}>
+                <Text style={[styles.actionDateText, { color: tone }]} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.75}>
                   {relativeDayLabel(txDate, locale)}
                   {diff > 0 ? ` · ${t('activity.scheduled')}` : ''}
                 </Text>
@@ -1508,6 +1519,7 @@ const styles = StyleSheet.create({
   modeText: { color: theme.text2, fontSize: sizes.sm, textTransform: 'capitalize' },
   modeTextActive: { color: theme.bg, fontWeight: '700' },
   scroll: { padding: spacing.lg, gap: spacing.lg },
+  scrollDual: { paddingTop: 0, gap: spacing.md },
   amount: {
     color: theme.text1,
     fontSize: 56,

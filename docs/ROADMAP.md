@@ -232,12 +232,17 @@ Bugs:
   day; the daily chart and the months in Insights did the same. Now local
   time (`utils/dayKey.ts`); goals saved earlier still read right.
   - Seen working: tests in four time zones; S26 demo build: goal date.
-  - Not checked: the streak, the daily chart and Insights near midnight.
+  - Seen working: iOS simulator at 02:37 local, still the day before in
+    UTC: an entry counted for today in the streak.
+  - Not checked: the daily chart and Insights near midnight.
+- The streak did not move after a new entry until the app restarted.
+  - Seen working: iOS simulator: 1 after an entry today.
 - Split from the add screen lost the chosen date, note, event and scanned
   receipt, and took a foreign amount as if it were in the account's
   currency. All go along now.
   - Seen working: S26 demo build: date, note and event saved.
-  - Not checked: receipt, foreign amount.
+    iOS simulator: €10 ÷ 3 arrives as $3.56 and is saved with its receipt
+    (a made-up file name, no real scan).
 - Editing an entry counted it twice in the line above the numpad
   ("Rent: $7 → $14" for a $7 entry), and an entry dated in another month
   was added to this one.
@@ -259,8 +264,15 @@ Bugs:
 - The tick in the account picker covered part of the amount. Now on the
   icon.
   - Seen working: S26 demo build.
-- Open: "may go negative" and "available" in the account picker are English
-  in every language.
+- "May go negative" and "available" in the account picker, and "in / out"
+  on the recap card, were English in every language. Machine translated.
+  - Seen working: iOS simulator in German.
+- iPhone, light theme: the calendar was white on white and so was the clock
+  at the top. The calendar bug is in 1.4 too.
+  - Seen working: iOS simulator, light and dark.
+- Recap card, light theme: the app name was invisible and other text faint.
+  The card now always uses the dark palette, as its background does.
+  - Seen working: S26 demo build.
 
 Screens:
 
@@ -278,16 +290,18 @@ Screens:
     event, German, Russian; S26 demo build: typing a note.
   - Seen working: S26 demo build: Split, event and Camera buttons (the
     camera opens; no picture taken).
-  - Not checked: a scheduled date in a long language, a second currency together with a note on the S26 (the
-    last numpad rows needed a scroll before the event moved up).
+  - Seen working: iOS simulator: a scheduled date with an event in German
+    (it was cut off; it shrinks now). S26 demo build: two currencies, a
+    note and the budget line together; the last numpad row was under the
+    navigation bar, the empty space above the date is gone.
 - Today in one tap: in Activity and its breakdown while another month is
   shown (Plan had it), and in every date picker (add, split, events,
   goals), which now share one component.
   - Seen working: S26 demo build: Activity from October back to December,
     the date dialog on the add screen; the button in the breakdown.
     Pickers in split, events and goals too. iOS simulator: all of them
-    seen (opened by a temporary edit, not by hand).
-  - Not checked: tapping Today on iOS.
+    seen (opened by a temporary edit, not by hand); Today run by a script.
+  - Not checked: a finger on Today on iOS.
 - Activity: an arc with total expenses inside, income, percent left and
   spend per day below. Measured against expected income, since Flow has
   no overall monthly budget. No second ring: it would repeat the arc.
@@ -299,8 +313,8 @@ Screens:
     demo build, light theme: this, last and next month, text at 1.5×.
 - Accounts: this month's change on the left of the card, the trend line
   on the right. Built.
-  - Seen working: iOS simulator, S26 demo build.
-  - Not checked: a long amount in a long language.
+  - Seen working: iOS simulator, also seven digits in German; S26 demo
+    build.
 - The current colour themes stay; the mockup's lime is not adopted.
 
 ## After that — 1.6

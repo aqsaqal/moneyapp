@@ -48,7 +48,7 @@ function getViewShot() {
     return null;
   }
 }
-import { theme, spacing, font, sizes, radii } from '@/constants/theme';
+import { theme, spacing, font, sizes, radii, palettes } from '@/constants/theme';
 import { APP_NAME } from '@/constants/flavor';
 import { formatMoney, type CurrencyCode } from '@/constants/currency';
 import { catInfo } from '@/constants/categories';
@@ -62,6 +62,9 @@ import { useStreak } from '@/hooks/useStreak';
 import { useT } from '@/hooks/useT';
 import { kv } from '@/utils/kv';
 import { monthKey as monthKeyOf, formatMonthYear } from '@/utils/format';
+
+// The card is dark in both themes, so its text always takes the dark palette.
+const ink = palettes.dark;
 
 export interface MonthlyRecapProps {
   visible: boolean;
@@ -166,7 +169,7 @@ export function MonthlyRecap({ visible, month, onClose }: MonthlyRecapProps) {
                 <Text
                   style={[
                     styles.netValue,
-                    { color: net >= 0 ? theme.accent : theme.expense },
+                    { color: net >= 0 ? ink.accent : ink.expense },
                   ]}
                   adjustsFontSizeToFit
                   numberOfLines={1}
@@ -175,7 +178,7 @@ export function MonthlyRecap({ visible, month, onClose }: MonthlyRecapProps) {
                   {formatMoney(net, currency)}
                 </Text>
                 <Text style={styles.netHint}>
-                  {formatMoney(income, currency)} in · {formatMoney(expense, currency)} out
+                  {formatMoney(income, currency)} {t('home.glance.in')} · {formatMoney(expense, currency)} {t('home.glance.out')}
                 </Text>
               </View>
 
@@ -194,7 +197,7 @@ export function MonthlyRecap({ visible, month, onClose }: MonthlyRecapProps) {
               </View>
 
               <View style={styles.footer}>
-                <View style={[styles.dot, { backgroundColor: theme.accent }]} />
+                <View style={[styles.dot, { backgroundColor: ink.accent }]} />
                 <Text style={styles.footerText}>{t('recap.footer', { appName: APP_NAME })}</Text>
               </View>
             </View>
@@ -249,6 +252,7 @@ function formatMonthLabel(key: string): string {
 
 const CARD_BG = '#0F172A';
 
+
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: theme.bg },
   header: {
@@ -290,27 +294,27 @@ const styles = StyleSheet.create({
     }),
   },
   cardHeader: { gap: 2 },
-  brand: { color: theme.text1, fontSize: 20, fontFamily: font.displayBold },
-  month: { color: theme.text3, fontSize: sizes.sm, letterSpacing: 0.5 },
+  brand: { color: ink.text1, fontSize: 20, fontFamily: font.displayBold },
+  month: { color: ink.text3, fontSize: sizes.sm, letterSpacing: 0.5 },
   netBlock: { gap: 2 },
-  netLabel: { color: theme.text3, fontSize: sizes.xs, textTransform: 'uppercase', letterSpacing: 1 },
+  netLabel: { color: ink.text3, fontSize: sizes.xs, textTransform: 'uppercase', letterSpacing: 1 },
   netValue: { fontSize: 40, fontFamily: font.displayBold, lineHeight: 46 },
-  netHint: { color: theme.text2, fontSize: sizes.sm, marginTop: 2 },
+  netHint: { color: ink.text2, fontSize: sizes.sm, marginTop: 2 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   stat: {
     flexBasis: '47%',
     flexGrow: 1,
     padding: 10,
     borderRadius: radii.md,
-    backgroundColor: theme.bg3,
+    backgroundColor: ink.bg3,
     gap: 2,
   },
   statAccent: { width: 24, height: 3, borderRadius: 2, marginBottom: 4 },
-  statLabel: { color: theme.text3, fontSize: sizes.xs, textTransform: 'uppercase', letterSpacing: 0.5 },
-  statValue: { color: theme.text1, fontSize: sizes.lg, fontFamily: font.bodySemi },
+  statLabel: { color: ink.text3, fontSize: sizes.xs, textTransform: 'uppercase', letterSpacing: 0.5 },
+  statValue: { color: ink.text1, fontSize: sizes.lg, fontFamily: font.bodySemi },
   footer: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 'auto' },
   dot: { width: 8, height: 8, borderRadius: 4 },
-  footerText: { color: theme.text3, fontSize: sizes.xs },
+  footerText: { color: ink.text3, fontSize: sizes.xs },
   privacyNote: {
     color: theme.text3,
     fontSize: sizes.xs,

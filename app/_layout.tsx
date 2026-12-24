@@ -280,6 +280,9 @@ export default function RootLayout() {
               screenOptions={{
                 headerShown: false,
                 contentStyle: { backgroundColor: theme.bg },
+                // iOS asks the screen, not <StatusBar>, for the colour of the
+                // clock; without this it stays white on the light theme.
+                ...(Platform.OS === 'ios' ? { statusBarStyle: activeThemeIsLight() ? 'dark' as const : 'light' as const } : {}),
               }}
             >
               <Stack.Screen name="(tabs)" />
