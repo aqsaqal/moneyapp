@@ -236,13 +236,14 @@ Screens:
   - Seen working: S26 demo build: total 100, a bar dragged to 39 and 67.
 - Add screen: one action row under the amount (date, Note, Split,
   Camera) in place of the note field. A note that exists shows its text,
-  because notes drive the category suggestions. The event selector keeps
-  its own line under the row, and only shows when there are events.
-  - Seen working: iOS simulator: expense, transfer, with a note, German;
-    S26 demo build: typing a note.
+  because notes drive the category suggestions. Note, Split, event
+  and camera are icons only (owner, 2026-12-25); a chosen event shows its
+  name, because Flow can choose it by date.
+  - Seen working: iOS simulator: expense, transfer, with a note, with an
+    event, German, Russian; S26 demo build: typing a note.
   - Not checked: Camera and Split from the new row, a scheduled date in a
-    long language. With a second currency, an event and a note all
-    showing, the last numpad rows need a scroll on the S26.
+    long language, a second currency together with a note on the S26 (the
+    last numpad rows needed a scroll before the event moved up).
 - Activity: an arc with total expenses inside, income, percent left and
   spend per day below. Measured against expected income, since Flow has
   no overall monthly budget. No second ring: it would repeat the arc.

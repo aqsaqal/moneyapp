@@ -899,10 +899,7 @@ export default function AddScreen() {
                 accessibilityRole="button"
                 accessibilityLabel={t('add.notePlaceholder')}
               >
-                <MaterialCommunityIcons name="square-edit-outline" size={16} color={note ? theme.accent : theme.text2} />
-                <Text style={[styles.actionChipText, !!note && { color: theme.accent }]} numberOfLines={1} maxFontSizeMultiplier={1.3}>
-                  {t('add.notePlaceholder')}
-                </Text>
+                <MaterialCommunityIcons name="square-edit-outline" size={18} color={note ? theme.accent : theme.text2} />
               </Pressable>
               {/* Split: "this much, roughly across these categories" — swaps
                   this modal for the Split screen, carrying amount + account.
@@ -920,10 +917,30 @@ export default function AddScreen() {
                   accessibilityRole="button"
                   accessibilityLabel={t('add.split')}
                 >
-                  <MaterialCommunityIcons name="call-split" size={16} color={theme.text2} />
-                  <Text style={styles.actionChipText} numberOfLines={1} maxFontSizeMultiplier={1.3}>{t('split.title')}</Text>
+                  <MaterialCommunityIcons name="call-split" size={18} color={theme.text2} />
                 </Pressable>
               )}
+              {/* Events / trips: which event this entry counts under. Hidden
+                  until there is one, and for transfers. A chosen event shows
+                  its name: Flow can choose it by date, so it must be seen. */}
+              {mode !== 'transfer' && allEvents.length > 0 && (() => {
+                const ev = allEvents.find((e) => e.id === eventId) ?? null;
+                return (
+                  <Pressable
+                    onPress={() => setEventPickerOpen(true)}
+                    style={[styles.actionChip, ev && styles.actionEvent, ev && { borderColor: `${ev.color}88`, backgroundColor: `${ev.color}14` }]}
+                    accessibilityRole="button"
+                    accessibilityLabel={ev ? `${t('add.event.pick')}: ${ev.name}` : t('add.event.none')}
+                  >
+                    <MaterialCommunityIcons name={(ev?.icon as never) ?? 'party-popper'} size={18} color={ev ? ev.color : theme.text2} />
+                    {ev && (
+                      <Text style={[styles.actionChipText, { color: ev.color }]} numberOfLines={1} maxFontSizeMultiplier={1.3}>
+                        {ev.name}
+                      </Text>
+                    )}
+                  </Pressable>
+                );
+              })()}
               <ReceiptScanButton
                 size={18}
                 style={styles.actionCamera}
@@ -990,38 +1007,6 @@ export default function AddScreen() {
                 if (event.type === 'set' && selected) setTxDate(selected);
               }}
             />
-          );
-        })()}
-        {/* Events / trips: which event this entry counts under. Hidden
-            until the user has at least one event, and for transfers. */}
-        {mode !== 'transfer' && allEvents.length > 0 && (() => {
-          const ev = allEvents.find((e) => e.id === eventId) ?? null;
-          return (
-            <View style={styles.eventRow}>
-              <Pressable
-                onPress={() => setEventPickerOpen(true)}
-                style={[styles.eventChip, ev && { borderColor: `${ev.color}88`, backgroundColor: `${ev.color}14` }]}
-                accessibilityRole="button"
-                accessibilityLabel={ev ? `${t('add.event.pick')}: ${ev.name}` : t('add.event.none')}
-              >
-                <MaterialCommunityIcons name={(ev?.icon as never) ?? 'calendar-star'} size={14} color={ev ? ev.color : theme.text3} />
-                <Text style={[styles.eventChipText, ev && { color: ev.color }]} numberOfLines={1}>
-                  {ev ? ev.name : t('add.event.none')}
-                </Text>
-                {ev ? (
-                  <Pressable
-                    onPress={() => { setEventTouched(true); setEventId(null); }}
-                    hitSlop={8}
-                    accessibilityRole="button"
-                    accessibilityLabel={t('add.event.noEvent')}
-                  >
-                    <MaterialCommunityIcons name="close" size={14} color={ev.color} />
-                  </Pressable>
-                ) : (
-                  <MaterialCommunityIcons name="chevron-down" size={14} color={theme.text3} />
-                )}
-              </Pressable>
-            </View>
           );
         })()}
         <PickerSheet
@@ -1701,32 +1686,22 @@ const styles = StyleSheet.create({
   actionDate: { flex: 1, minHeight: 36, flexDirection: 'row', alignItems: 'center', gap: 6 },
   actionDateText: { flexShrink: 1, fontSize: sizes.sm, fontFamily: font.bodySemi },
   actionChip: {
-    minHeight: 36,
+    minWidth: 38,
+    minHeight: 38,
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
     gap: 5,
-    paddingHorizontal: 10,
+    paddingHorizontal: 9,
     borderRadius: radii.md,
     borderWidth: 1,
     borderColor: theme.border,
     backgroundColor: theme.bg2,
   },
   actionChipOn: { borderColor: `${theme.accent}88` },
-  actionChipText: { color: theme.text2, fontSize: sizes.xs, fontFamily: font.bodySemi },
+  actionEvent: { maxWidth: 130, flexShrink: 1 },
+  actionChipText: { flexShrink: 1, color: theme.text2, fontSize: sizes.xs, fontFamily: font.bodySemi },
   actionCamera: { borderRadius: radii.md, borderWidth: 1, borderColor: theme.border, backgroundColor: theme.bg2 },
-  eventRow: { alignItems: 'flex-start' },
-  eventChip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: radii.pill,
-    borderWidth: 1,
-    borderColor: theme.border,
-    maxWidth: '80%',
-  },
-  eventChipText: { color: theme.text3, fontSize: sizes.xs, fontFamily: font.bodySemi, flexShrink: 1 },
   datePickerCard: {
     marginTop: spacing.sm,
     marginHorizontal: spacing.md,
