@@ -202,7 +202,12 @@ Bugs:
   - By hand on the iOS simulator (owner, 2026-12-25): dragging also moved
     the whole page, because the screen was an iOS sheet that follows a
     downward drag. The screen is now full screen.
-  - Not checked: the owner's second try after that change; the S26.
+  - Second try by hand: the page stays put and the order is saved, but
+    after the drop the rows lay on top of each other. The drag library
+    called InteractionManager, which React Native 0.88 (SDK 58, so 1.4
+    too) no longer has; its reset after a drop never ran. Fixed in
+    `patches/`; it covers account order and tab order as well.
+  - Not checked: a drop by hand after that fix; the S26.
 - Add screen: the numpad jumped on the first digit, because the Split
   link appeared then, and again when the over-budget line did. Split is
   now always there and the warning takes the budget line's place.

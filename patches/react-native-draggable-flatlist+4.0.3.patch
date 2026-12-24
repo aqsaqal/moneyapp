@@ -1,8 +1,67 @@
+diff --git a/node_modules/react-native-draggable-flatlist/src/components/CellRendererComponent.tsx b/node_modules/react-native-draggable-flatlist/src/components/CellRendererComponent.tsx
+index e4e861a..ce8922f 100644
+--- a/node_modules/react-native-draggable-flatlist/src/components/CellRendererComponent.tsx
++++ b/node_modules/react-native-draggable-flatlist/src/components/CellRendererComponent.tsx
+@@ -60,7 +60,7 @@ function CellRendererComponent<T>(props: Props<T>) {
+     // the animated style may apply before the next paint, causing a flicker.
+     // Solution is to hold over the last animated value until the next onLayout.
+     // (Not required in web)
+-    if (translate.value && !isWeb) {
++    if (activeKey && translate.value && !isWeb) {
+       heldTanslate.value = translate.value;
+     }
+     const t = activeKey ? translate.value : heldTanslate.value;
+@@ -104,6 +104,24 @@ function CellRendererComponent<T>(props: Props<T>) {
+     if (onLayout && e) onLayout(e);
+   });
+ 
++  useEffect(() => {
++    // onLayout normally drops the held offset. It can arrive before the
++    // drag has ended here, or not at all, which left rows on top of each
++    // other: drop it once the new order has been drawn as well.
++    if (activeKey) return;
++    let second = 0;
++    const first = requestAnimationFrame(() => {
++      second = requestAnimationFrame(() => {
++        heldTanslate.value = 0;
++        updateCellMeasurements();
++      });
++    });
++    return () => {
++      cancelAnimationFrame(first);
++      cancelAnimationFrame(second);
++    };
++  }, [activeKey, index, heldTanslate, updateCellMeasurements]);
++
+   useEffect(() => {
+     if (isWeb) {
+       // onLayout isn't called on web when the cell index changes, so we manually re-measure
 diff --git a/node_modules/react-native-draggable-flatlist/src/components/DraggableFlatList.tsx b/node_modules/react-native-draggable-flatlist/src/components/DraggableFlatList.tsx
-index 7c88afc..9ed5218 100644
+index 7c88afc..aaad801 100644
 --- a/node_modules/react-native-draggable-flatlist/src/components/DraggableFlatList.tsx
 +++ b/node_modules/react-native-draggable-flatlist/src/components/DraggableFlatList.tsx
-@@ -321,6 +321,11 @@ function DraggableFlatListInner<T>(props: DraggableFlatListProps<T>) {
+@@ -10,7 +10,6 @@ import {
+   ListRenderItem,
+   FlatListProps,
+   LayoutChangeEvent,
+-  InteractionManager,
+ } from "react-native";
+ import {
+   FlatList,
+@@ -119,9 +118,9 @@ function DraggableFlatListInner<T>(props: DraggableFlatListProps<T>) {
+   if (dataHasChanged) {
+     // When data changes make sure `activeKey` is nulled out in the same render pass
+     activeKey = null;
+-    InteractionManager.runAfterInteractions(() => {
+-      reset();
+-    });
++    // React Native 0.88 has no InteractionManager any more; calling it threw
++    // here, so the rows were never reset after a drop.
++    setTimeout(reset, 0);
+   }
+ 
+   useEffect(() => {
+@@ -321,6 +320,11 @@ function DraggableFlatListInner<T>(props: DraggableFlatListProps<T>) {
        // Turning this into a worklet causes timing issues. We want it to run
        // just after the finger lifts.
        runOnJS(onContainerTouchEnd)();
