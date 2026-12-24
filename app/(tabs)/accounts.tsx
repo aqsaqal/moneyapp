@@ -18,11 +18,11 @@
 // Settings (profiles, language, currency, security, data, about) live in
 // the /settings modal behind the cog on every tab.
 
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import Swipeable, { type SwipeableMethods } from 'react-native-gesture-handler/ReanimatedSwipeable';
-import { useRouter, useLocalSearchParams } from 'expo-router';
+import { useFocusEffect, useRouter, useLocalSearchParams } from 'expo-router';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import {
   NestableScrollContainer,
@@ -63,8 +63,45 @@ const GROUP_ORDER: GroupKey[] = ['spending', 'saving', 'owed'];
 type Filter = 'all' | 'assets' | 'debts';
 const SPARK_DAYS = 30;
 
+/** Keeps at most one account row swiped open. Any touch outside the open
+ *  row's buttons closes it, and so does leaving the screen. */
+function useSwipeGuard() {
+  const open = useRef<SwipeableMethods | null>(null);
+  const onButtons = useRef(false);
+  const swallow = useRef(false);
+  const close = useCallback(() => {
+    open.current?.close();
+    open.current = null;
+  }, []);
+  useFocusEffect(useCallback(() => close, [close]));
+  return useMemo(
+    () => ({
+      /** On the screen's root. Runs after the buttons' own handler. */
+      onTouchStart: () => {
+        swallow.current = open.current != null && !onButtons.current;
+        if (swallow.current) close();
+        onButtons.current = false;
+      },
+      /** On the revealed buttons, which must stay put to be pressed. */
+      onButtonsTouch: () => { onButtons.current = true; },
+      opened: (row: SwipeableMethods | null) => {
+        if (open.current !== row) close();
+        open.current = row;
+      },
+      closed: (row: SwipeableMethods | null) => {
+        if (open.current === row) open.current = null;
+      },
+      /** True when this tap only served to close an open row. */
+      tapWasClosing: () => swallow.current,
+    }),
+    [close],
+  );
+}
+type SwipeGuard = ReturnType<typeof useSwipeGuard>;
+
 export default function AccountsScreen() {
   const t = useT();
+  const swipe = useSwipeGuard();
   // The net-worth chart card can be collapsed from the header chart
   // button (Assets / Debts tiles always stay); persists per profile.
   const [overviewHidden, setOverviewHidden] = useState(() =>
@@ -80,7 +117,7 @@ export default function AccountsScreen() {
   const params = useLocalSearchParams<{ face?: string }>();
   const face = params.face === 'flow' || params.face === 'net' ? params.face : undefined;
   return (
-    <SafeAreaView style={styles.safe} edges={['top']}>
+    <SafeAreaView onTouchStart={swipe.onTouchStart} style={styles.safe} edges={['top']}>
       <View style={styles.top}>
         <Text style={styles.title}>{t('me.title')}</Text>
         <View style={styles.headerBtns}>
@@ -105,7 +142,7 @@ export default function AccountsScreen() {
           <HeaderSettingsButton />
         </View>
       </View>
-      <OverviewAndAccounts overviewHidden={overviewHidden} face={face} />
+      <OverviewAndAccounts overviewHidden={overviewHidden} face={face} swipe={swipe} />
     </SafeAreaView>
   );
 }
@@ -115,7 +152,7 @@ interface AccountStats {
   delta: number;
 }
 
-function OverviewAndAccounts({ overviewHidden, face }: { overviewHidden: boolean; face?: 'net' | 'flow' }) {
+function OverviewAndAccounts({ overviewHidden, face, swipe }: { overviewHidden: boolean; face?: 'net' | 'flow'; swipe: SwipeGuard }) {
   const t = useT();
   const router = useRouter();
   // Debounced row open — a quick double-tap must not push two detail
@@ -243,7 +280,8 @@ function OverviewAndAccounts({ overviewHidden, face }: { overviewHidden: boolean
         dueDay={a.type === 'credit' ? dueDayFor(a.id) : null}
         drag={drag}
         isActive={isActive}
-        onOpen={() => openAccount(a.id)}
+        swipe={swipe}
+        onOpen={() => { if (!swipe.tapWasClosing()) openAccount(a.id); }}
         onTransfer={() => startTransfer(a)}
         onAdjust={() => setEditing(a)}
       />
@@ -450,6 +488,7 @@ function AccountCard({
   dueDay,
   drag,
   isActive,
+  swipe,
   onOpen,
   onTransfer,
   onAdjust,
@@ -461,6 +500,7 @@ function AccountCard({
   dueDay: number | null;
   drag: () => void;
   isActive: boolean;
+  swipe: SwipeGuard;
   onOpen: () => void;
   onTransfer: () => void;
   onAdjust: () => void;
@@ -494,7 +534,7 @@ function AccountCard({
     fn();
   };
   const renderActions = () => (
-    <View style={styles.swipeActions}>
+    <View style={styles.swipeActions} onTouchStart={swipe.onButtonsTouch}>
       <Pressable
         style={[styles.swipeBtn, { backgroundColor: theme.transfer }]}
         onPress={closeThen(onTransfer)}
@@ -524,6 +564,8 @@ function AccountCard({
       friction={2}
       rightThreshold={40}
       enabled={!isActive}
+      onSwipeableWillOpen={() => swipe.opened(swipeRef.current)}
+      onSwipeableClose={() => swipe.closed(swipeRef.current)}
     >
       <Pressable
         style={[

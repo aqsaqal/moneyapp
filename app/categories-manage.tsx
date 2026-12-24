@@ -30,6 +30,7 @@ import {
 } from '@/hooks/useAppData';
 import { CustomCategorySheet } from '@/components/CustomCategorySheet';
 import { useT } from '@/hooks/useT';
+import { mergeTabOrders, pinAfterDrop } from '@/utils/categoryOrder';
 
 type Tab = 'expense' | 'income';
 
@@ -68,6 +69,19 @@ export default function CategoriesManageScreen() {
   }, [categories, search]);
 
   const archived = categories.filter((c) => c.archived);
+
+  // The Expense / Income pager is a sideways scroller around the lists. A
+  // finger drifting sideways while dragging a row would hand the touch to
+  // it and drop the row, so it is locked for the length of the drag.
+  const [dragging, setDragging] = useState(false);
+  const onDrop = (type: Tab, data: CategoryWithMeta[], to: number) => {
+    const pin = pinAfterDrop(data, to);
+    const other = partition[type === 'expense' ? 'income' : 'expense'];
+    reorderCategories(
+      mergeTabOrders(data.map((c) => c.id), other.map((c) => c.id)),
+      pin === null ? undefined : { id: data[to].id, isPinned: pin },
+    );
+  };
 
   const hintFor = (c: CategoryWithMeta) => {
     const budgetLabel = c.monthlyBudget != null
@@ -158,7 +172,7 @@ export default function CategoriesManageScreen() {
           disabled={searching}
           accessibilityRole="button"
           accessibilityLabel={t('categories.dragHandle')}
-          style={{ padding: 4 }}
+          style={styles.handle}
         >
           <MaterialCommunityIcons name="drag" size={22} color={theme.text3} />
         </Pressable>
@@ -223,6 +237,7 @@ export default function CategoriesManageScreen() {
         ref={pagerRef}
         horizontal
         pagingEnabled
+        scrollEnabled={!dragging}
         showsHorizontalScrollIndicator={false}
         onMomentumScrollEnd={onPagerScroll}
         keyboardShouldPersistTaps="handled"
@@ -234,8 +249,10 @@ export default function CategoriesManageScreen() {
             ListFooterComponent={tab === 'expense' ? Footer : undefined}
             contentContainerStyle={styles.scroll}
             activationDistance={20}
-            onDragEnd={({ data }) => {
-              reorderCategories(data.map((c) => c.id));
+            onDragBegin={() => setDragging(true)}
+            onRelease={() => setDragging(false)}
+            onDragEnd={({ data, from, to }) => {
+              if (from !== to) onDrop('expense', data, to);
             }}
             renderItem={renderItem}
           />
@@ -247,8 +264,10 @@ export default function CategoriesManageScreen() {
             ListFooterComponent={tab === 'income' ? Footer : undefined}
             contentContainerStyle={styles.scroll}
             activationDistance={20}
-            onDragEnd={({ data }) => {
-              reorderCategories(data.map((c) => c.id));
+            onDragBegin={() => setDragging(true)}
+            onRelease={() => setDragging(false)}
+            onDragEnd={({ data, from, to }) => {
+              if (from !== to) onDrop('income', data, to);
             }}
             renderItem={renderItem}
           />
@@ -278,6 +297,8 @@ function TabBtn({ label, active, onPress }: { label: string; active: boolean; on
 }
 
 const styles = StyleSheet.create({
+  // Bleeds into the row's padding: a full-height target at the edge.
+  handle: { paddingVertical: 12, paddingLeft: 14, paddingRight: 10, marginVertical: -8, marginRight: -8 },
   safe: { flex: 1, backgroundColor: theme.bg },
   header: {
     flexDirection: 'row',

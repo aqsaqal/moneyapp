@@ -790,7 +790,8 @@ export default function AddScreen() {
                 accessibilityState={dual ? { selected: focus === 'entry' } : undefined}
               >
                 {dual && <Text style={styles.fieldLabel}>{entryLabel}</Text>}
-                <View style={styles.amountRow}>
+                {/* Long amounts shrink the figure, never the row. */}
+                <View style={[styles.amountRow, !dual && styles.amountRowSingle]}>
                   <Text
                     style={[styles.amount, dual && styles.amountDual]}
                     accessibilityLabel={`${entryLabel} ${currencyPrefix(effectiveEntryCurrency)}${formatSmartAddAmount(amount)}`}
@@ -938,7 +939,9 @@ export default function AddScreen() {
         })()}
         {/* Split: "this much, roughly across these categories" — swaps
             this modal for the Split screen, carrying the amount + account. */}
-        {mode === 'expense' && !isEditing && (parseFloat(amount) || 0) > 0 && (
+        {/* Always there, amount or not (Split asks for a total itself): a
+            row that appears with the first digit pushes the numpad down. */}
+        {mode === 'expense' && !isEditing && (
           <Pressable
             onPress={() => {
               if (!canUse('split')) { router.push('/paywall?feature=split' as never); return; }
@@ -1220,24 +1223,26 @@ export default function AddScreen() {
             const barColor = over ? theme.expense : warn ? '#F97316' : '#10B981';
             return (
               <View style={styles.budgetBarWrap}>
-                <Text style={styles.budgetBarLabel}>
-                  {cat.name}:{' '}
-                  {enteredInCcy > 0
-                    ? `${formatMoney(spentInCcy, ccy)} → ${formatMoney(projected, ccy)}`
-                    : formatMoney(spentInCcy, ccy)}
-                  {' '}/ {formatMoney(cat.monthlyBudget, ccy)} {t('budget.thisMonth')}
-                </Text>
-                <View style={styles.budgetBarBg}>
-                  <View style={[styles.budgetBarFill, { width: `${pct * 100}%`, backgroundColor: barColor }]} />
-                </View>
-                {over && enteredInCcy > 0 && (
-                  <Text style={styles.budgetWarn}>
+                {over && enteredInCcy > 0 ? (
+                  // Takes the label's line instead of adding one below.
+                  <Text style={styles.budgetWarn} numberOfLines={1} adjustsFontSizeToFit>
                     {t('budget.over', {
                       over: formatMoney(projected - cat.monthlyBudget, ccy),
                       name: cat.name,
                     })}
                   </Text>
+                ) : (
+                  <Text style={styles.budgetBarLabel} numberOfLines={1} adjustsFontSizeToFit>
+                    {cat.name}:{' '}
+                    {enteredInCcy > 0
+                      ? `${formatMoney(spentInCcy, ccy)} → ${formatMoney(projected, ccy)}`
+                      : formatMoney(spentInCcy, ccy)}
+                    {' '}/ {formatMoney(cat.monthlyBudget, ccy)} {t('budget.thisMonth')}
+                  </Text>
                 )}
+                <View style={styles.budgetBarBg}>
+                  <View style={[styles.budgetBarFill, { width: `${pct * 100}%`, backgroundColor: barColor }]} />
+                </View>
               </View>
             );
           }
@@ -1245,7 +1250,7 @@ export default function AddScreen() {
           // No budget — grey one-liner. First-of-month gets a friendly tail.
           if (spentInCcy === 0 && enteredInCcy === 0) {
             return (
-              <Text style={styles.budgetNeutralLine}>
+              <Text style={styles.budgetNeutralLine} numberOfLines={1} adjustsFontSizeToFit>
                 {t('budget.firstThisMonth', {
                   name: cat.name,
                   zero: formatMoney(0, ccy),
@@ -1254,7 +1259,7 @@ export default function AddScreen() {
             );
           }
           return (
-            <Text style={styles.budgetNeutralLine}>
+            <Text style={styles.budgetNeutralLine} numberOfLines={1} adjustsFontSizeToFit>
               {cat.name}:{' '}
               {enteredInCcy > 0
                 ? `${formatMoney(spentInCcy, ccy)} → ${formatMoney(projected, ccy)}`
@@ -1579,6 +1584,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 10,
   },
+  amountRowSingle: { minHeight: 72 },
   currencyChip: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -1762,10 +1768,12 @@ const styles = StyleSheet.create({
     marginTop: spacing.sm,
   },
   deleteText: { color: theme.expense, fontSize: sizes.sm, fontFamily: font.bodySemi },
-  budgetBarWrap: { gap: 4 },
-  budgetBarLabel: { color: theme.text2, fontSize: sizes.xs },
+  // One height for the bar and the plain line: the predicted category can
+  // change while typing, and with it which of the two is shown.
+  budgetBarWrap: { gap: 4, minHeight: 27 },
+  budgetBarLabel: { color: theme.text2, fontSize: sizes.xs, lineHeight: 18, minHeight: 18 },
   budgetBarBg: { height: 5, backgroundColor: theme.bg3, borderRadius: 3, overflow: 'hidden' },
   budgetBarFill: { height: '100%', borderRadius: 3 },
-  budgetWarn: { color: theme.expense, fontSize: sizes.xs, fontFamily: font.bodySemi },
-  budgetNeutralLine: { color: theme.text3, fontSize: sizes.xs },
+  budgetWarn: { color: theme.expense, fontSize: sizes.xs, fontFamily: font.bodySemi, lineHeight: 18, minHeight: 18 },
+  budgetNeutralLine: { color: theme.text3, fontSize: sizes.xs, lineHeight: 18, minHeight: 27 },
 });

@@ -388,13 +388,18 @@ export function useCategoriesWithMeta(): CategoryWithMeta[] {
           // the icon straight to MaterialCommunityIcons.
           id: r.id, name: displayName, icon: ICON_MAP[r.icon] ?? r.icon, color: r.color,
           type: (r.type as 'expense' | 'income' | 'both'),
-          isSystem: r.is_system === 1,
+          // Reordering a seeded category stores a row without the flag;
+          // "Other" must stay a system category all the same.
+          isSystem: r.is_system === 1 || (out.get(r.id)?.isSystem ?? false),
           isPinned: r.is_pinned === 1,
           archived: r.archived === 1,
           monthlyBudget: r.monthly_budget,
           budgetCurrency: r.budget_currency,
           rolloverEnabled: r.rollover_enabled === 1,
-          sortOrder: r.sort_order ?? 0,
+          // 0 = never placed by the user (a reorder writes 10 and up). A
+          // seeded category then keeps its own place; editing it or giving
+          // it a budget used to throw it to the top.
+          sortOrder: r.sort_order || (out.get(r.id)?.sortOrder ?? 0),
           budgetAlertsSent: r.budget_alerts_sent,
         });
       }
@@ -408,20 +413,30 @@ export function useCategoriesWithMeta(): CategoryWithMeta[] {
 
 /** Persist budget + flags onto a category. Inserts an override row when
  *  the category is seeded-only and has no existing custom_categories row. */
-export function setCategoryMeta(
+export function setCategoryMeta(id: string, patch: CategoryMetaPatch): void {
+  writeCategoryMeta(id, patch);
+  bump();
+}
+
+type CategoryMetaPatch = Partial<{
+  isPinned: boolean;
+  archived: boolean;
+  monthlyBudget: number | null;
+  budgetCurrency: string | null;
+  rolloverEnabled: boolean;
+  sortOrder: number;
+  name: string;
+  icon: string;
+  color: string;
+  type: 'expense' | 'income' | 'both';
+}>;
+
+/** The write behind setCategoryMeta, without the redraw, so a reorder can
+ *  save many rows and refresh once. */
+function writeCategoryMeta(
   id: string,
-  patch: Partial<{
-    isPinned: boolean;
-    archived: boolean;
-    monthlyBudget: number | null;
-    budgetCurrency: string | null;
-    rolloverEnabled: boolean;
-    sortOrder: number;
-    name: string;
-    icon: string;
-    color: string;
-    type: 'expense' | 'income' | 'both';
-  }>,
+  patch: CategoryMetaPatch,
+
 ): void {
   const raw = getRawDB();
   // Look up the seeded defaults so a fresh insert has icon/color/etc.
@@ -517,7 +532,6 @@ export function setCategoryMeta(
     args.push(id);
     raw.runSync(`UPDATE custom_categories SET ${sets.join(', ')} WHERE id = ?`, args);
   }
-  bump();
 }
 
 /** Count expense transactions referencing this category (any date).
@@ -1221,10 +1235,19 @@ export function reorderAccounts(orderedIds: string[]): void {
  *  seeded categories — seeded ones get a stub row in custom_categories
  *  on first reorder (same upsert path used for budgets and pinning).
  *  Caller passes IDs in the new display order; sort_order = (i+1)*10. */
-export function reorderCategories(orderedIds: string[]): void {
-  orderedIds.forEach((id, i) => {
-    setCategoryMeta(id, { sortOrder: (i + 1) * 10 });
+export function reorderCategories(
+  orderedIds: string[],
+  pin?: { id: string; isPinned: boolean },
+): void {
+  getRawDB().withTransactionSync(() => {
+    orderedIds.forEach((id, i) => {
+      writeCategoryMeta(id, {
+        sortOrder: (i + 1) * 10,
+        ...(pin?.id === id ? { isPinned: pin.isPinned } : null),
+      });
+    });
   });
+  bump();
 }
 
 export function upsertAccount(a: typeof accounts.$inferInsert): void {

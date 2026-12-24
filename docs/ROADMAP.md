@@ -184,12 +184,27 @@ Order agreed 2026-12-25, from tester feedback and a mockup. Work is on
 
 Bugs:
 
-- Accounts: the Transfer and Adjust swipe buttons stay open. They should
-  close on a tap elsewhere, on scrolling, when another row opens and on
-  leaving the screen.
-- Categories: drag to reorder is unreliable, and the order must hold in
-  the category grid too.
-- Add screen: the numpad jumps when the first digit is typed.
+- Accounts: the Transfer and Adjust swipe buttons stayed open. Now one
+  row at most is open; a touch anywhere else, a scroll or leaving the
+  screen closes it, and that tap does not open an account by accident.
+  - Not checked: by hand (needs a finger: S26 demo build).
+- Categories: reordering. Several causes, all fixed: the sideways
+  Expense / Income pager could take the touch and leave the row stuck
+  (pager locked during a drag; the drag library now handles a cancelled
+  touch, in `patches/`); a small handle; every drop saved and redrew row
+  by row; a row dropped next to pinned ones jumped back (it now joins or
+  leaves the pinned group); a category used for both expense and income
+  disturbed the other tab; a budget or an edit moved a built-in category
+  to the top.
+  - Seen working: unit tests for the ordering rules; iOS simulator: the
+    list opens and budgeted categories keep their place.
+  - Not checked: dragging by hand (S26 demo build).
+- Add screen: the numpad jumped on the first digit, because the Split
+  link appeared then, and again when the over-budget line did. Split is
+  now always there and the warning takes the budget line's place.
+  - Seen working: iOS simulator: same numpad position at 0, 5 and
+    1,234,567.89, with the warning showing.
+  - Not checked: accounts in another currency, large system font.
 
 Screens:
 
