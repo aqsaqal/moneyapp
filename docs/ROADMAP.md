@@ -187,7 +187,8 @@ Bugs:
 - Accounts: the Transfer and Adjust swipe buttons stayed open. Now one
   row at most is open; a touch anywhere else, a scroll or leaving the
   screen closes it, and that tap does not open an account by accident.
-  - Not checked: by hand (needs a finger: S26 demo build).
+  - Seen working: by hand on the iOS simulator (owner, 2026-12-25).
+  - Not checked: the S26.
 - Categories: reordering. Several causes, all fixed: the sideways
   Expense / Income pager could take the touch and leave the row stuck
   (pager locked during a drag; the drag library now handles a cancelled
@@ -198,7 +199,10 @@ Bugs:
   to the top.
   - Seen working: unit tests for the ordering rules; iOS simulator: the
     list opens and budgeted categories keep their place.
-  - Not checked: dragging by hand (S26 demo build).
+  - By hand on the iOS simulator (owner, 2026-12-25): dragging also moved
+    the whole page, because the screen was an iOS sheet that follows a
+    downward drag. The screen is now full screen.
+  - Not checked: the owner's second try after that change; the S26.
 - Add screen: the numpad jumped on the first digit, because the Split
   link appeared then, and again when the over-budget line did. Split is
   now always there and the warning takes the budget line's place.
