@@ -346,10 +346,10 @@ above are done and wait for these):
     version 4 backup without tags. S26 demo build, by tapping: making a
     tag from the add screen, an existing name picks that tag, changing an
     entry's tags, search, rename onto an existing name, merge, delete,
-    the fourth tag without Pro from both places, the Settings row.
+    the fourth tag without Pro from both places, the Settings row,
+    "repeat" keeping the tag, a Split over two categories tagging both.
   - CSV: the query was run on a copy of the sample data; the exported
     file itself was not opened.
-  - Not checked: "repeat" and saving a Split with tags.
 - Tags and subcategories that already exist stay visible without Pro
   (for example after restoring a backup). Both go into the backup file.
 - Subcategories are not started.
