@@ -242,6 +242,15 @@ Bugs:
   ("Rent: $7 → $14" for a $7 entry), and an entry dated in another month
   was added to this one.
   - Seen working: S26 demo build: the $7 entry reads "$0 → $7".
+- Editing an account could show its balance with ten or more decimals.
+  Amounts are now rounded to the currency's decimals in the account, bill,
+  goal and debt forms, and when an entry is saved (10 ÷ 3, conversions).
+  - Seen working: tests; iOS simulator: account form with such a balance.
+  - Not checked: saving an entry from a division or a conversion.
+- A minus balance could not be saved from the account numpad.
+  - Seen working: tests; iOS simulator: it opens in the numpad.
+  - Not checked: saving it by hand. Open: a minus cannot be typed into an
+    empty field.
 
 Screens:
 
@@ -273,7 +282,9 @@ Screens:
   spend per day below. Measured against expected income, since Flow has
   no overall monthly budget. No second ring: it would repeat the arc.
 - Accounts: this month's change on the left of the card, the trend line
-  on the right.
+  on the right. Built.
+  - Seen working: iOS simulator.
+  - Not checked: S26, a long amount in a long language.
 - The current colour themes stay; the mockup's lime is not adopted.
 
 ## After that — 1.6
