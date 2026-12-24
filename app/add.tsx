@@ -274,7 +274,7 @@ export default function AddScreen() {
   // line (below From/To) and the inline CategoryPicker — the top-6
   // chip strip is gone. SmartSuggestionRow handles "More…" → grid now.
   const categories = useCategoriesWithMeta();
-  const monthTotals = useMonthTotalsByCategory(monthKey(), 'expense');
+  const monthTotals = useMonthTotalsByCategory(monthKey(), 'expense', prefill?.editId);
   const [gridOpen, setGridOpen] = useState(false);
 
   // Confidence check: L1 (keyword) or L2 (merchant memory) with at least
@@ -1171,7 +1171,8 @@ export default function AddScreen() {
           const ccy = (cat.budgetCurrency as CurrencyCode | null) ?? currency;
           const spentRaw = monthTotals.find((m) => m.category === effectiveCat)?.total ?? 0;
           const spentInCcy = ccy === currency ? spentRaw : convert(spentRaw, currency, ccy);
-          const entered = parseFloat(amount) || 0;
+          // Another month's entry does not count towards this one.
+          const entered = monthKey(txDate) === monthKey() ? parseFloat(amount) || 0 : 0;
           const enteredInCcy =
             entered > 0
               ? ccy === effectiveEntryCurrency

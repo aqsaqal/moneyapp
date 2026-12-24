@@ -7,7 +7,7 @@
 //   const { transactions, addTransaction, deleteTransaction } = useAppData();
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { and, desc, eq, gt, gte, like, lt, lte, or, sql, isNull } from 'drizzle-orm';
+import { and, desc, eq, gt, gte, like, lt, lte, or, sql, isNull, ne } from 'drizzle-orm';
 import { getDB, getRawDB } from '@/utils/db/client';
 import {
   accounts,
@@ -688,7 +688,13 @@ export function useToDefaultCurrency(): (amount: number, accountId: string | nul
   }, [accts, defaultCcy]);
 }
 
-export function useMonthTotalsByCategory(key: string, type: 'expense' | 'income' = 'expense'): CategoryTotal[] {
+export function useMonthTotalsByCategory(
+  key: string,
+  type: 'expense' | 'income' = 'expense',
+  /** Leave one transaction out: the one being edited, whose new amount
+   *  the caller adds itself. */
+  excludeId?: string,
+): CategoryTotal[] {
   useVersion();
   const db = getDB();
   return useMemo(() => {
@@ -705,12 +711,17 @@ export function useMonthTotalsByCategory(key: string, type: 'expense' | 'income'
         total: sql<number>`SUM(COALESCE(${transactions.amountMain}, ${transactions.amount}))`.as('total'),
       })
       .from(transactions)
-      .where(and(eq(transactions.type, type), gte(transactions.date, s), lt(transactions.date, cap)))
+      .where(and(
+        eq(transactions.type, type),
+        gte(transactions.date, s),
+        lt(transactions.date, cap),
+        excludeId ? ne(transactions.id, excludeId) : undefined,
+      ))
       .groupBy(transactions.category)
       .all()
       .filter((r): r is CategoryTotal => !!r.category) as CategoryTotal[];
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [version, key, type]);
+  }, [version, key, type, excludeId]);
 }
 
 export interface DayTotal {
@@ -725,7 +736,7 @@ export function useDailySpend(key: string): DayTotal[] {
     const raw = getRawDB();
     // strftime works on unix seconds; we store ms.
     const rows = raw.getAllSync<{ day: number; amount: number }>(
-      `SELECT CAST(strftime('%d', date/1000, 'unixepoch') AS INTEGER) AS day,
+      `SELECT CAST(strftime('%d', date/1000, 'unixepoch', 'localtime') AS INTEGER) AS day,
               SUM(COALESCE(amount_main, amount)) AS amount
          FROM transactions
         WHERE type = 'expense' AND date >= ? AND date < ?

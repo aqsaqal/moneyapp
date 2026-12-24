@@ -84,7 +84,7 @@ export function useInsights(): Insights {
     const rows = raw.getAllSync(
       `SELECT
          category,
-         strftime('%Y-%m', date/1000, 'unixepoch') AS yyyymm,
+         strftime('%Y-%m', date/1000, 'unixepoch', 'localtime') AS yyyymm,
          NULL AS ccy,
          SUM(COALESCE(amount_main, amount)) AS total
        FROM transactions
