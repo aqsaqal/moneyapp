@@ -46,9 +46,12 @@ export interface TransactionRowProps {
   tags?: Tag[];
   /** Name of the entry's subcategory, shown after the category. */
   subcategory?: string;
+  /** Home's short form: one line of detail under the name (this text in
+   *  place of account, note and tags) on the colour of the card around it. */
+  compact?: { detail: string; background: string };
 }
 
-function TransactionRowInner({ t, currency = 'USD', onPressMore, onRepeat, tag, accountLabel, fromCurrency, toCurrency, accountIcon, accountColor, tags, subcategory }: TransactionRowProps) {
+function TransactionRowInner({ t, currency = 'USD', onPressMore, onRepeat, tag, accountLabel, fromCurrency, toCurrency, accountIcon, accountColor, tags, subcategory, compact }: TransactionRowProps) {
   const [sheetOpen, setSheetOpen] = useState(false);
   const swipeRef = useRef<SwipeableMethods>(null);
   const closeSwipe = () => swipeRef.current?.close();
@@ -71,7 +74,7 @@ function TransactionRowInner({ t, currency = 'USD', onPressMore, onRepeat, tag, 
   if (t.type === 'transfer') {
     icon = 'ArrowRightLeft';
     color = theme.transfer;
-    name = 'Transfer';
+    name = i18nT('add.transfer');
     amountColor = theme.transfer;
   } else if (t.type === 'income') {
     const cat = catInfo(t.category, 'income');
@@ -150,7 +153,7 @@ function TransactionRowInner({ t, currency = 'USD', onPressMore, onRepeat, tag, 
           // Wrap the caller's onPress so a double-tap can't trigger
           // two of whatever it does (open two edit modals, etc.).
           onPress={useOncePress(() => onPressMore?.())}
-          style={({ pressed }) => [styles.row, pressed && { backgroundColor: theme.bg3 }]}
+          style={({ pressed }) => [styles.row, compact && { backgroundColor: compact.background }, pressed && { backgroundColor: theme.bg3 }]}
           accessible
           accessibilityRole="button"
           accessibilityLabel={a11yLabel}
@@ -168,7 +171,8 @@ function TransactionRowInner({ t, currency = 'USD', onPressMore, onRepeat, tag, 
                 </Text>
               )}
             </View>
-            {accountLabel && (
+            {compact && <Text style={styles.note} numberOfLines={1}>{compact.detail}</Text>}
+            {!compact && accountLabel && (
               <View style={styles.accountRow}>
                 {accountIcon && (
                   <Icon
@@ -180,10 +184,10 @@ function TransactionRowInner({ t, currency = 'USD', onPressMore, onRepeat, tag, 
                 <Text style={styles.account} numberOfLines={1}>{accountLabel}</Text>
               </View>
             )}
-            {note && (
+            {!compact && note && (
               <Text style={styles.note} numberOfLines={1}>{note}</Text>
             )}
-            {!!tags?.length && (
+            {!compact && !!tags?.length && (
               <Text style={styles.tags} numberOfLines={1}>
                 {tags.map((g, i) => (
                   <Text key={g.id} style={{ color: g.color }}>{i > 0 ? '  ' : ''}#{g.name}</Text>

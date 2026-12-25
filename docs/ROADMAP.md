@@ -329,8 +329,9 @@ Screens:
   for what needs attention: overdue bills (one tile), bills due within
   three days, a budget that ran over, a category far above its usual
   month, the running event. No heading or buttons, and no row when there
-  is nothing to say. The recent entries and the separate event card
-  left Home; the daily bars moved into the opened Safe to spend card.
+  is nothing to say. The last three entries sit below the tiles
+  in one card without a heading. The separate event card left Home; the
+  daily bars moved into the opened Safe to spend card.
   Their scale bends above twice the typical day, so rent does not
   flatten the rest. A bill shows in its own currency; cards are white
   in the light theme.
@@ -339,6 +340,9 @@ Screens:
     text, nothing to warn about. S26
     demo build, by tapping: the opened card with its bars, Open Plan, the
     month card, its chart button, the overdue tile, hiding a tile.
+    The recent entries: iOS simulator, light, dark and German.
+  - Not checked: the recent entries by finger (edit, swipe, scrolling to
+    the third one), a transfer among them; the bent bar scale on the S26.
 - Sample data: a renter with a positive net worth, bills before today
   paid, budgets that fit the spending, three subcategories under Food and
   nothing dated later than now (Home and Activity disagreed by such an

@@ -5,9 +5,7 @@
 //   3. StartGuideCard, HomeExtras (islamic only)
 //   4. MonthSummaryCard: the month's arc, the same as on Activity
 //   5. HomeActionStrip: tiles for bills due and other warnings, if any
-//
-// Recent entries and the daily bars left Home on 2026-12-25 (owner's
-// mock): the list is one tap away in Activity.
+//   6. RecentCard: the last three entries
 
 import React, { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -21,6 +19,7 @@ import { FeatureSlots } from '@/features';
 import { DisposableHeroCard } from '@/components/BalanceCard';
 import { SafeToSpendCard } from '@/components/SafeToSpendCard';
 import { HomeActionStrip } from '@/components/HomeActionCard';
+import { RecentCard } from '@/components/RecentCard';
 import { MonthSummaryCard } from '@/components/MonthSummaryCard';
 import { WidgetNudgeCard } from '@/components/WidgetNudgeCard';
 import { StartGuideCard, startGuideOn } from '@/components/StartGuideCard';
@@ -283,6 +282,8 @@ export default function Home() {
 
         {/* Tiles for whatever needs attention; nothing when all is fine. */}
         <HomeActionStrip />
+
+        <RecentCard currency={currency} />
 
         {/* One-time nudge to put the Safe to spend widget on the home screen. */}
         {plannedIncome > 0 && <WidgetNudgeCard />}
