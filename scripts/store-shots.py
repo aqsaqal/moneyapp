@@ -1,73 +1,184 @@
-"""Compose store screenshots: a headline over a framed app capture, for every language.
+"""Compose store screenshots: a headline over a framed app capture, with the card
+that matters enlarged, for every language.
 
   python3 scripts/store-shots.py <captures dir> [lang ...]
 
-<captures dir>/<lang>/<shot>.png come from scripts/capture-shots.sh.
-Captions come from assets/store/generic/listings/<lang>.json, in the order of SHOTS.
+<captures dir>/<lang>/<shot>.png come from scripts/capture-shots.sh (1320x2868).
+Headlines (captions) and second lines (subs) come from
+assets/store/generic/listings/<lang>.json, in the order of SHOTS.
 Output: build/store-out/<lang>/<set>/<prefix>-<n>-<shot>.png. build/ is not committed:
 this script can always remake the images.
 """
+import glob
 import json
 import os
 import sys
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 src = sys.argv[1]
 only = sys.argv[2:]
 LISTINGS = 'assets/store/generic/listings'
 OUT = 'build/store-out'
-OUTFIT = 'node_modules/@expo-google-fonts/outfit/600SemiBold/Outfit_600SemiBold.ttf'
-# Outfit has only Latin letters (Turkish included); other scripts use a system font.
+OUTFIT = 'node_modules/@expo-google-fonts/outfit/%s/Outfit_%s.ttf'
+SYS = '/System/Library/Fonts/'
+LATIN = ((OUTFIT % (('800ExtraBold',) * 2), 0), (OUTFIT % (('600SemiBold',) * 2), 0))
+# (headline, second line). Outfit has only Latin letters (Turkish included).
 FONTS = {
-    'ru': ('/System/Library/Fonts/HelveticaNeue.ttc', 1), 'kk': ('/System/Library/Fonts/HelveticaNeue.ttc', 1),
-    'ja': ('/System/Library/Fonts/Hiragino Sans GB.ttc', 2),
-    'zh': ('/System/Library/Fonts/Hiragino Sans GB.ttc', 2),
-    'ko': ('/System/Library/Fonts/AppleSDGothicNeo.ttc', 6),
+    'ru': ((SYS + 'HelveticaNeue.ttc', 1), (SYS + 'HelveticaNeue.ttc', 10)),
+    'kk': ((SYS + 'HelveticaNeue.ttc', 1), (SYS + 'HelveticaNeue.ttc', 10)),
+    'ja': ((SYS + 'ヒラギノ角ゴシック W8.ttc', 0), (SYS + 'ヒラギノ角ゴシック W6.ttc', 0)),
+    'zh': ((SYS + 'Hiragino Sans GB.ttc', 2), (SYS + 'Hiragino Sans GB.ttc', 2)),
+    'ko': ((SYS + 'AppleSDGothicNeo.ttc', 14), (SYS + 'AppleSDGothicNeo.ttc', 4)),
 }
-BG, INK, LINE = (11, 11, 13), (244, 244, 245), (48, 48, 54)
-SHOTS = ['home', 'add', 'plan', 'event', 'activity', 'insights', 'accounts', 'themes']
-# One set per store size. Everything is laid out on a 1080-wide design and scaled.
+MINT, CREAM, INK, BEZEL = (0, 224, 158), (246, 241, 230), (9, 20, 17), (18, 20, 24)
+SHOTS = ['home', 'month', 'privacy', 'plan', 'event', 'breakdown', 'accounts', 'themes']
+# Pictures whose subject belongs to Flow Pro say so.
+PRO = {'breakdown', 'themes'}
 SETS = [('play', 'phone', 1080, 1920), ('appstore-6.9', 'iphone', 1320, 2868), ('appstore-6.5', 'iphone', 1284, 2778), ('appstore-6.3', 'iphone', 1206, 2622)]
+# The camera cutout; simctl leaves it out of some captures.
+ISLAND = (474, 42, 846, 151)
+W = 1320  # everything is laid out at this width and scaled to the set
 
 
 def rounded(im, r):
-    mask = Image.new('L', im.size, 0)
-    ImageDraw.Draw(mask).rounded_rectangle([0, 0, im.size[0], im.size[1]], r, fill=255)
-    im.putalpha(mask)
+    im = im.convert('RGBA')
+    mask = Image.new('L', (im.width * 2, im.height * 2), 0)
+    ImageDraw.Draw(mask).rounded_rectangle([0, 0, im.width * 2 - 1, im.height * 2 - 1], r * 2, fill=255)
+    im.putalpha(mask.resize(im.size, Image.LANCZOS))
     return im
 
 
-def fit_font(draw, text, path, index, size, max_w):
-    """The largest size up to `size` at which every caption line fits the canvas."""
-    while size > 30:
-        font = ImageFont.truetype(path, size, index=index)
-        if max(draw.textlength(line, font=font) for line in text.split('\n')) <= max_w:
-            return font
-        size -= 2
-    return ImageFont.truetype(path, size, index=index)
+def shadow(c, x, y, w, h, r, blur, alpha, dy):
+    layer = Image.new('RGBA', c.size, (0, 0, 0, 0))
+    ImageDraw.Draw(layer).rounded_rectangle([x, y + dy, x + w, y + h + dy], r, fill=(0, 0, 0, alpha))
+    c.alpha_composite(layer.filter(ImageFilter.GaussianBlur(blur)))
+
+
+def card_edges(im, x, y):
+    """Top and bottom of the first card below y, looking down column x."""
+    bg = im.getpixel((x, y))
+    differs = lambda v: sum(abs(a - b) for a, b in zip(im.getpixel((x, v)), bg)) > 6
+    top = next(v for v in range(y, im.height) if differs(v))
+    bottom = next(v for v in range(top + 60, im.height) if not any(differs(v + k) for k in range(6)))
+    return top, bottom
+
+
+class Picture:
+    def __init__(self, lang, bg, height):
+        self.lang, self.H = lang, height
+        self.c = Image.new('RGBA', (W, height), bg + (255,))
+        self.big, self.small = FONTS.get(lang, LATIN)
+
+    def capture(self, name):
+        im = Image.open(f'{src}/{self.lang}/{name}.png').convert('RGB')
+        ImageDraw.Draw(im).rounded_rectangle(ISLAND, (ISLAND[3] - ISLAND[1]) // 2, fill=(0, 0, 0))
+        return im
+
+    def font(self, face, text, size, max_w):
+        """The largest size up to `size` at which every line fits."""
+        d = ImageDraw.Draw(self.c)
+        while size > 30 and max(d.textlength(l, font=ImageFont.truetype(face[0], size, index=face[1])) for l in text.split('\n')) > max_w:
+            size -= 2
+        return ImageFont.truetype(face[0], size, index=face[1])
+
+    def text(self, face, text, y, size):
+        f = self.font(face, text, size, W - 120)
+        ImageDraw.Draw(self.c).multiline_text((W / 2, y), text, font=f, fill=INK, anchor='ma', align='center', spacing=round(size * .06))
+
+    def head(self, caption, sub):
+        # Lines share a baseline grid whatever the size, so pictures line up.
+        self.text(self.big, caption, 130, 150)
+        self.text(self.small, sub, 520, 58)
+
+    def checks(self, caption, sub):
+        d = ImageDraw.Draw(self.c)
+        f = self.font(self.big, caption, 134, W - 244 - 60)
+        y = 130
+        for line in caption.split('\n'):
+            d.ellipse([84, y + 22, 208, y + 146], fill=INK)
+            d.line([(116, y + 88), (138, y + 110), (178, y + 62)], fill=MINT, width=15, joint='curve')
+            d.text((244, y + 84), line, font=f, fill=INK, anchor='lm')
+            y += 196
+        self.text(self.small, sub, 750, 58)
+
+    def phone(self, name, w, y, x=None):
+        im = self.capture(name)
+        im = im.resize((w, round(im.height * w / im.width)), Image.LANCZOS)
+        x = (W - w) // 2 if x is None else x
+        b, r = round(w * .019), round(w * .125)
+        shadow(self.c, x - b, y - b, w + 2 * b, im.height + 2 * b, r + b, 45, 110, 26)
+        ImageDraw.Draw(self.c).rounded_rectangle([x - b, y - b, x + w + b, y + im.height + b], r + b, fill=BEZEL)
+        im = rounded(im, r)
+        left = max(0, -x)
+        self.c.alpha_composite(im.crop((left, 0, min(w, W - x), min(im.height, self.H - y))), (max(0, x), y))
+
+    def zoom(self, name, box, y, w=1240, r=60):
+        im = self.capture(name).crop(box)
+        im = im.resize((w, round(im.height * w / im.width)), Image.LANCZOS)
+        x = (W - w) // 2
+        y = min(y, self.H - im.height - 40)  # the 9:16 set is much shorter
+        shadow(self.c, x, y, w, im.height, r, 60, 150, 34)
+        self.c.alpha_composite(rounded(im, r), (x, y))
+
+    def pro(self):
+        f = ImageFont.truetype(LATIN[0][0], 40)
+        d = ImageDraw.Draw(self.c)
+        w = d.textlength('Flow Pro', font=f) + 56
+        d.rounded_rectangle([(W - w) / 2, 618, (W + w) / 2, 684], 33, fill=INK)
+        d.text((W / 2, 651), 'Flow Pro', font=f, fill=MINT, anchor='mm')
+
+
+def compose(lang, shot, caption, sub, height):
+    p = Picture(lang, CREAM if SHOTS.index(shot) % 2 else MINT, height)
+    if shot == 'privacy':
+        p.checks(caption, sub)
+        p.phone('arc', 1060, 900)
+        return p.c
+    p.head(caption, sub)
+    if shot in PRO:
+        p.pro()
+    if shot == 'themes':
+        p.phone('theme-graphite', 760, 1010, -250)
+        p.phone('theme-espresso', 760, 1010, 810)
+        p.phone('theme-ink', 880, 800)
+        return p.c
+    screen = {'month': 'home', 'breakdown': 'activity'}.get(shot, shot)
+    p.phone(screen, 1040, 740)
+    im = p.capture(screen)
+    # Where the enlarged card starts looking on the capture, and where it lands.
+    if shot == 'home':
+        top, bottom = card_edges(im, 700, 420)
+        p.zoom(screen, (48, top, 1272, bottom), 1030)
+    elif shot == 'month':
+        _, above = card_edges(im, 700, 420)
+        top, bottom = card_edges(im, 700, above + 10)
+        p.zoom(screen, (48, top, 1272, bottom), 1290)
+    elif shot == 'plan':
+        top, bottom = card_edges(im, 300, 600)
+        p.zoom(screen, (48, top, 1272, bottom), 1225)
+    elif shot == 'event':
+        top, bottom = card_edges(im, 700, 320)
+        p.zoom(screen, (48, top, 1272, bottom), 1010)
+    elif shot == 'breakdown':
+        p.zoom(screen, (0, 1535, 1320, 2055), 1865)
+    elif shot == 'accounts':
+        top, bottom = card_edges(im, 300, 470)
+        p.zoom(screen, (48, top, 1272, bottom), 1110)
+    return p.c
 
 
 langs = sorted(d for d in os.listdir(src) if os.path.isdir(f'{src}/{d}'))
 if only:
     langs = [l for l in langs if l in only]
 for lang in langs:
-    captions = json.load(open(f'{LISTINGS}/{lang}.json'))['captions']
-    path, index = FONTS.get(lang, (OUTFIT, 0))
-    for set_name, prefix, W, H in SETS:
+    texts = json.load(open(f'{LISTINGS}/{lang}.json'))
+    for set_name, prefix, w, h in SETS:
         out = f'{OUT}/{lang}/{set_name}'
         os.makedirs(out, exist_ok=True)
-        k = W / 1080
-        for i, (name, caption) in enumerate(zip(SHOTS, captions), 1):
-            canvas = Image.new('RGB', (W, H), BG)
-            d = ImageDraw.Draw(canvas)
-            font = fit_font(d, caption, path, index, round(76 * k), W - round(96 * k))
-            d.multiline_text((W / 2, 96 * k), caption, font=font, fill=INK, anchor='ma', align='center', spacing=14 * k)
-            cap = Image.open(f'{src}/{lang}/{name}.png').convert('RGBA')
-            w = round(880 * k)
-            cap = cap.resize((w, round(cap.height * w / cap.width)), Image.LANCZOS)
-            x, y = (W - w) // 2, round(380 * k)
-            b = round(3 * k)
-            d.rounded_rectangle([x - b, y - b, x + w + b, y + cap.height + b], round(75 * k), outline=LINE, width=b)
-            canvas.paste(rounded(cap, round(72 * k)), (x, y), cap)
-            canvas.save(f'{out}/{prefix}-{i}-{name}.png')
+        # Pictures of an earlier set must not end up in an upload.
+        for old in glob.glob(f'{out}/{prefix}-[0-9]-*.png'):
+            os.remove(old)
+        for i, shot in enumerate(SHOTS):
+            im = compose(lang, shot, texts['captions'][i], texts['subs'][i], round(h * W / w))
+            im.convert('RGB').resize((w, h), Image.LANCZOS).save(f'{out}/{prefix}-{i + 1}-{shot}.png')
     print('composed', lang)
