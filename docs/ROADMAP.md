@@ -347,8 +347,8 @@ Screens:
     finger: scrolling to the third, tap to edit, a new entry and a
     transfer appearing, swipe to delete. The bent bar scale: iOS
     simulator only (no rent-sized day in the S26 data).
-  - Not checked: the wide card by finger (swipe, ×, tap); seen on the iOS
-    simulator in light and dark, with a long name and very large text.
+    The wide card: iOS simulator in light and dark, a long name, very
+    large text; S26 by finger: swipe, × on the last card, tap.
 - Sample data: a renter with a positive net worth, bills before today
   paid, budgets that fit the spending, three subcategories under Food and
   nothing dated later than now (Home and Activity disagreed by such an
