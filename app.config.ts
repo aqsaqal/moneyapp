@@ -42,7 +42,7 @@ const config: ExpoConfig = {
     // Increment monotonically per upload to App Store Connect — see the
     // checklist in v2-features.md §1.1. version stays the marketing
     // string ('1.0.0'); buildNumber is what Apple uniques on.
-    buildNumber: '8',
+    buildNumber: '9',
     supportsTablet: false,
     icon: ICON,
     requireFullScreen: true,
