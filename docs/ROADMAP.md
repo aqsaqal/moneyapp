@@ -372,6 +372,9 @@ above are done and wait for these):
   in Split (one per category) once a category has any; a second filter
   row in Activity; shares in the breakdown; a CSV column; in the backup.
   Making one needs Pro, using one that exists does not.
+  Added the same day (owner): a picked category that has none shows one
+  "+ New subcategory" chip on the add screen, for everyone; without Pro
+  it opens the Pro page. Not for a category the app only guessed.
   - Seen working: iOS simulator: all of these screens; moving an entry to
     another category, rename, delete and backup restore run by a script.
     S26 demo build, by tapping: make, rename, delete, Pro gate, the add

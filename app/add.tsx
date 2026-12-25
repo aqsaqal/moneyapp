@@ -320,9 +320,9 @@ export default function AddScreen() {
     : lastOfMode?.accountId ?? predicted.accountId;
   const effectiveCat = mode === 'transfer' ? null : catOverride ?? fallbackCat;
   // Offer the first subcategory only for a category the person picked: a
-  // guess changes while typing and would move the numpad. Pro only, so it
-  // is never an ad on this screen.
-  const offerSubcat = !!catOverride && !!effectiveCat && effectiveCat !== 'adjustment' && canUse('subcategories');
+  // guess changes while typing and would move the numpad. Without Pro the
+  // chip opens the Pro page, like Split above.
+  const offerSubcat = !!catOverride && !!effectiveCat && effectiveCat !== 'adjustment';
   // Belongs to one category, so changing the category drops it.
   const subcategoryId = subcategories.some((s) => s.id === subPicked && s.categoryId === effectiveCat) ? subPicked : null;
   const effectiveAcct =
