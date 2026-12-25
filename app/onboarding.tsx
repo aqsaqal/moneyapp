@@ -282,8 +282,10 @@ function AccountStep({
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
       <ScrollView
-        style={styles.scroll}
-        contentContainerStyle={{ paddingBottom: spacing.xl }}
+        style={{ flex: 1 }}
+        // Side padding belongs to the content: on the scroll view itself iOS
+        // counts it twice on one side when the layout runs right to left.
+        contentContainerStyle={styles.scrollContent}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="interactive"
         showsVerticalScrollIndicator={false}
@@ -709,6 +711,7 @@ function CurrencySearchModal({
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: theme.bg },
   scroll: { flex: 1, paddingHorizontal: spacing.xl, paddingTop: spacing.lg },
+  scrollContent: { paddingHorizontal: spacing.xl, paddingTop: spacing.lg, paddingBottom: spacing.xl },
   brandWrap: { marginBottom: spacing.lg },
   welcome: { color: theme.text2, fontSize: sizes.md, marginTop: spacing.lg },
   brand: { color: theme.text1, fontSize: 48, fontFamily: font.displayBold },
