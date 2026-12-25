@@ -462,8 +462,21 @@ after the new screens so that they are mirrored only once.
     bars, category and bill sheets, light theme. Found and fixed there:
     the symbol's side in the Add screen's big amount and in Activity's
     category chips.
-  - Not checked: first start in Arabic; widgets; the PDF report; Urdu on
-    Android; dragging accounts, tabs and pinned categories.
+  - Seen working: test emulator, 2026-12-25: first start in Arabic and
+    Urdu (the layout now flips right after the language is chosen, not at
+    the end), Urdu screens, dragging accounts, tabs and pinned
+    categories, both widgets at their first size in both languages on an
+    English phone (they now follow Flow's language, not the phone's), the
+    month PDF in both languages, the year PDF in Urdu (export only).
+  - PDF report: translated into Arabic and Urdu, English for the rest.
+    Bug fixed, live in 1.5: amounts in other currencies were printed and
+    added up as if they were the main currency.
+  - Not checked: the larger Android widget sizes right to left; iOS
+    widgets on a phone (only drawn on the Mac from the same code); the
+    PDF on iOS. Seen once and not again: two accounts blank for a moment
+    after a drag that scrolled the page (emulator).
+  - Sample data has no Arabic or Urdu names yet; needed for the store
+    pictures.
 - Arabic, the thirteenth language, on top of that: app strings (complete
   on the branch, Urdu too: 66 texts were missing in each), both
   store listings and a set of captioned screenshots. Machine translation

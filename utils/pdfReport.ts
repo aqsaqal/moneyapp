@@ -235,7 +235,7 @@ function buildHtml(title: string, sections: string): string {
   <body>
     <header>
       <h1>${escapeHtml(title)}</h1>
-      <div class="meta">${escapeHtml(APP_NAME)} · ${r('pdf.generated', { date: generatedAt })}</div>
+      <div class="meta">${rtl ? `<bdi>${escapeHtml(APP_NAME)}</bdi>` : escapeHtml(APP_NAME)} · ${r('pdf.generated', { date: generatedAt })}</div>
     </header>
     ${sections}
     <footer>${r('pdf.disclaimer')}</footer>
