@@ -526,8 +526,9 @@ Release work, started on Saken's word on 2026-12-25:
   - Seen working on the simulator with the fixes: those three; first start
     and the four tabs in Urdu; changing the language in Settings (Urdu,
     English, Arabic); the Safe to spend widget in Arabic in three sizes.
-  - iOS build 9 is archived. Next: upload it, withdraw 1.6 from Apple's
-    review, attach build 9, and the owner submits. Android stays at build 8.
+  - 2026-12-25: 1.6 with build 8 withdrawn from Apple's review; the owner
+    submitted it again with build 9 (waiting for review, goes live by itself
+    after approval). Android stays at build 8.
   - Not checked: build 9 itself on an iPhone; the Quick add and Lock Screen
     widgets in Arabic on iOS.
 
