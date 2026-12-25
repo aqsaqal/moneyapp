@@ -19,6 +19,8 @@ export type WidgetTop = { label: string; color: string; value: string };
 export type WidgetSnapshot = {
   v: 1;
   asOf: string;
+  /** Flow's own language decides the widget's direction, not the phone's. */
+  rtl: boolean;
   pro: boolean;
   homeUrl: string;
   lockedText: string;

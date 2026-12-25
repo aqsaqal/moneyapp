@@ -19,7 +19,7 @@ import {
   useRecurring, useTransactions,
 } from '@/hooks/useAppData';
 import { APP_SCHEME, pushWidgetSnapshot, type WidgetSnapshot } from '@/utils/widget';
-import { sgn } from '@/utils/direction';
+import { RTL, sgn } from '@/utils/direction';
 
 export function WidgetSync() {
   const t = useT();
@@ -102,6 +102,7 @@ export function WidgetSync() {
     return {
       v: 1,
       asOf: `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`,
+      rtl: RTL,
       pro,
       homeUrl: `${APP_SCHEME}://`,
       lockedText: t('widget.locked', { app: APP_NAME }),

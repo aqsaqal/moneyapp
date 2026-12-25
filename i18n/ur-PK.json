@@ -798,5 +798,14 @@
   "me.share": "{app} شیئر کریں",
   "me.share.message": "میں اپنے پیسوں کا حساب {app} سے رکھتا/رکھتی ہوں۔ نہ اکاؤنٹ، نہ انٹرنیٹ کی ضرورت: {url}",
   "recurring.dayField": "مہینے کا دن",
-  "__notice__": "Machine-translated; native review pending. Pull requests welcome."
+  "__notice__": "Machine-translated; native review pending. Pull requests welcome.",
+  "pdf.net": "خالص",
+  "pdf.byCategory": "زمرے کے لحاظ سے خرچ",
+  "pdf.share": "اخراجات کا %",
+  "pdf.date": "تاریخ",
+  "pdf.description": "تفصیل",
+  "pdf.none": "اس مہینے کوئی اندراج نہیں۔",
+  "pdf.annual": "{year} — سالانہ رپورٹ",
+  "pdf.generated": "{date} کو بنائی گئی",
+  "pdf.disclaimer": "صرف ذاتی استعمال کے لیے۔ یہ مالی، ٹیکس یا مذہبی مشورہ نہیں ہے۔"
 }

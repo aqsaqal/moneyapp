@@ -805,5 +805,14 @@
   "guide.demo.cta": "Start with my own data",
   "me.share": "Share {app}",
   "me.share.message": "I track my money with {app}. No account, works offline: {url}",
-  "recurring.dayField": "Day of the month"
+  "recurring.dayField": "Day of the month",
+  "pdf.net": "Net",
+  "pdf.byCategory": "Spending by category",
+  "pdf.share": "% of expenses",
+  "pdf.date": "Date",
+  "pdf.description": "Description",
+  "pdf.none": "No transactions this month.",
+  "pdf.annual": "{year} — annual report",
+  "pdf.generated": "generated {date}",
+  "pdf.disclaimer": "For personal use only. Not financial, tax, or religious advice."
 }

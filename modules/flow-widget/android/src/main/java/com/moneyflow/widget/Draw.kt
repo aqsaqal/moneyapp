@@ -65,7 +65,11 @@ object Draw {
     return bmp
   }
 
-  private fun bar(w: Int, h: Int, progress: Float, track: Int, fill: Int): Bitmap {
+  /** Lay the widget out in the app's direction, whatever the phone's language is. */
+  private fun direct(views: RemoteViews, rtl: Boolean) =
+    views.setInt(R.id.fw_root, "setLayoutDirection", if (rtl) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR)
+
+  private fun bar(w: Int, h: Int, progress: Float, track: Int, fill: Int, rtl: Boolean): Bitmap {
     val bmp = Bitmap.createBitmap(max(1, w), max(1, h), Bitmap.Config.ARGB_8888)
     val c = Canvas(bmp)
     val p = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -73,8 +77,18 @@ object Draw {
     p.color = track
     c.drawRoundRect(RectF(0f, 0f, w.toFloat(), h.toFloat()), r, r, p)
     p.color = fill
-    c.drawRoundRect(RectF(0f, 0f, w * min(1f, max(0f, progress)), h.toFloat()), r, r, p)
+    val len = w * min(1f, max(0f, progress))
+    c.drawRoundRect(if (rtl) RectF(w - len, 0f, w.toFloat(), h.toFloat()) else RectF(0f, 0f, len, h.toFloat()), r, r, p)
     return bmp
+  }
+
+  /** Titles are letter-spaced, which tears Arabic letters apart: right to left the plain twin shows. */
+  private fun title(views: RemoteViews, spaced: Int, plain: Int, show: Boolean, text: String, color: Int, rtl: Boolean) {
+    val on = if (rtl) plain else spaced
+    views.setViewVisibility(if (rtl) spaced else plain, View.GONE)
+    views.setViewVisibility(on, if (show) View.VISIBLE else View.GONE)
+    views.setTextViewText(on, text)
+    views.setTextColor(on, color)
   }
 
   private fun dot(sizePx: Int, color: Int): Bitmap {
@@ -110,6 +124,7 @@ object Draw {
       return
     }
     views.setViewVisibility(R.id.fw_empty, View.GONE)
+    direct(views, snap.rtl)
 
     // 2×2 is the free size; anything wider or taller is Pro. Samsung's
     // launcher says how many cells it gave us; others get judged by dp
@@ -185,15 +200,13 @@ object Draw {
     views.setTextViewTextSize(R.id.fw_dayline, TypedValue.COMPLEX_UNIT_SP, t.day)
     views.setTextViewTextSize(R.id.fw_verdict, TypedValue.COMPLEX_UNIT_SP, t.verdict)
 
-    views.setViewVisibility(R.id.fw_title, if (plan.title) View.VISIBLE else View.GONE)
-    views.setTextViewText(R.id.fw_title, snap.title)
-    views.setTextColor(R.id.fw_title, text2)
+    title(views, R.id.fw_title, R.id.fw_title_rtl, plan.title, snap.title, text2, snap.rtl)
     views.setTextViewText(R.id.fw_perday, snap.perDay)
     views.setTextColor(R.id.fw_perday, text1)
     views.setTextViewTextSize(R.id.fw_perday, TypedValue.COMPLEX_UNIT_SP, t.amount)
     views.setTextViewText(R.id.fw_aday, snap.aDay)
     views.setTextColor(R.id.fw_aday, text2)
-    views.setImageViewBitmap(R.id.fw_bar, bar(((wDp - 2 * t.pad) * d).roundToInt(), (6 * d).roundToInt(), snap.progress, bg2, tone))
+    views.setImageViewBitmap(R.id.fw_bar, bar(((wDp - 2 * t.pad) * d).roundToInt(), (6 * d).roundToInt(), snap.progress, bg2, tone, snap.rtl))
     views.setTextViewText(R.id.fw_dayline, snap.dayLine)
     views.setTextColor(R.id.fw_dayline, text3)
     views.setTextViewText(R.id.fw_verdict, snap.verdict)
@@ -217,10 +230,8 @@ object Draw {
     val top = snap.top
     val showTop = plan.top
     views.setViewVisibility(R.id.fw_top, if (showTop) View.VISIBLE else View.GONE)
-    views.setViewVisibility(R.id.fw_top_title, if (showTop) View.VISIBLE else View.GONE)
+    title(views, R.id.fw_top_title, R.id.fw_top_title_rtl, showTop, snap.topTitle, text2, snap.rtl)
     if (showTop) {
-      views.setTextViewText(R.id.fw_top_title, snap.topTitle)
-      views.setTextColor(R.id.fw_top_title, text2)
       val dots = intArrayOf(R.id.fw_td1, R.id.fw_td2, R.id.fw_td3)
       val labels = intArrayOf(R.id.fw_tl1, R.id.fw_tl2, R.id.fw_tl3)
       val values = intArrayOf(R.id.fw_tv1, R.id.fw_tv2, R.id.fw_tv3)
@@ -252,6 +263,7 @@ object Draw {
     val text2 = snap?.color("text2", MUTE) ?: MUTE
     views.setImageViewBitmap(R.id.fw_bg, rounded((wDp * d).roundToInt(), (hDp * d).roundToInt(), bg, border, 22 * d))
 
+    direct(views, snap?.rtl == true)
     if (snap == null || !snap.pro) {
       views.setViewVisibility(R.id.fw_cells, View.GONE)
       views.setViewVisibility(R.id.fw_locked, View.VISIBLE)

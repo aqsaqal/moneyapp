@@ -98,34 +98,51 @@ function detectCurrency(localeOverride?: LocaleCode): CurrencyCode {
 let onDone: (() => void) | null = null;
 export function setOnboardingDoneHandler(fn: (() => void) | null) { onDone = fn; }
 
+async function reloadForDirection() {
+  if (__DEV__) DevSettings.reload();
+  else await reloadAppAsync('direction');
+}
+
 export default function Onboarding() {
   const router = useRouter();
   const t = useT();
 
   // Auto-detect from device locale + region. User can override either.
+  // A language chosen just before the direction flipped is kept across
+  // that reload, and the flow goes on at the currency.
+  const resumed = useMemo(() => kv.get('onboardingLocale') as LocaleCode | undefined, []);
   const initialLocale = useMemo<LocaleCode>(() => {
-    const detected = detectLocale();
+    const detected = resumed ?? detectLocale();
     setI18nLocale(detected);
     return detected;
-  }, []);
+  }, [resumed]);
   const [locale, setLocale] = useState<LocaleCode>(initialLocale);
   const [currency, setCurrency] = useState<CurrencyCode>(() => detectCurrency(initialLocale));
   // Dev: /onboarding?step=account opens on a later step (screenshots).
   const devStep = useLocalSearchParams<{ step?: string }>().step;
   const [step, setStep] = useState<'language' | 'currency' | 'account'>(
-    __DEV__ && (devStep === 'currency' || devStep === 'account') ? devStep : 'language',
+    __DEV__ && (devStep === 'currency' || devStep === 'account') ? devStep : resumed ? 'currency' : 'language',
   );
 
   const region = Localization.getLocales()[0]?.regionCode ?? null;
 
-  function pickLanguage(code: LocaleCode) {
+  async function pickLanguage(code: LocaleCode) {
     setLocale(code);
     setI18nLocale(code);
     // Step 1 → Step 2: re-derive currency from the chosen language so
     // a user who picks kk-KZ from a US device still lands on KZT.
     setCurrency(detectCurrency(code));
-    // Recorded now, seen after the reload at the end of onboarding.
-    commitDirection(code);
+    if (commitDirection(code)) {
+      // The layout only flips on a reload: do it now, so the rest of the
+      // flow already runs the right way.
+      kv.set('onboardingLocale', code);
+      try {
+        await reloadForDirection();
+        return;
+      } catch {
+        /* go on in the old direction; finish() tries again */
+      }
+    }
     setStep('currency');
   }
 
@@ -137,6 +154,7 @@ export default function Onboarding() {
     if (finished.current) return;
     finished.current = true;
     kv.set('locale', locale);
+    kv.delete('onboardingLocale');
     kv.set('currency', currency);
     if (account) {
       const meta = FIRST_ACCOUNT_TYPES.find((x) => x.value === account.type) ?? FIRST_ACCOUNT_TYPES[0];
@@ -168,8 +186,7 @@ export default function Onboarding() {
     }
     if (Platform.OS !== 'web' && isRtlLocale(locale) !== RTL) {
       try {
-        if (__DEV__) DevSettings.reload();
-        else await reloadAppAsync('direction');
+        await reloadForDirection();
         return;
       } catch {
         /* go on in the old direction; the next start has the right one */
@@ -193,7 +210,7 @@ export default function Onboarding() {
       <LanguageStep
         detected={locale}
         region={region}
-        onPick={pickLanguage}
+        onPick={(c) => void pickLanguage(c)}
         t={t}
       />
     );
@@ -399,7 +416,6 @@ function LanguageStep({
         >
           <Text style={[styles.optionText, { color: theme.bg }]}>{detectedDef.name}</Text>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-            {detectedDef.rtl && <Text style={[styles.rtl, { color: theme.bg }]}>RTL</Text>}
             <MaterialCommunityIcons name="check" size={20} color={theme.bg} />
           </View>
         </Pressable>
@@ -413,7 +429,6 @@ function LanguageStep({
               accessibilityRole="button"
             >
               <Text style={styles.optionText}>{l.name}</Text>
-              {l.rtl && <Text style={styles.rtl}>RTL</Text>}
             </Pressable>
           ))}
         </View>
@@ -477,7 +492,7 @@ function LanguageSearchModal({
           <Input
             value={query}
             onChangeText={setQuery}
-            placeholder={t('currencyPicker.search')}
+            placeholder={t('common.search')}
             placeholderTextColor={theme.text3}
             style={styles.search}
             autoCorrect={false}
@@ -494,7 +509,6 @@ function LanguageSearchModal({
                 <Text style={[styles.modalRowName, picked && { color: theme.accent }]}>
                   {item.name}
                 </Text>
-                {item.rtl && <Text style={styles.rtl}>RTL</Text>}
                 {picked && (
                   <MaterialCommunityIcons name="check" size={18} color={theme.accent} />
                 )}
@@ -717,7 +731,6 @@ const styles = StyleSheet.create({
   },
   optionActive: { backgroundColor: theme.accent, borderColor: 'transparent' },
   optionText: { color: theme.text1, fontSize: sizes.md, fontFamily: font.body },
-  rtl: { color: theme.warning, fontSize: sizes.xs, fontFamily: font.bodySemi },
   moreLink: {
     flexDirection: 'row',
     alignItems: 'center',

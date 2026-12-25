@@ -797,5 +797,14 @@
   "guide.demo.cta": "ابدأ ببياناتي",
   "me.share": "مشاركة {app}",
   "me.share.message": "أتابع أموالي مع {app}. بلا حساب ويعمل دون إنترنت: {url}",
-  "recurring.dayField": "يوم الشهر"
+  "recurring.dayField": "يوم الشهر",
+  "pdf.net": "الصافي",
+  "pdf.byCategory": "الإنفاق حسب الفئة",
+  "pdf.share": "% من المصروفات",
+  "pdf.date": "التاريخ",
+  "pdf.description": "الوصف",
+  "pdf.none": "لا توجد معاملات هذا الشهر.",
+  "pdf.annual": "{year} — التقرير السنوي",
+  "pdf.generated": "أُنشئ في {date}",
+  "pdf.disclaimer": "للاستخدام الشخصي فقط. ليس نصيحة مالية أو ضريبية أو دينية."
 }

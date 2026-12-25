@@ -36,6 +36,8 @@ struct FwSnapshot: Decodable {
   let top: [FwTop]
   let quickTitle: String
   let quick: [FwQuick]
+  /// Flow's own language decides the direction, not the phone's. Missing in snapshots from before 1.6.
+  var rtl: Bool? = nil
 }
 
 enum FwData {
@@ -138,7 +140,7 @@ struct SafeToSpendView: View {
   var body: some View {
     let c = snap.colors
     VStack(alignment: .leading, spacing: 4) {
-      Text(snap.title.uppercased()).font(.system(size: 10, weight: .semibold)).tracking(0.8).foregroundColor(fwColor(c.text2))
+      Text(snap.title.uppercased()).font(.system(size: 10, weight: .semibold)).tracking(snap.rtl == true ? 0 : 0.8).foregroundColor(fwColor(c.text2))
       HStack(alignment: .lastTextBaseline, spacing: 5) {
         Text(snap.perDay).font(.system(size: family == .systemSmall ? 22 : family == .systemLarge ? 34 : 28, weight: .bold)).foregroundColor(fwColor(c.text1))
           .minimumScaleFactor(0.6).lineLimit(1)
@@ -162,7 +164,7 @@ struct SafeToSpendView: View {
         }
         .padding(.top, 10)
         if !snap.top.isEmpty {
-          Text(snap.topTitle.uppercased()).font(.system(size: 10, weight: .semibold)).tracking(0.8).foregroundColor(fwColor(c.text2))
+          Text(snap.topTitle.uppercased()).font(.system(size: 10, weight: .semibold)).tracking(snap.rtl == true ? 0 : 0.8).foregroundColor(fwColor(c.text2))
             .padding(.top, 14)
           ForEach(Array(snap.top.enumerated()), id: \.offset) { _, r in
             HStack(spacing: 8) {
@@ -227,7 +229,7 @@ struct QuickAddView: View {
   var body: some View {
     let c = snap.colors
     VStack(alignment: .leading, spacing: 8) {
-      Text(snap.quickTitle.uppercased()).font(.system(size: 10, weight: .semibold)).tracking(0.8).foregroundColor(fwColor(c.text2))
+      Text(snap.quickTitle.uppercased()).font(.system(size: 10, weight: .semibold)).tracking(snap.rtl == true ? 0 : 0.8).foregroundColor(fwColor(c.text2))
       HStack(spacing: 8) {
         ForEach(Array(snap.quick.prefix(4).enumerated()), id: \.offset) { _, q in
           Link(destination: URL(string: q.url) ?? URL(string: snap.homeUrl)!) {
@@ -281,6 +283,7 @@ struct FwRoot<Content: View>: View {
     Group {
       if let snap = entry.snap { content(snap, family) } else { FwEmpty(text: "Open the app to set up") }
     }
+    .environment(\.layoutDirection, entry.snap?.rtl == true ? .rightToLeft : .leftToRight)
     .widgetBackground(bg)
   }
 }

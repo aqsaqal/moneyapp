@@ -10,6 +10,7 @@ class Snapshot(private val o: JSONObject) {
   class Quick(val label: String, val color: Int, val url: String)
   class Top(val label: String, val color: Int, val value: String)
 
+  val rtl get() = o.optBoolean("rtl")
   val pro get() = o.optBoolean("pro")
   val homeUrl get() = o.optString("homeUrl", "")
   val lockedText get() = o.optString("lockedText", "")
