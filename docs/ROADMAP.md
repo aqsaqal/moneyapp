@@ -476,8 +476,8 @@ after the new screens so that they are mirrored only once.
     widgets on a phone (only drawn on the Mac from the same code); the
     PDF on iOS. Seen once and not again: two accounts blank for a moment
     after a drag that scrolled the page (emulator).
-  - Sample data has no Arabic or Urdu names yet; needed for the store
-    pictures.
+  - Sample data has Arabic and Urdu names (2026-12-25); not seen on a
+    screen yet.
 - Arabic, the thirteenth language, on top of that: app strings (complete
   on the branch, Urdu too: 66 texts were missing in each), both
   store listings and a set of captioned screenshots. Machine translation
