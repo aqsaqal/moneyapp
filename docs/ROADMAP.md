@@ -5,8 +5,9 @@ Last updated 2026-12-25.
 
 ## Status — 1.4.0
 
-- 1.5.0 was submitted to both stores on 2026-12-25 and is waiting for
-  review; details at the end of the 1.5 section. 1.4 stays live until then.
+- 1.5.0 is live on Google Play and in review at the App Store, as
+  reported by Saken after submitting both on 2026-12-25; details at the
+  end of the 1.5 section. On iOS 1.4 stays live until approval.
 - Flow 1.4 (iOS build 6, Android version code 6) is live on both stores,
   as reported by Saken on 2026-12-10. The live builds were not opened to
   confirm, at their request.
