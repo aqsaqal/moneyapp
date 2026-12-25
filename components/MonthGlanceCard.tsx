@@ -17,6 +17,7 @@ import { useT } from '@/hooks/useT';
 import { useOncePress } from '@/hooks/useOncePress';
 import { kv } from '@/utils/kv';
 import { formatMoney, type CurrencyCode } from '@/constants/currency';
+import { dirIcon, sgn, tracking } from '@/utils/direction';
 
 interface Props {
   income: number;
@@ -55,10 +56,10 @@ export function MonthGlanceCard({ income, spending, currency }: Props) {
       <View style={styles.line1}>
         <Text style={styles.label}>{t('home.glance.title')}:</Text>
         <Text style={[styles.net, { color: netColor }]} numberOfLines={1}>
-          {' '}{netUp ? '+' : '−'}{formatMoney(Math.abs(net), currency)}
+          {' '}{netUp ? sgn('+') : sgn('−')}{formatMoney(Math.abs(net), currency)}
         </Text>
         <View style={{ flex: 1 }} />
-        <MaterialCommunityIcons name="chevron-right" size={16} color={theme.text3} />
+        <MaterialCommunityIcons name={dirIcon('chevron-right')} size={16} color={theme.text3} />
       </View>
       <Text style={styles.line2} numberOfLines={1}>
         <Text style={{ color: theme.accent }}>
@@ -88,7 +89,7 @@ const styles = StyleSheet.create({
     color: theme.text2,
     fontSize: sizes.xs,
     textTransform: 'uppercase',
-    letterSpacing: 0.5,
+    letterSpacing: tracking(0.5),
   },
   net: { fontSize: sizes.md, fontFamily: font.displayBold },
   line2: { fontSize: sizes.sm, fontFamily: font.body },

@@ -23,6 +23,7 @@ import { theme, font, sizes, radii, spacing, activeThemeIsLight } from '@/consta
 import { formatMoney, type CurrencyCode } from '@/constants/currency';
 import { DailyBars } from '@/components/DailyBars';
 import { useT } from '@/hooks/useT';
+import { dirIcon, sgn, tracking } from '@/utils/direction';
 
 export interface SafeToSpendCardProps {
   /** Income − unpaid bills − spent so far (display currency). */
@@ -109,7 +110,7 @@ export function SafeToSpendCard({
         <View style={styles.breakdown}>
           <Row label={t('hero.leftThisMonth')} value={formatMoney(disposable, currency)} color={disposable < 0 ? theme.expense : theme.text1} />
           {forecast != null && (
-            <Row label={t('hero.projected')} value={`${forecast < 0 ? '−' : ''}${formatMoney(Math.abs(forecast), currency)}`} color={toneColor} />
+            <Row label={t('hero.projected')} value={`${forecast < 0 ? sgn('−') : ''}${formatMoney(Math.abs(forecast), currency)}`} color={toneColor} />
           )}
           <Row label={t('forecast.avgPerDay')} value={formatMoney(avgDailyVariable, currency)} />
           <Row label={t('forecast.remainingBills')} value={formatMoney(remainingBills, currency)} />
@@ -126,7 +127,7 @@ export function SafeToSpendCard({
               <Text style={styles.planLinkText}>{t('hero.openPlan')}</Text>
               {/* The glyph sits a touch high against the text's font metrics
                   on both platforms; nudge it onto the baseline. */}
-              <MaterialCommunityIcons name="chevron-right" size={16} color={theme.accent} style={{ marginTop: 2 }} />
+              <MaterialCommunityIcons name={dirIcon('chevron-right')} size={16} color={theme.accent} style={{ marginTop: 2 }} />
             </Pressable>
           )}
         </View>
@@ -158,14 +159,14 @@ const styles = StyleSheet.create({
     fontSize: sizes.xs,
     fontFamily: font.bodySemi,
     textTransform: 'uppercase',
-    letterSpacing: 0.6,
+    letterSpacing: tracking(0.6),
   },
   amountRow: { flexDirection: 'row', alignItems: 'baseline', gap: spacing.sm },
   amount: {
     color: theme.text1,
     fontSize: sizes.display,
     fontFamily: font.displayBold,
-    letterSpacing: -1,
+    letterSpacing: tracking(-1),
     flexShrink: 1,
   },
   aDay: { color: theme.text2, fontSize: sizes.md, fontFamily: font.body },
@@ -199,7 +200,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: spacing.md },
-  rowLabel: { color: theme.text3, fontSize: sizes.xs, textTransform: 'uppercase', letterSpacing: 0.4 },
+  rowLabel: { color: theme.text3, fontSize: sizes.xs, textTransform: 'uppercase', letterSpacing: tracking(0.4) },
   rowValue: { fontSize: sizes.sm, fontFamily: font.bodySemi },
   hint: { color: theme.text3, fontSize: sizes.xs, lineHeight: 16, marginTop: 2 },
   bars: { marginVertical: spacing.xs },

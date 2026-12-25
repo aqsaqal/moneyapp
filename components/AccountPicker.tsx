@@ -25,6 +25,7 @@ import { convert } from '@/utils/fx';
 import { kv } from '@/utils/kv';
 import { t as i18nT } from '@/utils/i18n';
 import type { Account } from '@/utils/db/schema';
+import { tracking } from '@/utils/direction';
 
 export interface AccountPickerProps {
   visible: boolean;
@@ -218,7 +219,7 @@ const styles = StyleSheet.create({
     fontSize: 10,
     fontFamily: font.bodySemi,
     textTransform: 'uppercase',
-    letterSpacing: 0.5,
+    letterSpacing: tracking(0.5),
     paddingHorizontal: 6,
     paddingVertical: 1,
     borderRadius: 4,
@@ -231,7 +232,7 @@ const styles = StyleSheet.create({
     fontSize: 10,
     fontFamily: font.bodySemi,
     textTransform: 'uppercase',
-    letterSpacing: 0.5,
+    letterSpacing: tracking(0.5),
     paddingHorizontal: 6,
     paddingVertical: 1,
     borderRadius: 4,

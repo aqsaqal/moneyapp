@@ -43,6 +43,7 @@ import { buildEditPrefill } from '@/utils/prefill';
 import { catInfo } from '@/constants/categories';
 import type { Transaction } from '@/utils/db/schema';
 import { Alert } from 'react-native';
+import { dirIcon, tracking } from '@/utils/direction';
 
 export default function EventDetail() {
   const t = useT();
@@ -75,7 +76,7 @@ export default function EventDetail() {
       <SafeAreaView style={styles.safe} edges={['top']}>
         <View style={styles.header}>
           <Pressable onPress={() => router.back()} hitSlop={10} accessibilityRole="button" accessibilityLabel={t('common.back')}>
-            <MaterialCommunityIcons name="chevron-left" size={26} color={theme.text2} />
+            <MaterialCommunityIcons name={dirIcon('chevron-left')} size={26} color={theme.text2} />
           </Pressable>
           <View />
           <View />
@@ -135,7 +136,7 @@ export default function EventDetail() {
     <SafeAreaView style={styles.safe} edges={['top']}>
       <View style={styles.header}>
         <Pressable onPress={() => router.back()} hitSlop={10} accessibilityRole="button" accessibilityLabel={t('common.back')}>
-          <MaterialCommunityIcons name="chevron-left" size={26} color={theme.text2} />
+          <MaterialCommunityIcons name={dirIcon('chevron-left')} size={26} color={theme.text2} />
         </Pressable>
         <Text style={styles.title} numberOfLines={1}>{event.name}</Text>
         <Pressable onPress={() => setMenuOpen(true)} hitSlop={10} accessibilityRole="button" accessibilityLabel={t('common.edit')}>
@@ -398,7 +399,7 @@ const styles = StyleSheet.create({
   heroIcon: { width: 48, height: 48, borderRadius: radii.lg, alignItems: 'center', justifyContent: 'center' },
   heroRange: { color: theme.text1, fontSize: sizes.md, fontFamily: font.bodySemi },
   heroStatus: { color: theme.text3, fontSize: sizes.xs, marginTop: 2 },
-  heroLabel: { color: theme.text2, fontSize: sizes.xs, textTransform: 'uppercase', letterSpacing: 0.5 },
+  heroLabel: { color: theme.text2, fontSize: sizes.xs, textTransform: 'uppercase', letterSpacing: tracking(0.5) },
   heroValue: { fontSize: sizes.xxxl, fontFamily: font.displayBold },
   heroSub: { color: theme.text2, fontSize: sizes.sm },
   heroFoot: { color: theme.text3, fontSize: sizes.xs, marginTop: 2 },
@@ -417,7 +418,7 @@ const styles = StyleSheet.create({
   },
   bannerText: { flex: 1, color: theme.text1, fontSize: sizes.sm },
   bannerCta: { color: theme.accent, fontSize: sizes.sm, fontFamily: font.bodySemi },
-  section: { color: theme.text2, fontSize: sizes.sm, textTransform: 'uppercase', letterSpacing: 1 },
+  section: { color: theme.text2, fontSize: sizes.sm, textTransform: 'uppercase', letterSpacing: tracking(1) },
   catRow: { gap: 6, paddingVertical: 4 },
   catHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   catIcon: { width: 28, height: 28, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },

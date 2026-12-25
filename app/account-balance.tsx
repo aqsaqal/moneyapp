@@ -13,9 +13,10 @@ import { kv } from '@/utils/kv';
 import { formatMoney, type CurrencyCode } from '@/constants/currency';
 import { useAccounts } from '@/hooks/useAppData';
 import { useAccountBalanceHistory } from '@/hooks/useAccountBalanceHistory';
+import { mirrored, sgn, tracking } from '@/utils/direction';
 
 /** formatMoney leaves the sign to the caller; a balance needs its minus. */
-const signed = (n: number, c: CurrencyCode) => `${n < 0 ? '−' : ''}${formatMoney(n, c)}`;
+const signed = (n: number, c: CurrencyCode) => `${n < 0 ? sgn('−') : ''}${formatMoney(n, c)}`;
 
 type Period = 3 | 6 | 12 | 96;
 const PERIODS: { v: Period; k: string }[] = [
@@ -103,7 +104,7 @@ export default function AccountBalanceDetail() {
               color={up ? theme.accent : theme.expense}
             />
             <Text style={[styles.delta, { color: up ? theme.accent : theme.expense }]}>
-              {up ? '+' : '−'}{formatMoney(Math.abs(delta), ac)}{' '}
+              {up ? sgn('+') : sgn('−')}{formatMoney(Math.abs(delta), ac)}{' '}
               ({up ? '↑' : '↓'}{Math.abs(pct).toFixed(1)}%)
             </Text>
             <Text style={styles.deltaTail}>
@@ -115,7 +116,7 @@ export default function AccountBalanceDetail() {
         {series.length >= 2 ? (
           <>
             <View style={{ flexDirection: 'row', height: chartHeight }}>
-              <View style={{ flex: 1 }}>
+              <View style={[{ flex: 1 }, mirrored]}>
                 <CartesianChart
                   data={series}
                   xKey="i"
@@ -144,15 +145,15 @@ export default function AccountBalanceDetail() {
               <View style={styles.yAxis}>
                 <View style={styles.yTickRow}>
                   <View style={styles.yTick} />
-                  <Text style={styles.yLabel} numberOfLines={1}>{signed(maxBal, ac)}</Text>
+                  <Text style={styles.yLabel} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>{signed(maxBal, ac)}</Text>
                 </View>
                 <View style={styles.yTickRow}>
                   <View style={[styles.yTick, styles.yTickDashed]} />
-                  <Text style={styles.yLabel} numberOfLines={1}>{signed((maxBal + minBal) / 2, ac)}</Text>
+                  <Text style={styles.yLabel} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>{signed((maxBal + minBal) / 2, ac)}</Text>
                 </View>
                 <View style={styles.yTickRow}>
                   <View style={styles.yTick} />
-                  <Text style={styles.yLabel} numberOfLines={1}>{signed(minBal, ac)}</Text>
+                  <Text style={styles.yLabel} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>{signed(minBal, ac)}</Text>
                 </View>
               </View>
             </View>
@@ -170,7 +171,7 @@ export default function AccountBalanceDetail() {
               <View style={styles.statCell}>
                 <Text style={styles.statLabel}>{t('account.chart.change')}</Text>
                 <Text style={[styles.statValue, { color: up ? theme.accent : theme.expense }]}>
-                  {up ? '+' : '−'}{Math.abs(pct).toFixed(1)}%
+                  {up ? sgn('+') : sgn('−')}{Math.abs(pct).toFixed(1)}%
                 </Text>
               </View>
             </View>
@@ -208,7 +209,7 @@ const styles = StyleSheet.create({
   periodText: { color: theme.text2, fontSize: sizes.sm, fontFamily: font.bodySemi },
   periodTextActive: { color: theme.bg },
   body: { paddingHorizontal: spacing.lg, paddingTop: spacing.lg, paddingBottom: spacing.xxl, gap: spacing.md },
-  label: { color: theme.text2, fontSize: sizes.xs, textTransform: 'uppercase', letterSpacing: 0.5 },
+  label: { color: theme.text2, fontSize: sizes.xs, textTransform: 'uppercase', letterSpacing: tracking(0.5) },
   value: { color: theme.text1, fontSize: 32, fontFamily: font.displayBold },
   deltaRow: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap' },
   delta: { fontSize: sizes.sm, fontFamily: font.bodySemi },
@@ -222,6 +223,6 @@ const styles = StyleSheet.create({
   yLabel: { color: theme.text3, fontSize: 10, flexShrink: 1 },
   statRow: { flexDirection: 'row', gap: spacing.lg, marginTop: spacing.md },
   statCell: { flex: 1, gap: 2 },
-  statLabel: { color: theme.text2, fontSize: sizes.xs, textTransform: 'uppercase', letterSpacing: 0.5 },
+  statLabel: { color: theme.text2, fontSize: sizes.xs, textTransform: 'uppercase', letterSpacing: tracking(0.5) },
   statValue: { color: theme.text1, fontSize: sizes.md, fontFamily: font.bodySemi },
 });

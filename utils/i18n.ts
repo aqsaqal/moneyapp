@@ -16,6 +16,7 @@
 // and we don't need pluralization/namespaces/lazy-loading for ~100 strings.
 
 import { kv } from '@/utils/kv';
+import { isRtlLocale } from '@/utils/intlLocale';
 
 import en from '@/i18n/en.json';
 import ar from '@/i18n/ar.json';
@@ -251,9 +252,15 @@ export function t(key: string, vars?: Record<string, string | number>): string {
     raw = SOURCE[key] ?? key;
   }
   if (vars) {
-    return raw.replace(/\{(\w+)\}/g, (_, name) =>
-      String(vars[name] ?? `{${name}}`),
-    );
+    // Right to left, a name in another script is isolated: it would drag
+    // the punctuation next to it along, and a sentence that starts with one
+    // would run left to right.
+    const rtl = isRtlLocale(currentLocale) && Object.values(vars).some((v) => typeof v === 'string');
+    const text = raw.replace(/\{(\w+)\}/g, (_, name) => {
+      const v = vars[name] ?? `{${name}}`;
+      return rtl && typeof v === 'string' && name !== 'app' ? `\u2068${v}\u2069` : String(v);
+    });
+    return rtl ? `\u200F${text}` : text;
   }
   return raw;
 }

@@ -32,6 +32,7 @@ import { catInfo } from '@/constants/categories';
 import { formatMoney, type CurrencyCode } from '@/constants/currency';
 import { convert } from '@/utils/fx';
 import type { Transaction } from '@/utils/db/schema';
+import { dirIcon, tracking } from '@/utils/direction';
 
 export type AnalyticsType = 'expense' | 'income';
 
@@ -163,7 +164,7 @@ export function CategoriesAnalytics({
       {/* Period selector — arrows + tappable date label */}
       <View style={styles.periodRow}>
         <Pressable onPress={onPrevPeriod} hitSlop={8} style={styles.periodArrow}>
-          <MaterialCommunityIcons name="chevron-left" size={22} color={theme.text2} />
+          <MaterialCommunityIcons name={dirIcon('chevron-left')} size={22} color={theme.text2} />
         </Pressable>
         <View style={styles.periodMid}>
           <Pressable onPress={onPickPeriod} style={styles.periodLabel} accessibilityRole="button">
@@ -177,7 +178,7 @@ export function CategoriesAnalytics({
           )}
         </View>
         <Pressable onPress={onNextPeriod} hitSlop={8} style={styles.periodArrow}>
-          <MaterialCommunityIcons name="chevron-right" size={22} color={theme.text2} />
+          <MaterialCommunityIcons name={dirIcon('chevron-right')} size={22} color={theme.text2} />
         </Pressable>
       </View>
 
@@ -313,7 +314,7 @@ const styles = StyleSheet.create({
   headlineLabel: {
     color: theme.text3,
     fontSize: sizes.xs,
-    letterSpacing: 0.8,
+    letterSpacing: tracking(0.8),
     fontFamily: font.bodySemi,
   },
   headlineAmount: { fontSize: 36, fontFamily: font.displayBold },
@@ -321,7 +322,7 @@ const styles = StyleSheet.create({
   sectionLabel: {
     color: theme.text3,
     fontSize: sizes.xs,
-    letterSpacing: 0.8,
+    letterSpacing: tracking(0.8),
     fontFamily: font.bodySemi,
     paddingHorizontal: spacing.md,
     marginTop: spacing.sm,

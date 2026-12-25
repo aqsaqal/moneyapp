@@ -57,6 +57,8 @@ import { canUse } from '@/utils/pro';
 import { useHaptics } from '@/hooks/useHaptics';
 import { t as i18nT } from '@/utils/i18n';
 import type { Transaction } from '@/utils/db/schema';
+import { ARROW, bidi, dirIcon, tracking } from '@/utils/direction';
+import { Input } from '@/components/Input';
 
 type Mode = 'expense' | 'income' | 'transfer';
 
@@ -1020,7 +1022,7 @@ export default function AddScreen() {
             in view because it drives the category suggestion. */}
         {(noteOpen || !!note) && (
           <View style={styles.noteRow}>
-            <TextInput
+            <Input
               ref={noteRef}
               value={note}
               onChangeText={setNote}
@@ -1099,7 +1101,7 @@ export default function AddScreen() {
                   setFromAcct(id);
                 }}
               />
-              <MaterialCommunityIcons name="arrow-right" size={20} color={theme.text3} />
+              <MaterialCommunityIcons name={dirIcon('arrow-right')} size={20} color={theme.text3} />
               <TransferAcctRow
                 label={t('add.transfer.to')}
                 accounts={pickerList}
@@ -1148,7 +1150,7 @@ export default function AddScreen() {
                         currency: effectiveEntryCurrency,
                       }}
                     />
-                    <MaterialCommunityIcons name="arrow-right" size={20} color={theme.text3} />
+                    <MaterialCommunityIcons name={dirIcon('arrow-right')} size={20} color={theme.text3} />
                     <CategoryPickerRow
                       label={t('add.toCategory')}
                       cats={cats}
@@ -1170,7 +1172,7 @@ export default function AddScreen() {
                       autoLabel={badge}
                       transactionType="income"
                     />
-                    <MaterialCommunityIcons name="arrow-right" size={20} color={theme.text3} />
+                    <MaterialCommunityIcons name={dirIcon('arrow-right')} size={20} color={theme.text3} />
                     <TransferAcctRow
                       label={t('add.transfer.to')}
                       accounts={accounts}
@@ -1240,9 +1242,9 @@ export default function AddScreen() {
                   </Text>
                 ) : (
                   <Text style={styles.budgetBarLabel} numberOfLines={1} adjustsFontSizeToFit>
-                    {cat.name}:{' '}
+                    {bidi(cat.name)}:{' '}
                     {enteredInCcy > 0
-                      ? `${formatMoney(spentInCcy, ccy)} → ${formatMoney(projected, ccy)}`
+                      ? `${formatMoney(spentInCcy, ccy)} ${ARROW} ${formatMoney(projected, ccy)}`
                       : formatMoney(spentInCcy, ccy)}
                     {' '}/ {formatMoney(cat.monthlyBudget, ccy)} {t('budget.thisMonth')}
                   </Text>
@@ -1267,9 +1269,9 @@ export default function AddScreen() {
           }
           return (
             <Text style={styles.budgetNeutralLine} numberOfLines={1} adjustsFontSizeToFit>
-              {cat.name}:{' '}
+              {bidi(cat.name)}:{' '}
               {enteredInCcy > 0
-                ? `${formatMoney(spentInCcy, ccy)} → ${formatMoney(projected, ccy)}`
+                ? `${formatMoney(spentInCcy, ccy)} ${ARROW} ${formatMoney(projected, ccy)}`
                 : formatMoney(spentInCcy, ccy)}
               {' '}{t('budget.thisMonth')}
             </Text>
@@ -1639,7 +1641,7 @@ const styles = StyleSheet.create({
     fontSize: sizes.xs,
     fontFamily: font.bodySemi,
     textTransform: 'uppercase',
-    letterSpacing: 0.6,
+    letterSpacing: tracking(0.6),
   },
   amountSecondary: {
     fontSize: 32,
@@ -1665,7 +1667,7 @@ const styles = StyleSheet.create({
     fontSize: 10,
     fontFamily: font.bodySemi,
     textTransform: 'uppercase',
-    letterSpacing: 0.5,
+    letterSpacing: tracking(0.5),
     paddingHorizontal: 6,
     paddingVertical: 1,
     borderRadius: 4,
@@ -1745,7 +1747,7 @@ const styles = StyleSheet.create({
     fontSize: 10,
     fontFamily: font.bodySemi,
     textTransform: 'uppercase',
-    letterSpacing: 0.5,
+    letterSpacing: tracking(0.5),
     paddingHorizontal: 6,
     paddingVertical: 2,
     borderRadius: 4,

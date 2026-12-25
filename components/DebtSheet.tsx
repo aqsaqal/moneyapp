@@ -10,7 +10,6 @@ import {
   ScrollView,
   StyleSheet,
   Text,
-  TextInput,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -27,6 +26,8 @@ import { showToast } from '@/components/Toast';
 import { amountText, type CurrencyCode } from '@/constants/currency';
 import type { Account, Debt } from '@/utils/db/schema';
 import { closeOrDismissKeyboard } from '@/utils/keyboard';
+import { tracking } from '@/utils/direction';
+import { Input } from '@/components/Input';
 
 const PALETTE = [
   '#EF4444', '#F97316', '#EAB308', '#10B981',
@@ -162,7 +163,7 @@ export function DebtSheet({ visible, debt, account, onClose }: DebtSheetProps) {
         <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
           <View style={styles.field}>
             <Text style={styles.fieldLabel}>{t('debt.field.name')}</Text>
-            <TextInput
+            <Input
               value={name}
               onChangeText={setName}
               placeholder={t('plan.debts.namePlaceholder')}
@@ -180,7 +181,7 @@ export function DebtSheet({ visible, debt, account, onClose }: DebtSheetProps) {
           ) : (
             <View style={styles.field}>
               <Text style={styles.fieldLabel}>{t('debt.field.balance')}</Text>
-              <TextInput
+              <Input
                 value={balance}
                 onChangeText={setBalance}
                 keyboardType="decimal-pad"
@@ -193,7 +194,7 @@ export function DebtSheet({ visible, debt, account, onClose }: DebtSheetProps) {
           )}
           <View style={styles.field}>
             <Text style={styles.fieldLabel}>{t('debt.field.apr')}</Text>
-            <TextInput
+            <Input
               value={apr}
               onChangeText={setApr}
               keyboardType="decimal-pad"
@@ -205,7 +206,7 @@ export function DebtSheet({ visible, debt, account, onClose }: DebtSheetProps) {
           </View>
           <View style={styles.field}>
             <Text style={styles.fieldLabel}>{t('debt.field.minPayment')}</Text>
-            <TextInput
+            <Input
               value={minPayment}
               onChangeText={setMinPayment}
               keyboardType="decimal-pad"
@@ -332,7 +333,7 @@ const styles = StyleSheet.create({
   title: { color: theme.text1, fontSize: sizes.lg, fontFamily: font.displayBold },
   scroll: { gap: spacing.md, paddingBottom: spacing.lg },
   field: { gap: 6 },
-  fieldLabel: { color: theme.text2, fontSize: sizes.xs, textTransform: 'uppercase', letterSpacing: 0.5 },
+  fieldLabel: { color: theme.text2, fontSize: sizes.xs, textTransform: 'uppercase', letterSpacing: tracking(0.5) },
   input: {
     backgroundColor: theme.bg2,
     color: theme.text1,

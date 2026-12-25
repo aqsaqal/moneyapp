@@ -7,6 +7,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { theme, font, sizes, radii } from '@/constants/theme';
 import { setHalalStatus } from '@/hooks/useAppData';
 import type { Transaction } from '@/utils/db/schema';
+import { tracking } from '@/utils/direction';
 
 const STATUSES: { id: NonNullable<Transaction['halalStatus']>; label: string; color: string }[] = [
   { id: 'halal', label: 'Halal', color: theme.accent },
@@ -36,7 +37,7 @@ export function HalalStatusSheet({ txId }: { txId: string }) {
 
 const styles = StyleSheet.create({
   wrap: { padding: 8, gap: 6 },
-  label: { color: theme.text2, fontSize: sizes.xs, textTransform: 'uppercase', letterSpacing: 1 },
+  label: { color: theme.text2, fontSize: sizes.xs, textTransform: 'uppercase', letterSpacing: tracking(1) },
   row: { flexDirection: 'row', gap: 6, flexWrap: 'wrap' },
   chip: { paddingHorizontal: 12, paddingVertical: 10, borderRadius: radii.pill, borderWidth: 1, backgroundColor: theme.bg2 },
   chipText: { fontSize: sizes.xs, fontFamily: font.body },

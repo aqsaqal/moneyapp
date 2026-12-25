@@ -42,6 +42,8 @@ import { monthKey } from '@/utils/format';
 import { convert as fxConvert } from '@/utils/fx';
 import { type CurrencyCode } from '@/constants/currency';
 import { kv } from '@/utils/kv';
+import { tracking } from '@/utils/direction';
+import { dateText } from '@/utils/intlLocale';
 
 export default function Home() {
   const router = useRouter();
@@ -188,7 +190,7 @@ export default function Home() {
           <Text style={styles.brand}>{APP_NAME}</Text>
           {/* Context for every per-day number on the screen. */}
           <Text style={styles.dateLine} numberOfLines={1}>
-            {now.toLocaleDateString(getLocale(), { weekday: 'long', day: 'numeric', month: 'long' })}
+            {dateText(now, getLocale(), { weekday: 'long', day: 'numeric', month: 'long' })}
             {' · '}
             {t('home.dayOf', { d: daysElapsed, n: dim })}
           </Text>
@@ -321,7 +323,7 @@ const styles = StyleSheet.create({
     fontSize: 10,
     fontFamily: font.bodySemi,
     textTransform: 'uppercase',
-    letterSpacing: 0.5,
+    letterSpacing: tracking(0.5),
   },
   disabledNextTitle: { color: theme.text2, fontSize: sizes.md, marginTop: 2, fontFamily: font.bodySemi },
   disabledNextHint: { color: theme.text3, fontSize: sizes.xs, marginTop: 2 },

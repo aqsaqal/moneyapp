@@ -116,8 +116,6 @@
   "currencyPicker.crypto": "Kripto",
   "currencyPicker.metals": "Kovine",
   "currencyPicker.search": "Iskanje valute",
-  "me.arabicNumerals": "Arabsko-indijske številke",
-  "me.arabicNumerals.hint": "Prikaži ٠١٢٣٤٥٦٧٨٩ namesto 0123456789",
   "me.biometric": "Biometrično zaklepanje",
   "me.biometric.hintSupported": "Face ID / prstni odtis za odpiranje aplikacije",
   "me.biometric.hintUnsupported": "Ni na voljo na tej napravi",

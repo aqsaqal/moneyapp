@@ -116,8 +116,6 @@
   "currencyPicker.crypto": "暗号資産",
   "currencyPicker.metals": "貴金属",
   "currencyPicker.search": "通貨を検索",
-  "me.arabicNumerals": "アラビア・インド数字",
-  "me.arabicNumerals.hint": "0123456789 の代わりに ٠١٢٣٤٥٦٧٨٩ を表示",
   "me.biometric": "生体認証ロック",
   "me.biometric.hintSupported": "アプリを開くのに Face ID／指紋が必要",
   "me.biometric.hintUnsupported": "この端末では利用できません",

@@ -11,6 +11,7 @@ import { APP_NAME } from '@/constants/flavor';
 import { kv } from '@/utils/kv';
 import { HAS_WIDGETS, pinWidget, widgetCount } from '@/utils/widget';
 import { useT } from '@/hooks/useT';
+import { dirIcon } from '@/utils/direction';
 
 export function WidgetNudgeCard() {
   const t = useT();
@@ -63,7 +64,7 @@ export function WidgetNudgeCard() {
         <Text style={styles.body}>{t('home.widgetNudge.body')}</Text>
         <Pressable onPress={add} hitSlop={6} style={styles.cta} accessibilityRole="button">
           <Text style={styles.ctaText}>{t('home.widgetNudge.cta')}</Text>
-          <MaterialCommunityIcons name="chevron-right" size={16} color={theme.accent} />
+          <MaterialCommunityIcons name={dirIcon('chevron-right')} size={16} color={theme.accent} />
         </Pressable>
       </View>
       <Pressable onPress={done} hitSlop={10} accessibilityRole="button" accessibilityLabel={t('common.close')}>

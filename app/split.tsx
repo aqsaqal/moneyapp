@@ -44,6 +44,7 @@ import { AccountPicker } from '@/components/AccountPicker';
 import { NativeDatePicker } from '@/components/NativeDatePicker';
 import { Icon } from '@/components/Icon';
 import { showToast } from '@/components/Toast';
+import { RTL, tracking } from '@/utils/direction';
 
 const SHARES_KEY = 'splitLastShares';
 const EPS = 0.005;
@@ -343,7 +344,7 @@ function SplitRow({
   const onLayout = (e: LayoutChangeEvent) => setWidth(e.nativeEvent.layout.width);
   const fromX = (x: number) => {
     if (width <= 0) return;
-    const frac = Math.min(1, Math.max(0, x / width));
+    const frac = Math.min(1, Math.max(0, (RTL ? width - x : x) / width));
     // The far end means all of it, even when the total isn't a whole
     // number of steps.
     onChange(frac >= 1 ? total : roundTo(frac * total, step));
@@ -406,7 +407,7 @@ const styles = StyleSheet.create({
     gap: 6,
     alignItems: 'center',
   },
-  totalLabel: { color: theme.text2, fontSize: sizes.xs, textTransform: 'uppercase', letterSpacing: 0.5 },
+  totalLabel: { color: theme.text2, fontSize: sizes.xs, textTransform: 'uppercase', letterSpacing: tracking(0.5) },
   totalValue: { color: theme.text1, fontSize: sizes.display, fontFamily: font.displayBold },
   metaRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: spacing.sm, marginTop: 4 },
   metaChip: {
@@ -421,7 +422,7 @@ const styles = StyleSheet.create({
   },
   metaText: { color: theme.text2, fontSize: sizes.xs, fontFamily: font.bodySemi },
   remainRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  remainLabel: { color: theme.text2, fontSize: sizes.xs, textTransform: 'uppercase', letterSpacing: 0.5 },
+  remainLabel: { color: theme.text2, fontSize: sizes.xs, textTransform: 'uppercase', letterSpacing: tracking(0.5) },
   remainValue: { fontSize: sizes.xl, fontFamily: font.displayBold, marginTop: 2 },
   actionChip: {
     flexDirection: 'row',

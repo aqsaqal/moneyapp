@@ -116,8 +116,6 @@
   "currencyPicker.crypto": "Krypto",
   "currencyPicker.metals": "Metale",
   "currencyPicker.search": "Szukaj waluty",
-  "me.arabicNumerals": "Cyfry arabsko-indyjskie",
-  "me.arabicNumerals.hint": "Pokaż ٠١٢٣٤٥٦٧٨٩ zamiast 0123456789",
   "me.biometric": "Blokada biometryczna",
   "me.biometric.hintSupported": "Face ID / odcisk wymagany do otwarcia aplikacji",
   "me.biometric.hintUnsupported": "Niedostępne na tym urządzeniu",

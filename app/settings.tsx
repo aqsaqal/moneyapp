@@ -23,7 +23,6 @@ import React, { useEffect, useState } from 'react';
 import {
   Alert,
   DevSettings,
-  I18nManager,
   Linking,
   Share,
   Platform,
@@ -79,6 +78,9 @@ import { ProfileSheet } from '@/components/ProfileSheet';
 import { switchActiveProfile, type Profile } from '@/utils/profiles';
 import { useHaptics } from '@/hooks/useHaptics';
 import { LOCALES } from '@/constants/locales';
+import { commitDirection, dirX } from '@/utils/direction';
+import { numericDate } from '@/utils/intlLocale';
+import { reloadAppAsync } from 'expo';
 
 export default function SettingsScreen() {
   const router = useRouter();
@@ -121,7 +123,6 @@ export default function SettingsScreen() {
 
         <Group title={t('settings.groups.look')}>
           <LanguageRow />
-          <ArabicNumeralsRow />
           <AppearanceRow />
           <ThemeRow />
           <TabOrderRow />
@@ -173,7 +174,7 @@ function Toggle({ on, onToggle, disabled }: { on: boolean; onToggle: () => void;
       accessibilityRole="switch"
       accessibilityState={{ checked: on, disabled: !!disabled }}
     >
-      <View style={[sectionStyles.toggleKnob, on && { transform: [{ translateX: 18 }] }]} />
+      <View style={[sectionStyles.toggleKnob, on && { transform: [{ translateX: dirX(18) }] }]} />
     </Pressable>
   );
 }
@@ -184,9 +185,7 @@ async function reloadApp(t: (k: string) => string) {
     return;
   }
   try {
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const Updates = require('expo-updates');
-    await Updates.reloadAsync();
+    await reloadAppAsync('language');
   } catch {
     Alert.alert(t('me.lang.changeTitle'), t('me.lang.restartManual'));
   }
@@ -436,11 +435,7 @@ function changeLocale(next: string, tFn: (k: string) => string) {
           kv.set('locale', next);
           setI18nLocale(next as LocaleCode);
           if (Platform.OS !== 'web') {
-            const shouldBeRTL = next.startsWith('ar');
-            if (shouldBeRTL !== I18nManager.isRTL) {
-              I18nManager.forceRTL(shouldBeRTL);
-              kv.set('rtlSetForLocale', next);
-            }
+            commitDirection(next);
             await reloadApp(tFn);
           }
         },
@@ -595,30 +590,6 @@ function TabOrderRow() {
       <SettingRow label={t('settings.tabOrder')} value={value} icon="view-dashboard-outline" onPress={() => setOpen(true)} />
       <TabOrderSheet visible={open} onClose={() => setOpen(false)} />
     </>
-  );
-}
-
-function ArabicNumeralsRow() {
-  const t = useT();
-  const [on, setOn] = useState<boolean>(kv.getBool('arabicNumerals', true));
-  const locale = kv.get('locale') ?? 'en-US';
-  if (!locale.startsWith('ar')) return null;
-  return (
-    <SettingRow
-      label={t('me.arabicNumerals')}
-      hint={t('me.arabicNumerals.hint')}
-      icon="numeric-9-plus-box-multiple-outline"
-      trailing={
-        <Toggle
-          on={on}
-          onToggle={() => {
-            const next = !on;
-            setOn(next);
-            kv.setBool('arabicNumerals', next);
-          }}
-        />
-      }
-    />
   );
 }
 
@@ -869,7 +840,7 @@ function ExportRow() {
     else void exportYearlyPdf(now.getFullYear(), currency).catch(() => {});
   };
   const lastHint = lastExport
-    ? t('settings.export.lastBackup', { when: new Date(lastExport).toLocaleDateString() })
+    ? t('settings.export.lastBackup', { when: numericDate(new Date(lastExport), kv.get('locale')) })
     : t('settings.export.never');
   return (
     <>

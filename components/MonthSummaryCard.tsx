@@ -11,6 +11,8 @@ import { MonthArc, MonthCompareLine } from '@/components/MonthArc';
 import { useMonthSummary } from '@/hooks/useMonthSummary';
 import { useT } from '@/hooks/useT';
 import { getLocale } from '@/utils/i18n';
+import { tracking } from '@/utils/direction';
+import { dateText } from '@/utils/intlLocale';
 
 export function MonthSummaryCard({
   currency,
@@ -27,7 +29,7 @@ export function MonthSummaryCard({
   return (
     <Pressable onPress={onOpenMonth} style={styles.card} accessible={false}>
       <View style={styles.head}>
-        <Text style={styles.title} numberOfLines={1}>{now.toLocaleDateString(getLocale(), { month: 'long' })}</Text>
+        <Text style={styles.title} numberOfLines={1}>{dateText(now, getLocale(), { month: 'long' })}</Text>
         <Pressable
           onPress={onOpenBreakdown}
           hitSlop={12}
@@ -59,5 +61,5 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  title: { color: theme.text2, fontSize: sizes.xs, fontFamily: font.bodySemi, textTransform: 'uppercase', letterSpacing: 0.6 },
+  title: { color: theme.text2, fontSize: sizes.xs, fontFamily: font.bodySemi, textTransform: 'uppercase', letterSpacing: tracking(0.6) },
 });

@@ -116,8 +116,6 @@
   "currencyPicker.crypto": "Crypto",
   "currencyPicker.metals": "Metalen",
   "currencyPicker.search": "Zoek valuta",
-  "me.arabicNumerals": "Arabisch-Indische cijfers",
-  "me.arabicNumerals.hint": "Toon ٠١٢٣٤٥٦٧٨٩ in plaats van 0123456789",
   "me.biometric": "Biometrische vergrendeling",
   "me.biometric.hintSupported": "Face ID / vingerafdruk vereist om de app te openen",
   "me.biometric.hintUnsupported": "Niet beschikbaar op dit apparaat",

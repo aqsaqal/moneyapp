@@ -12,6 +12,7 @@ import { useT } from '@/hooks/useT';
 import { useHaptics } from '@/hooks/useHaptics';
 import { closeOrDismissKeyboard } from '@/utils/keyboard';
 import type { Subcategory } from '@/utils/db/schema';
+import { Input } from '@/components/Input';
 
 export interface SubcategorySheetProps {
   visible: boolean;
@@ -93,7 +94,7 @@ export function SubcategorySheet({ visible, categoryId, categoryName, sub, onClo
               <MaterialCommunityIcons name="check" size={22} color={theme.accent} />
             </Pressable>
           </View>
-          <TextInput
+          <Input
             ref={inputRef}
             value={name}
             onChangeText={setName}

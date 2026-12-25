@@ -116,8 +116,6 @@
   "currencyPicker.crypto": "Kripto",
   "currencyPicker.metals": "Metāli",
   "currencyPicker.search": "Meklēt valūtu",
-  "me.arabicNumerals": "Arābu-indiešu cipari",
-  "me.arabicNumerals.hint": "Rādīt ٠١٢٣٤٥٦٧٨٩ 0123456789 vietā",
   "me.biometric": "Biometriskā bloķēšana",
   "me.biometric.hintSupported": "Face ID / pirksta nospiedums lietotnes atvēršanai",
   "me.biometric.hintUnsupported": "Šajā ierīcē nav pieejams",

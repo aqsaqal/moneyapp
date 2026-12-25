@@ -51,6 +51,7 @@ import { dayStr, formatMoney, formatMonthYear } from '@/utils/format';
 import { formatMoneyShort, type CurrencyCode } from '@/constants/currency';
 import { kv } from '@/utils/kv';
 import type { Transaction } from '@/utils/db/schema';
+import { ARROW, bidi, dirIcon, dirX, sgn } from '@/utils/direction';
 
 type Section = { title: string; net: number; scheduled?: boolean; data: Transaction[] };
 
@@ -203,7 +204,7 @@ export default function Activity() {
     if (tx.type === 'transfer') {
       const from = accountName.get(tx.accountId ?? '');
       const to = accountName.get(tx.toAccountId ?? '');
-      return from && to ? `${from} → ${to}` : (from ?? to);
+      return from && to ? `${bidi(from)} ${ARROW} ${bidi(to)}` : (from ?? to);
     }
     return accountName.get(tx.accountId ?? '');
   };
@@ -260,8 +261,8 @@ export default function Activity() {
     .activeOffsetX([-24, 24])
     .failOffsetY([-12, 12])
     .onEnd((e) => {
-      if (e.translationX < -60) stepMonth(1);
-      else if (e.translationX > 60) stepMonth(-1);
+      if (dirX(e.translationX) < -60) stepMonth(1);
+      else if (dirX(e.translationX) > 60) stepMonth(-1);
     });
 
   const activeTag = tagsList.find((g) => g.id === filterTag);
@@ -273,7 +274,7 @@ export default function Activity() {
     <View style={styles.headerBlock}>
       <View style={styles.periodRow}>
         <Pressable onPress={() => stepMonth(-1)} hitSlop={8} style={styles.periodArrow} accessibilityRole="button" accessibilityLabel={t('activity.month.prev')}>
-          <MaterialCommunityIcons name="chevron-left" size={22} color={theme.text2} />
+          <MaterialCommunityIcons name={dirIcon('chevron-left')} size={22} color={theme.text2} />
         </Pressable>
         <View style={styles.periodMid}>
           <Pressable onPress={() => setMonthPickerOpen(true)} style={styles.periodLabel} accessibilityRole="button" accessibilityLabel={t('activity.month.pick')} accessibilityValue={{ text: monthLabel }}>
@@ -287,7 +288,7 @@ export default function Activity() {
           )}
         </View>
         <Pressable onPress={() => stepMonth(1)} hitSlop={8} style={styles.periodArrow} accessibilityRole="button" accessibilityLabel={t('activity.month.next')}>
-          <MaterialCommunityIcons name="chevron-right" size={22} color={theme.text2} />
+          <MaterialCommunityIcons name={dirIcon('chevron-right')} size={22} color={theme.text2} />
         </Pressable>
       </View>
 
@@ -324,7 +325,7 @@ export default function Activity() {
         {usedCategories.map((c) => (
           <Chip
             key={`${c.kind}-${c.id}`}
-            label={`${c.name} ${c.kind === 'income' ? '+' : ''}${formatMoneyShort(c.total, currency)}`}
+            label={`${c.name} ${formatMoneyShort(c.total, currency, undefined, c.kind === 'income' ? '+' : '')}`}
             active={filterCat === c.id}
             color={c.color}
             onPress={() => { setFilterCat(filterCat === c.id ? null : c.id); setFilterSub(null); }}
@@ -402,7 +403,7 @@ export default function Activity() {
             <Text style={[styles.dayLabel, section.scheduled && styles.scheduledLabel]}>{section.title}</Text>
             {section.net !== 0 && (
               <Text style={[styles.dayTotal, { color: section.net > 0 ? theme.accent : theme.text2 }]}>
-                {section.net > 0 ? '+' : '−'}{formatMoney(Math.abs(section.net), currency)}
+                {section.net > 0 ? sgn('+') : sgn('−')}{formatMoney(Math.abs(section.net), currency)}
               </Text>
             )}
           </View>

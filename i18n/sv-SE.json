@@ -116,8 +116,6 @@
   "currencyPicker.crypto": "Krypto",
   "currencyPicker.metals": "Metaller",
   "currencyPicker.search": "Sök valuta",
-  "me.arabicNumerals": "Arabiska-indiska siffror",
-  "me.arabicNumerals.hint": "Visa ٠١٢٣٤٥٦٧٨٩ istället för 0123456789",
   "me.biometric": "Biometriskt lås",
   "me.biometric.hintSupported": "Face ID / fingeravtryck för att öppna appen",
   "me.biometric.hintUnsupported": "Inte tillgängligt på denna enhet",

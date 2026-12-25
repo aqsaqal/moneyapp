@@ -10,6 +10,7 @@ import { theme } from '@/constants/theme';
 import { useDailySpend } from '@/hooks/useAppData';
 import { barHeights } from '@/utils/barScale';
 import { monthKey } from '@/utils/format';
+import { mirrored } from '@/utils/direction';
 
 const H = 44;
 const GAP = 2;
@@ -33,7 +34,7 @@ export function DailyBars() {
       importantForAccessibility="no-hide-descendants"
     >
       {width > 0 && (
-        <Svg width={width} height={H}>
+        <Svg width={width} height={H} style={mirrored}>
           {daily.map((d, i) => {
             const h = d.amount > 0 ? Math.max(2, heights[i] * (H - 4)) : 2;
             const future = d.day > today;

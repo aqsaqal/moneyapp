@@ -12,6 +12,7 @@ import { kv } from '@/utils/kv';
 import { useSadaqaTotals } from './useSadaqaTotals';
 import { ASNAF, loadAsnafBreakdown, type AsnafId } from './asnaf';
 import { useTransactions } from '@/hooks/useAppData';
+import { dirIcon, tracking } from '@/utils/direction';
 
 export default function SadaqaScreen() {
   const router = useRouter();
@@ -27,7 +28,7 @@ export default function SadaqaScreen() {
     <SafeAreaView style={styles.safe}>
       <View style={styles.header}>
         <Pressable onPress={() => router.back()} hitSlop={10}>
-          <MaterialCommunityIcons name="chevron-left" size={28} color={theme.text1} />
+          <MaterialCommunityIcons name={dirIcon('chevron-left')} size={28} color={theme.text1} />
         </Pressable>
         <Text style={styles.title}>Sadaqa</Text>
         <View style={{ width: 28 }} />
@@ -96,7 +97,7 @@ const styles = StyleSheet.create({
     color: theme.text2,
     fontSize: sizes.xs,
     textTransform: 'uppercase',
-    letterSpacing: 0.5,
+    letterSpacing: tracking(0.5),
     marginBottom: 4,
   },
   breakdownRow: {

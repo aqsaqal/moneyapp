@@ -116,8 +116,6 @@
   "currencyPicker.crypto": "Крипто",
   "currencyPicker.metals": "Метали",
   "currencyPicker.search": "Претражи валуту",
-  "me.arabicNumerals": "Арапско-индијске цифре",
-  "me.arabicNumerals.hint": "Прикажи ٠١٢٣٤٥٦٧٨٩ уместо 0123456789",
   "me.biometric": "Биометријско закључавање",
   "me.biometric.hintSupported": "Face ID / отисак прста за отварање апликације",
   "me.biometric.hintUnsupported": "Није доступно на овом уређају",

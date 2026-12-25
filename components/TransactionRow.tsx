@@ -15,6 +15,7 @@ import { dayStr } from '@/utils/format';
 import { convert } from '@/utils/fx';
 import { t as i18nT } from '@/utils/i18n';
 import type { Tag, Transaction } from '@/utils/db/schema';
+import { sgn, tracking } from '@/utils/direction';
 
 export interface TransactionRowProps {
   t: Transaction;
@@ -81,14 +82,14 @@ function TransactionRowInner({ t, currency = 'USD', onPressMore, onRepeat, tag, 
     icon = cat.icon;
     color = cat.color;
     name = cat.name;
-    sign = '+';
+    sign = sgn('+');
     amountColor = theme.accent;
   } else {
     const cat = catInfo(t.category);
     icon = cat.icon;
     color = cat.color;
     name = cat.name;
-    sign = '-';
+    sign = sgn('-');
     amountColor = theme.text1;
   }
   if (subcategory && t.type !== 'transfer') name = `${name} › ${subcategory}`;
@@ -356,7 +357,7 @@ const styles = StyleSheet.create({
     fontSize: 10,
     fontFamily: font.bodySemi,
     textTransform: 'uppercase',
-    letterSpacing: 0.5,
+    letterSpacing: tracking(0.5),
     paddingHorizontal: 6,
     paddingVertical: 1,
     borderRadius: 4,

@@ -116,8 +116,6 @@
   "currencyPicker.crypto": "Kripto",
   "currencyPicker.metals": "Metale",
   "currencyPicker.search": "Kërko monedhën",
-  "me.arabicNumerals": "Shifra arabo-indiane",
-  "me.arabicNumerals.hint": "Shfaq ٠١٢٣٤٥٦٧٨٩ në vend të 0123456789",
   "me.biometric": "Bllokim biometrik",
   "me.biometric.hintSupported": "Face ID / shenja e gishtit për të hapur aplikacionin",
   "me.biometric.hintUnsupported": "I padisponueshëm në këtë pajisje",

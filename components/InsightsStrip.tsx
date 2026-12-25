@@ -15,6 +15,7 @@ import { useInsights } from '@/hooks/useInsights';
 import { useT } from '@/hooks/useT';
 import { kv } from '@/utils/kv';
 import { formatMoney, type CurrencyCode } from '@/constants/currency';
+import { sgn } from '@/utils/direction';
 
 const MAX_CHIPS = 6;
 // Percentage swings beyond this are read as meaningless ("+20,000%") so we
@@ -50,8 +51,8 @@ export function InsightsStrip() {
           d.deltaPct == null
             ? t('insights.strip.new')
             : pctIsNoisy
-              ? `${d.deltaAbs >= 0 ? '+' : '−'}${formatMoney(Math.abs(d.deltaAbs), currency)}`
-              : `${d.deltaPct >= 0 ? '+' : ''}${Math.round(d.deltaPct * 100)}%`;
+              ? `${d.deltaAbs >= 0 ? sgn('+') : sgn('−')}${formatMoney(Math.abs(d.deltaAbs), currency)}`
+              : `${d.deltaPct >= 0 ? sgn('+') : ''}${Math.round(d.deltaPct * 100)}%`;
         const trendColor = d.deltaPct == null
           ? theme.text2
           : d.deltaAbs >= 0 ? theme.expense : theme.accent;

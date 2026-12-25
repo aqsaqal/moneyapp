@@ -17,6 +17,7 @@ import { kv } from '@/utils/kv';
 import { useT } from '@/hooks/useT';
 import { useTransactions } from '@/hooks/useAppData';
 import type { CurrencyCode } from '@/constants/currency';
+import { mirrored, tracking } from '@/utils/direction';
 
 interface ChartPoint {
   i: number;
@@ -61,7 +62,7 @@ export function NetWorthChart({ height = 140 }: { height?: number }) {
           {trendUp ? '↑' : '↓'} {formatMoney(Math.abs(delta), currency)}
         </Text>
       </View>
-      <View style={[styles.wrap, { height }]}>
+      <View style={[styles.wrap, { height }, mirrored]}>
         <CartesianChart
           data={data}
           xKey="i"
@@ -104,7 +105,7 @@ const styles = StyleSheet.create({
   },
   wrap: { width: '100%' },
   headRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  label: { color: theme.text2, fontSize: sizes.xs, textTransform: 'uppercase', letterSpacing: 0.5 },
+  label: { color: theme.text2, fontSize: sizes.xs, textTransform: 'uppercase', letterSpacing: tracking(0.5) },
   value: { color: theme.text1, fontSize: sizes.xl, fontFamily: font.displayBold, marginTop: 2 },
   delta: { fontSize: sizes.sm, fontFamily: font.bodySemi },
   caption: { color: theme.text3, fontSize: sizes.xs },

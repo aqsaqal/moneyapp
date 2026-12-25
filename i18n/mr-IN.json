@@ -116,8 +116,6 @@
   "currencyPicker.crypto": "क्रिप्टो",
   "currencyPicker.metals": "धातू",
   "currencyPicker.search": "चलन शोधा",
-  "me.arabicNumerals": "अरबी-भारतीय अंक",
-  "me.arabicNumerals.hint": "0123456789 ऐवजी ٠١٢٣٤٥٦٧٨٩ दाखवा",
   "me.biometric": "बायोमेट्रिक लॉक",
   "me.biometric.hintSupported": "अॅप उघडण्यासाठी Face ID / फिंगरप्रिंट",
   "me.biometric.hintUnsupported": "या डिव्हाइसवर उपलब्ध नाही",

@@ -18,7 +18,6 @@ import {
   ScrollView,
   StyleSheet,
   Text,
-  TextInput,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -37,6 +36,8 @@ import { kv } from '@/utils/kv';
 import { amountText, type CurrencyCode } from '@/constants/currency';
 import type { Recurring } from '@/utils/db/schema';
 import { closeOrDismissKeyboard } from '@/utils/keyboard';
+import { tracking } from '@/utils/direction';
+import { Input } from '@/components/Input';
 
 type Mode = 'expense' | 'income';
 
@@ -162,7 +163,7 @@ export function RecurringSheet({ visible, recurring, defaultType, onClose }: Rec
 
           <View style={styles.field}>
             <Text style={styles.fieldLabel}>{t('recurring.name')}</Text>
-            <TextInput
+            <Input
               value={name}
               onChangeText={setName}
               placeholder={t('recurring.namePlaceholder')}
@@ -211,7 +212,7 @@ export function RecurringSheet({ visible, recurring, defaultType, onClose }: Rec
 
           <View style={styles.field}>
             <Text style={styles.fieldLabel}>{t('recurring.dayField')}</Text>
-            <TextInput
+            <Input
               value={day}
               onChangeText={setDay}
               keyboardType="number-pad"
@@ -318,7 +319,7 @@ const styles = StyleSheet.create({
   title: { color: theme.text1, fontSize: sizes.lg, fontFamily: font.displayBold },
   scroll: { gap: spacing.md, paddingBottom: spacing.lg },
   field: { gap: 6 },
-  fieldLabel: { color: theme.text2, fontSize: sizes.xs, textTransform: 'uppercase', letterSpacing: 0.5 },
+  fieldLabel: { color: theme.text2, fontSize: sizes.xs, textTransform: 'uppercase', letterSpacing: tracking(0.5) },
   input: {
     backgroundColor: theme.bg2,
     color: theme.text1,

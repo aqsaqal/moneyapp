@@ -18,7 +18,6 @@ import {
   Pressable,
   StyleSheet,
   Text,
-  TextInput,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -35,6 +34,8 @@ import {
   type Profile,
 } from '@/utils/profiles';
 import { closeOrDismissKeyboard } from '@/utils/keyboard';
+import { tracking } from '@/utils/direction';
+import { Input } from '@/components/Input';
 
 type Mode =
   | { kind: 'switch'; profiles: Profile[]; activeId: string }
@@ -214,7 +215,7 @@ function EditForm({
 
       <View style={styles.field}>
         <Text style={styles.fieldLabel}>{t('profile.field.name')}</Text>
-        <TextInput
+        <Input
           value={name}
           onChangeText={setName}
           placeholder={t('profile.namePlaceholder')}
@@ -305,7 +306,7 @@ const styles = StyleSheet.create({
   },
   rowName: { flex: 1, color: theme.text1, fontSize: sizes.md },
   field: { gap: 6, marginBottom: spacing.md },
-  fieldLabel: { color: theme.text3, fontSize: sizes.xs, letterSpacing: 0.5 },
+  fieldLabel: { color: theme.text3, fontSize: sizes.xs, letterSpacing: tracking(0.5) },
   input: {
     backgroundColor: theme.bg2,
     color: theme.text1,

@@ -116,8 +116,6 @@
   "currencyPicker.crypto": "加密貨幣",
   "currencyPicker.metals": "貴金屬",
   "currencyPicker.search": "搜尋貨幣",
-  "me.arabicNumerals": "阿拉伯-印度數字",
-  "me.arabicNumerals.hint": "顯示 ٠١٢٣٤٥٦٧٨٩ 取代 0123456789",
   "me.biometric": "生物識別鎖",
   "me.biometric.hintSupported": "使用 Face ID / 指紋開啟應用程式",
   "me.biometric.hintUnsupported": "此裝置不支援",

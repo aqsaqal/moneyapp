@@ -15,7 +15,6 @@ import {
   ScrollView,
   StyleSheet,
   Text,
-  TextInput,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -39,6 +38,8 @@ import { useRouter } from 'expo-router';
 import { canUse } from '@/utils/pro';
 import type { Subcategory } from '@/utils/db/schema';
 import { closeOrDismissKeyboard } from '@/utils/keyboard';
+import { dirX, tracking } from '@/utils/direction';
+import { Input } from '@/components/Input';
 
 const PALETTE = [
   '#10B981', '#6366F1', '#F59E0B', '#EC4899',
@@ -207,7 +208,7 @@ export function CustomCategorySheet({ visible, category, onClose }: CustomCatego
         <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
           <View style={styles.field}>
             <Text style={styles.fieldLabel}>{t('category.field.name')}</Text>
-            <TextInput
+            <Input
               value={name}
               onChangeText={setName}
               placeholder={t('category.namePlaceholder')}
@@ -306,7 +307,7 @@ export function CustomCategorySheet({ visible, category, onClose }: CustomCatego
                 </Text>
               </View>
               <View style={[styles.toggle, rollover && { backgroundColor: theme.accent }]}>
-                <View style={[styles.toggleKnob, rollover && { transform: [{ translateX: 18 }] }]} />
+                <View style={[styles.toggleKnob, rollover && { transform: [{ translateX: dirX(18) }] }]} />
               </View>
             </Pressable>
           )}
@@ -331,7 +332,7 @@ export function CustomCategorySheet({ visible, category, onClose }: CustomCatego
                   </Text>
                 </View>
                 <View style={[styles.toggle, pinned && { backgroundColor: theme.accent }]}>
-                  <View style={[styles.toggleKnob, pinned && { transform: [{ translateX: 18 }] }]} />
+                  <View style={[styles.toggleKnob, pinned && { transform: [{ translateX: dirX(18) }] }]} />
                 </View>
               </Pressable>
 
@@ -353,7 +354,7 @@ export function CustomCategorySheet({ visible, category, onClose }: CustomCatego
                   </Text>
                 </View>
                 <View style={[styles.toggle, archived && { backgroundColor: theme.warning }]}>
-                  <View style={[styles.toggleKnob, archived && { transform: [{ translateX: 18 }] }]} />
+                  <View style={[styles.toggleKnob, archived && { transform: [{ translateX: dirX(18) }] }]} />
                 </View>
               </Pressable>
             </>
@@ -463,7 +464,7 @@ const styles = StyleSheet.create({
   title: { color: theme.text1, fontSize: sizes.lg, fontFamily: font.displayBold },
   scroll: { gap: spacing.md, paddingBottom: spacing.lg },
   field: { gap: 6 },
-  fieldLabel: { color: theme.text2, fontSize: sizes.xs, textTransform: 'uppercase', letterSpacing: 0.5 },
+  fieldLabel: { color: theme.text2, fontSize: sizes.xs, textTransform: 'uppercase', letterSpacing: tracking(0.5) },
   fieldHint: { color: theme.text3, fontSize: sizes.xs, fontStyle: 'italic' },
   input: {
     backgroundColor: theme.bg2,

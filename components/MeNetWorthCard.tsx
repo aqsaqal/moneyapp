@@ -24,6 +24,7 @@ import { formatMoney, type CurrencyCode } from '@/constants/currency';
 import { useMonthlyNetWorth } from '@/hooks/useMonthlyNetWorth';
 import { useMonthlyIncomeSpending } from '@/hooks/useMonthlyIncomeSpending';
 import { IncomeVsSpendingChart } from '@/components/IncomeVsSpendingChart';
+import { mirrored, sgn, tracking } from '@/utils/direction';
 
 type Face = 'net' | 'flow';
 
@@ -86,7 +87,7 @@ export function MeNetWorthCard({ initialFace }: { initialFace?: Face } = {}) {
           <View>
             <Text style={styles.label}>{t('insights.spending.title')}</Text>
             <Text style={[styles.value, { color: avgSaved >= 0 ? theme.accent : theme.expense }]}>
-              {avgSaved >= 0 ? '+' : '−'}{formatMoney(Math.abs(avgSaved), currency)}
+              {avgSaved >= 0 ? sgn('+') : sgn('−')}{formatMoney(Math.abs(avgSaved), currency)}
             </Text>
           </View>
           <View style={styles.periodRow}>
@@ -159,7 +160,7 @@ export function MeNetWorthCard({ initialFace }: { initialFace?: Face } = {}) {
       <View style={styles.headRow}>
         <View>
           <Text style={styles.label}>{t('netWorth.title')}</Text>
-          <Text style={styles.value}>{last < 0 ? '−' : ''}{formatMoney(last, currency)}</Text>
+          <Text style={styles.value}>{last < 0 ? sgn('−') : ''}{formatMoney(last, currency)}</Text>
         </View>
         <View style={styles.periodRow}>
           {PERIOD_OPTIONS.map((p) => {
@@ -192,7 +193,7 @@ export function MeNetWorthCard({ initialFace }: { initialFace?: Face } = {}) {
           color={trendUp ? theme.accent : theme.expense}
         />
         <Text style={[styles.delta, { color: trendUp ? theme.accent : theme.expense }]}>
-          {trendUp ? '+' : '−'}
+          {trendUp ? sgn('+') : sgn('−')}
           {formatMoney(Math.abs(delta), currency)}{' '}
           ({trendUp ? '↑' : '↓'}{Math.abs(pct).toFixed(1)}%)
         </Text>
@@ -222,7 +223,7 @@ export function MeNetWorthCard({ initialFace }: { initialFace?: Face } = {}) {
         </Text>
       </View>
 
-      <View style={styles.chartWrap}>
+      <View style={[styles.chartWrap, mirrored]}>
         <CartesianChart
           data={points}
           xKey="i"
@@ -274,7 +275,7 @@ const styles = StyleSheet.create({
   faceBtnActive: { backgroundColor: theme.bg1 },
   faceText: { color: theme.text2, fontSize: 11, fontFamily: font.bodySemi },
   faceTextActive: { color: theme.text1 },
-  label: { color: theme.text2, fontSize: sizes.xs, textTransform: 'uppercase', letterSpacing: 0.5 },
+  label: { color: theme.text2, fontSize: sizes.xs, textTransform: 'uppercase', letterSpacing: tracking(0.5) },
   value: { color: theme.text1, fontSize: sizes.xl, fontFamily: font.displayBold, marginTop: 2 },
   periodRow: {
     flexDirection: 'row',

@@ -16,6 +16,7 @@ import { getZakatState, setZakatState } from '../zakat/zakatState';
 import { getMethod, setMethod, type CalcMethodId } from '../ramadan/prayerTimes';
 import { kv } from '@/utils/kv';
 import { loadMetalsCache, refreshMetals } from '../zakat/metalsRefresh';
+import { dirX } from '@/utils/direction';
 
 interface NavSlotProps {
   onNavigate: (path: string) => void;
@@ -105,7 +106,7 @@ export function MeTabExtras(_: NavSlotProps) {
             accessibilityRole="switch"
             accessibilityState={{ checked: nisabAuto }}
           >
-            <View style={[sectionStyles.toggleKnob, nisabAuto && { transform: [{ translateX: 18 }] }]} />
+            <View style={[sectionStyles.toggleKnob, nisabAuto && { transform: [{ translateX: dirX(18) }] }]} />
           </Pressable>
         }
       />

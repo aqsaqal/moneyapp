@@ -116,8 +116,6 @@
   "currencyPicker.crypto": "Cripto",
   "currencyPicker.metals": "Metale",
   "currencyPicker.search": "Caută monedă",
-  "me.arabicNumerals": "Cifre arabo-indiene",
-  "me.arabicNumerals.hint": "Afișează ٠١٢٣٤٥٦٧٨٩ în loc de 0123456789",
   "me.biometric": "Blocare biometrică",
   "me.biometric.hintSupported": "Face ID / amprentă pentru deschiderea aplicației",
   "me.biometric.hintUnsupported": "Indisponibil pe acest dispozitiv",

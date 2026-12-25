@@ -17,7 +17,6 @@ import {
   ScrollView,
   StyleSheet,
   Text,
-  TextInput,
   View,
   useWindowDimensions,
 } from 'react-native';
@@ -35,6 +34,7 @@ import { formatMoney, type CurrencyCode } from '@/constants/currency';
 import { kv } from '@/utils/kv';
 import { useT } from '@/hooks/useT';
 import { closeOrDismissKeyboard } from '@/utils/keyboard';
+import { Input } from '@/components/Input';
 
 export type CategoryPickerMode = 'select' | 'multi-select';
 
@@ -154,7 +154,7 @@ export function CategoryPicker({
 
         <View style={styles.searchWrap}>
           <MaterialCommunityIcons name="magnify" size={18} color={theme.text3} />
-          <TextInput
+          <Input
             value={search}
             onChangeText={setSearch}
             placeholder={t('picker.search')}

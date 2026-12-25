@@ -116,8 +116,6 @@
   "currencyPicker.crypto": "Kripto",
   "currencyPicker.metals": "Metallar",
   "currencyPicker.search": "Valyuta qidirish",
-  "me.arabicNumerals": "Arab-hind raqamlari",
-  "me.arabicNumerals.hint": "0123456789 oʻrniga ٠١٢٣٤٥٦٧٨٩ koʻrsat",
   "me.biometric": "Biometrik qulflash",
   "me.biometric.hintSupported": "Ilovani ochish uchun Face ID / barmoq izi",
   "me.biometric.hintUnsupported": "Bu qurilmada mavjud emas",

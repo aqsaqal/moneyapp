@@ -12,6 +12,7 @@ import { useT } from '@/hooks/useT';
 import { canUse, usePro } from '@/utils/pro';
 import { TagSheet } from '@/components/TagSheet';
 import type { Tag } from '@/utils/db/schema';
+import { dirIcon } from '@/utils/direction';
 
 export default function TagsManageScreen() {
   const router = useRouter();
@@ -47,7 +48,7 @@ export default function TagsManageScreen() {
               <Text style={styles.name} numberOfLines={1}>{g.name}</Text>
               <Text style={styles.count}>{t('tags.entries', { n: counts.get(g.id) ?? 0 })}</Text>
             </View>
-            <MaterialCommunityIcons name="chevron-right" size={20} color={theme.text3} />
+            <MaterialCommunityIcons name={dirIcon('chevron-right')} size={20} color={theme.text3} />
           </Pressable>
         )}
         ListEmptyComponent={<Text style={styles.empty}>{t('tags.empty')}</Text>}

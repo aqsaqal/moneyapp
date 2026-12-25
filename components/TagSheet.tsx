@@ -13,6 +13,7 @@ import { useT } from '@/hooks/useT';
 import { useHaptics } from '@/hooks/useHaptics';
 import { closeOrDismissKeyboard } from '@/utils/keyboard';
 import type { Tag } from '@/utils/db/schema';
+import { Input } from '@/components/Input';
 
 const PALETTE = ['#6366F1', '#10B981', '#F59E0B', '#EC4899', '#06B6D4', '#8B5CF6', '#EF4444', '#F97316'];
 const nextColor = () => PALETTE[countTags() % PALETTE.length];
@@ -103,7 +104,7 @@ export function TagSheet({ visible, tag, onClose, onSaved }: TagSheetProps) {
             </Pressable>
           </View>
           <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
-            <TextInput
+            <Input
               ref={inputRef}
               value={name}
               onChangeText={setName}

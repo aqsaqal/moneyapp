@@ -17,6 +17,7 @@ import { useT } from '@/hooks/useT';
 import { kv } from '@/utils/kv';
 import { formatMoney, type CurrencyCode } from '@/constants/currency';
 import { useMonthlyNetWorth } from '@/hooks/useMonthlyNetWorth';
+import { sgn } from '@/utils/direction';
 
 type Period = 3 | 6 | 12 | 96;
 
@@ -100,7 +101,7 @@ export default function NetWorthDetail() {
           <>
             <View style={styles.heroRow}>
               <Text style={styles.heroValue}>
-                {last!.net < 0 ? '−' : ''}{formatMoney(last!.net, currency)}
+                {last!.net < 0 ? sgn('−') : ''}{formatMoney(last!.net, currency)}
               </Text>
             </View>
 
@@ -113,12 +114,12 @@ export default function NetWorthDetail() {
               <Summary
                 colorDot={theme.expense}
                 label={t('netWorth.debts')}
-                value={`−${formatMoney(last!.debt, currency)}`}
+                value={`${sgn('−')}${formatMoney(last!.debt, currency)}`}
               />
               <Summary
                 colorDot="transparent"
                 label={t('netWorth.change')}
-                value={`${trendUp ? '+' : '−'}${formatMoney(Math.abs(deltaNet), currency)}`}
+                value={`${trendUp ? sgn('+') : sgn('−')}${formatMoney(Math.abs(deltaNet), currency)}`}
                 trail={`${trendUp ? '↑' : '↓'}${Math.abs(pctNet).toFixed(1)}%`}
                 trailColor={trendUp ? theme.accent : theme.expense}
               />
@@ -194,7 +195,7 @@ function Summary({
         <Text style={styles.summaryLabel}>{label}</Text>
       </View>
       <View style={styles.summaryValueRow}>
-        <Text style={styles.summaryValue}>{value}</Text>
+        <Text style={styles.summaryValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>{value}</Text>
         {trail && <Text style={[styles.summaryTrail, { color: trailColor ?? theme.text3 }]}>{trail}</Text>}
       </View>
     </View>
@@ -263,7 +264,7 @@ const styles = StyleSheet.create({
   summaryRow: { flexDirection: 'row', gap: spacing.lg },
   summaryCell: { flex: 1, gap: 4 },
   summaryLabelRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  summaryLabel: { color: theme.text2, fontSize: sizes.xs },
+  summaryLabel: { color: theme.text2, fontSize: sizes.xs, flexShrink: 1 },
   summaryValueRow: { flexDirection: 'row', alignItems: 'baseline', gap: 6, flexWrap: 'wrap' },
   summaryValue: { color: theme.text1, fontSize: sizes.md, fontFamily: font.bodySemi },
   summaryTrail: { fontSize: sizes.xs, fontFamily: font.bodySemi },

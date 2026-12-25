@@ -8,6 +8,7 @@ import { Pressable, StyleSheet, Text, View, type ViewStyle } from 'react-native'
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { theme, spacing, font, sizes, radii } from '@/constants/theme';
 import { formatMoney, type CurrencyCode } from '@/constants/currency';
+import { dirIcon, tracking } from '@/utils/direction';
 
 /** Uppercase, letter-spaced section heading. Optional trailing "+" tap target
  *  (`onAdd`) for sections with quick-add affordance (Plan → Expenses/Income/
@@ -152,7 +153,7 @@ export function SettingRow({
       ) : null}
       {trailing}
       {onPress && !trailing ? (
-        <MaterialCommunityIcons name="chevron-right" size={18} color={theme.text3} />
+        <MaterialCommunityIcons name={dirIcon('chevron-right')} size={18} color={theme.text3} />
       ) : null}
     </>
   );
@@ -173,7 +174,7 @@ export function SettingRow({
 }
 
 export const sectionStyles = StyleSheet.create({
-  section: { color: theme.text2, fontSize: sizes.sm, textTransform: 'uppercase', letterSpacing: 1 },
+  section: { color: theme.text2, fontSize: sizes.sm, textTransform: 'uppercase', letterSpacing: tracking(1) },
   headerRow: {
     flexDirection: 'row',
     alignItems: 'center',

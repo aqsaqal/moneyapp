@@ -19,6 +19,7 @@ import {
   useRecurring, useTransactions,
 } from '@/hooks/useAppData';
 import { APP_SCHEME, pushWidgetSnapshot, type WidgetSnapshot } from '@/utils/widget';
+import { sgn } from '@/utils/direction';
 
 export function WidgetSync() {
   const t = useT();
@@ -120,7 +121,7 @@ export function WidgetSync() {
         { label: t('hero.leftThisMonth'), value: formatMoney(disposable, currency) },
         { label: t('hero.projected'), value: forecast == null ? '—' : formatMoney(forecast, currency) },
         { label: t('widget.billsDue'), value: formatMoney(bills, currency) },
-        { label: t('widget.inOut'), value: `+${formatMoney(income, currency, undefined, 0)} · −${formatMoney(expense, currency, undefined, 0)}` },
+        { label: t('widget.inOut'), value: `${sgn('+')}${formatMoney(income, currency, undefined, 0)} · ${sgn('−')}${formatMoney(expense, currency, undefined, 0)}` },
       ],
       topTitle: t('widget.topMonth'),
       top,

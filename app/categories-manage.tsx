@@ -11,7 +11,6 @@ import {
   ScrollView,
   StyleSheet,
   Text,
-  TextInput,
   View,
   useWindowDimensions,
 } from 'react-native';
@@ -32,6 +31,8 @@ import {
 import { CustomCategorySheet } from '@/components/CustomCategorySheet';
 import { useT } from '@/hooks/useT';
 import { mergeTabOrders, pinAfterDrop } from '@/utils/categoryOrder';
+import { RTL, pageAt, pageX } from '@/utils/direction';
+import { Input } from '@/components/Input';
 
 type Tab = 'expense' | 'income';
 
@@ -97,11 +98,11 @@ export default function CategoriesManageScreen() {
 
   const switchTab = (next: Tab) => {
     setTab(next);
-    pagerRef.current?.scrollTo({ x: next === 'expense' ? 0 : width, animated: true });
+    pagerRef.current?.scrollTo({ x: pageX(next === 'expense' ? 0 : 1, 2, width), animated: true });
   };
 
   const onPagerScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
-    const i = Math.round(e.nativeEvent.contentOffset.x / width);
+    const i = pageAt(e.nativeEvent.contentOffset.x, 2, width);
     const next: Tab = i === 0 ? 'expense' : 'income';
     if (next !== tab) setTab(next);
   };
@@ -220,7 +221,7 @@ export default function CategoriesManageScreen() {
 
       <View style={styles.searchWrap}>
         <MaterialCommunityIcons name="magnify" size={18} color={theme.text3} />
-        <TextInput
+        <Input
           value={search}
           onChangeText={setSearch}
           placeholder={t('picker.search')}
@@ -243,6 +244,8 @@ export default function CategoriesManageScreen() {
         scrollEnabled={!dragging}
         showsHorizontalScrollIndicator={false}
         onMomentumScrollEnd={onPagerScroll}
+        // Right to left this pager opened on its last page (iOS).
+        onContentSizeChange={RTL ? () => pagerRef.current?.scrollTo({ x: pageX(tab === 'expense' ? 0 : 1, 2, width), animated: false }) : undefined}
         keyboardShouldPersistTaps="handled"
       >
         <View style={{ width }}>

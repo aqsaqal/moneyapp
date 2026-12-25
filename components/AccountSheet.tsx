@@ -28,7 +28,6 @@ import {
   ScrollView,
   StyleSheet,
   Text,
-  TextInput,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -53,6 +52,8 @@ import { showToast } from '@/components/Toast';
 import { kv } from '@/utils/kv';
 import type { Account } from '@/utils/db/schema';
 import { closeOrDismissKeyboard } from '@/utils/keyboard';
+import { dirX, sgn, tracking } from '@/utils/direction';
+import { Input } from '@/components/Input';
 
 export type AccountType = 'cash' | 'bank' | 'credit' | 'savings' | 'debt' | 'investment' | 'receivable';
 
@@ -218,7 +219,7 @@ export function AccountSheet({ visible, account, initialType: initialTypeProp, o
 
     if (balanceChanged && !opts.skipBalanceCheck) {
       const diff = roundMoney(balanceNum - account!.balance, currency);
-      const sign = diff > 0 ? '+' : '−';
+      const sign = diff > 0 ? sgn('+') : sgn('−');
       Alert.alert(
         t('account.reconcile.title'),
         t('account.reconcile.body', {
@@ -373,7 +374,7 @@ export function AccountSheet({ visible, account, initialType: initialTypeProp, o
 
           <View style={styles.field}>
             <Text style={styles.fieldLabel}>{t('account.field.name')}</Text>
-            <TextInput
+            <Input
               value={name}
               onChangeText={setName}
               placeholder={t('account.namePlaceholder')}
@@ -406,7 +407,7 @@ export function AccountSheet({ visible, account, initialType: initialTypeProp, o
               return (
                 <Text style={styles.adjustHint}>
                   {t('account.adjustHint', {
-                    sign: entered - account.balance >= 0 ? '+' : '−',
+                    sign: entered - account.balance >= 0 ? sgn('+') : sgn('−'),
                     diff: Math.abs(entered - account.balance).toFixed(2),
                     currency,
                   })}
@@ -468,7 +469,7 @@ export function AccountSheet({ visible, account, initialType: initialTypeProp, o
                   </Text>
                 </View>
                 <View style={[styles.toggle, includeInTotal && { backgroundColor: theme.accent }]}>
-                  <View style={[styles.toggleKnob, includeInTotal && { transform: [{ translateX: 18 }] }]} />
+                  <View style={[styles.toggleKnob, includeInTotal && { transform: [{ translateX: dirX(18) }] }]} />
                 </View>
               </Pressable>
 
@@ -490,7 +491,7 @@ export function AccountSheet({ visible, account, initialType: initialTypeProp, o
                   </Text>
                 </View>
                 <View style={[styles.toggle, archived && { backgroundColor: theme.warning }]}>
-                  <View style={[styles.toggleKnob, archived && { transform: [{ translateX: 18 }] }]} />
+                  <View style={[styles.toggleKnob, archived && { transform: [{ translateX: dirX(18) }] }]} />
                 </View>
               </Pressable>
             </>
@@ -520,7 +521,7 @@ export function AccountSheet({ visible, account, initialType: initialTypeProp, o
                 </Text>
               </View>
               <View style={[styles.toggle, isRiba && { backgroundColor: theme.warning }]}>
-                <View style={[styles.toggleKnob, isRiba && { transform: [{ translateX: 18 }] }]} />
+                <View style={[styles.toggleKnob, isRiba && { transform: [{ translateX: dirX(18) }] }]} />
               </View>
             </Pressable>
           )}
@@ -662,7 +663,7 @@ const styles = StyleSheet.create({
   title: { color: theme.text1, fontSize: sizes.lg, fontFamily: font.displayBold },
   scroll: { gap: spacing.md, paddingBottom: spacing.lg },
   field: { gap: 6 },
-  fieldLabel: { color: theme.text2, fontSize: sizes.xs, textTransform: 'uppercase', letterSpacing: 0.5 },
+  fieldLabel: { color: theme.text2, fontSize: sizes.xs, textTransform: 'uppercase', letterSpacing: tracking(0.5) },
   input: {
     backgroundColor: theme.bg2,
     color: theme.text1,

@@ -108,8 +108,6 @@
   "currencyPicker.crypto": "Крипто",
   "currencyPicker.metals": "Металдар",
   "currencyPicker.search": "Валюта іздеу",
-  "me.arabicNumerals": "Араб-инд сандары",
-  "me.arabicNumerals.hint": "0123456789 орнына ٠١٢٣٤٥٦٧٨٩ көрсету",
   "me.biometric": "Биометрия",
   "me.biometric.hintSupported": "Қолданбаны ашу үшін Face ID / саусақ ізі қажет",
   "me.biometric.hintUnsupported": "Бұл құрылғыда қолжетімсіз",

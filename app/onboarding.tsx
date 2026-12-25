@@ -9,7 +9,7 @@ import React, { useMemo, useState } from 'react';
 import {
   DeviceEventEmitter,
   FlatList,
-  I18nManager,
+  DevSettings,
   Keyboard,
   KeyboardAvoidingView,
   Modal,
@@ -48,6 +48,10 @@ import { setLocale as setI18nLocale, type LocaleCode } from '@/utils/i18n';
 import { useT } from '@/hooks/useT';
 import { upsertAccount } from '@/hooks/useAppData';
 import { enterDemoProfile } from '@/utils/db/demoSeed';
+import { RTL, commitDirection, dirIcon, tracking } from '@/utils/direction';
+import { isRtlLocale } from '@/utils/intlLocale';
+import { reloadAppAsync } from 'expo';
+import { Input } from '@/components/Input';
 
 type FirstAccountType = 'cash' | 'bank' | 'credit' | 'savings';
 const FIRST_ACCOUNT_TYPES: { value: FirstAccountType; icon: string; color: string; mci: React.ComponentProps<typeof MaterialCommunityIcons>['name'] }[] = [
@@ -120,14 +124,8 @@ export default function Onboarding() {
     // Step 1 → Step 2: re-derive currency from the chosen language so
     // a user who picks kk-KZ from a US device still lands on KZT.
     setCurrency(detectCurrency(code));
-    // Flip RTL immediately so step 2 already reads in the right direction.
-    if (Platform.OS !== 'web') {
-      const shouldBeRTL = LOCALES.find((l) => l.code === code)?.rtl ?? false;
-      if (shouldBeRTL !== I18nManager.isRTL && kv.get('rtlSetForLocale') !== code) {
-        I18nManager.forceRTL(shouldBeRTL);
-        kv.set('rtlSetForLocale', code);
-      }
-    }
+    // Recorded now, seen after the reload at the end of onboarding.
+    commitDirection(code);
     setStep('currency');
   }
 
@@ -168,21 +166,13 @@ export default function Onboarding() {
     if (demo) {
       try { enterDemoProfile(); } catch { /* fall through to the empty Home */ }
     }
-    // RTL was already committed when the user picked the language at
-    // step 1 — but if Updates.reloadAsync was not available then, we
-    // still need a reload here for the flip to take visual effect.
-    if (Platform.OS !== 'web') {
-      const shouldBeRTL = locale.startsWith('ar') || locale.startsWith('he')
-        || locale.startsWith('fa') || locale.startsWith('ur');
-      if (shouldBeRTL !== I18nManager.isRTL) {
-        try {
-          // eslint-disable-next-line @typescript-eslint/no-require-imports
-          const Updates = require('expo-updates');
-          await Updates.reloadAsync();
-          return;
-        } catch {
-          /* dev: router.replace below still works visually */
-        }
+    if (Platform.OS !== 'web' && isRtlLocale(locale) !== RTL) {
+      try {
+        if (__DEV__) DevSettings.reload();
+        else await reloadAppAsync('direction');
+        return;
+      } catch {
+        /* go on in the old direction; the next start has the right one */
       }
     }
     if (onDone) onDone();
@@ -282,7 +272,7 @@ function AccountStep({
         showsVerticalScrollIndicator={false}
       >
         <Pressable onPress={onBack} hitSlop={10} style={styles.backBtn} accessibilityRole="button">
-          <MaterialCommunityIcons name="arrow-left" size={22} color={theme.text1} />
+          <MaterialCommunityIcons name={dirIcon('arrow-left')} size={22} color={theme.text1} />
           <Text style={styles.backText}>{t('common.back')}</Text>
         </Pressable>
 
@@ -316,7 +306,7 @@ function AccountStep({
         </View>
 
         <Text style={styles.fieldLabel}>{t('onboarding.account.name')}</Text>
-        <TextInput
+        <Input
           value={name}
           onChangeText={setName}
           style={styles.input}
@@ -333,7 +323,7 @@ function AccountStep({
         </Text>
         <View style={styles.balanceRow}>
           <Text style={styles.balanceSymbol}>{def.symbolNative}</Text>
-          <TextInput
+          <Input
             ref={balanceRef}
             value={balance}
             onChangeText={setBalance}
@@ -434,7 +424,7 @@ function LanguageStep({
           accessibilityRole="button"
         >
           <Text style={styles.moreLinkText}>{t('onboarding.moreLanguages')}</Text>
-          <MaterialCommunityIcons name="chevron-right" size={18} color={theme.accent} />
+          <MaterialCommunityIcons name={dirIcon('chevron-right')} size={18} color={theme.accent} />
         </Pressable>
       </View>
 
@@ -484,7 +474,7 @@ function LanguageSearchModal({
         </View>
         <View style={styles.searchWrap}>
           <MaterialCommunityIcons name="magnify" size={16} color={theme.text3} />
-          <TextInput
+          <Input
             value={query}
             onChangeText={setQuery}
             placeholder={t('currencyPicker.search')}
@@ -544,7 +534,7 @@ function CurrencyStep({
     <SafeAreaView style={styles.safe}>
       <View style={styles.scroll}>
         <Pressable onPress={onBack} hitSlop={10} style={styles.backBtn} accessibilityRole="button">
-          <MaterialCommunityIcons name="arrow-left" size={22} color={theme.text1} />
+          <MaterialCommunityIcons name={dirIcon('arrow-left')} size={22} color={theme.text1} />
           <Text style={styles.backText}>{t('common.back')}</Text>
         </Pressable>
 
@@ -588,7 +578,7 @@ function CurrencyStep({
           accessibilityRole="button"
         >
           <Text style={styles.moreLinkText}>{t('onboarding.searchCurrency')}</Text>
-          <MaterialCommunityIcons name="chevron-right" size={18} color={theme.accent} />
+          <MaterialCommunityIcons name={dirIcon('chevron-right')} size={18} color={theme.accent} />
         </Pressable>
 
         <Pressable onPress={onFinish} style={styles.cta} accessibilityRole="button">
@@ -660,7 +650,7 @@ function CurrencySearchModal({
         </View>
         <View style={styles.searchWrap}>
           <MaterialCommunityIcons name="magnify" size={16} color={theme.text3} />
-          <TextInput
+          <Input
             value={query}
             onChangeText={setQuery}
             placeholder={t('currencyPicker.search')}
@@ -712,7 +702,7 @@ const styles = StyleSheet.create({
     color: theme.text2,
     fontSize: sizes.sm,
     textTransform: 'uppercase',
-    letterSpacing: 1,
+    letterSpacing: tracking(1),
     marginBottom: spacing.md,
   },
   option: {
@@ -768,7 +758,7 @@ const styles = StyleSheet.create({
     backgroundColor: theme.bg2,
   },
   typeChipText: { color: theme.text2, fontSize: sizes.sm, fontFamily: font.bodySemi },
-  fieldLabel: { color: theme.text2, fontSize: sizes.xs, textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 6 },
+  fieldLabel: { color: theme.text2, fontSize: sizes.xs, textTransform: 'uppercase', letterSpacing: tracking(0.5), marginBottom: 6 },
   input: {
     backgroundColor: theme.bg2,
     color: theme.text1,

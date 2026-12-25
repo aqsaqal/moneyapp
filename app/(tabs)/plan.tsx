@@ -73,6 +73,8 @@ import { canUse } from '@/utils/pro';
 import { useT } from '@/hooks/useT';
 import { getLocale } from '@/utils/i18n';
 import { HeaderSettingsButton } from '@/components/HeaderSettingsButton';
+import { RTL, dirIcon, dirX, tracking } from '@/utils/direction';
+import { dateText } from '@/utils/intlLocale';
 
 type Segment = 'bills' | 'budgets' | 'goals' | 'debts' | 'events';
 const SEGMENTS: Segment[] = ['bills', 'budgets', 'goals', 'debts', 'events'];
@@ -131,8 +133,8 @@ export default function PlanScreen() {
     .activeOffsetX([-24, 24])
     .failOffsetY([-12, 12])
     .onEnd((e) => {
-      if (e.translationX < -60) stepMonth(1);
-      else if (e.translationX > 60) stepMonth(-1);
+      if (dirX(e.translationX) < -60) stepMonth(1);
+      else if (dirX(e.translationX) > 60) stepMonth(-1);
     });
   const monthOptions = useMemo<PickerOption<string>[]>(() => {
     const base = startOfMonth();
@@ -191,7 +193,7 @@ export default function PlanScreen() {
       {monthly && (
         <View style={styles.periodRow}>
           <Pressable onPress={() => stepMonth(-1)} hitSlop={8} style={styles.periodArrow} accessibilityRole="button" accessibilityLabel={t('activity.month.prev')}>
-            <MaterialCommunityIcons name="chevron-left" size={22} color={theme.text2} />
+            <MaterialCommunityIcons name={dirIcon('chevron-left')} size={22} color={theme.text2} />
           </Pressable>
           <View style={styles.periodMid}>
             <Pressable onPress={() => setMonthPickerOpen(true)} style={styles.periodLabel} accessibilityRole="button" accessibilityLabel={t('activity.month.pick')} accessibilityValue={{ text: monthLabel }}>
@@ -211,7 +213,7 @@ export default function PlanScreen() {
             )}
           </View>
           <Pressable onPress={() => stepMonth(1)} hitSlop={8} style={styles.periodArrow} accessibilityRole="button" accessibilityLabel={t('activity.month.next')}>
-            <MaterialCommunityIcons name="chevron-right" size={22} color={theme.text2} />
+            <MaterialCommunityIcons name={dirIcon('chevron-right')} size={22} color={theme.text2} />
           </Pressable>
         </View>
       )}
@@ -642,7 +644,7 @@ function EventsSegment() {
           </Text>
           {b != null && <Text style={styles.eventSub} numberOfLines={1}>{t('events.ofBudget.short', { budget: formatMoney(b, currency) })}</Text>}
         </View>
-        <MaterialCommunityIcons name="chevron-right" size={18} color={theme.text3} />
+        <MaterialCommunityIcons name={dirIcon('chevron-right')} size={18} color={theme.text3} />
       </Pressable>
     );
   };
@@ -976,7 +978,7 @@ function GoalsSegment() {
                 : perMonth != null && g.targetDate
                   ? t('plan.goals.perMonth', {
                       amount: formatMoney(perMonth, goalCcy),
-                      date: new Date(g.targetDate).toLocaleDateString(getLocale(), { month: 'short', year: 'numeric' }),
+                      date: dateText(new Date(g.targetDate), getLocale(), { month: 'short', year: 'numeric' }),
                     })
                   : daysLeft != null
                     ? t('plan.goals.remainingByDate', { amount: formatMoney(remaining, goalCcy), days: daysLeft })
@@ -1195,6 +1197,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 5,
+    // Arabic labels are wider than the shared width and need room.
+    paddingHorizontal: RTL ? 12 : 0,
     paddingVertical: 8,
     borderRadius: radii.pill,
     borderWidth: 1,
@@ -1253,7 +1257,7 @@ const styles = StyleSheet.create({
     borderColor: theme.border,
     gap: 4,
   },
-  heroLabel: { color: theme.text2, fontSize: sizes.xs, textTransform: 'uppercase', letterSpacing: 0.5 },
+  heroLabel: { color: theme.text2, fontSize: sizes.xs, textTransform: 'uppercase', letterSpacing: tracking(0.5) },
   heroValue: { fontSize: sizes.xxl, fontFamily: font.displayBold },
   heroSub: { color: theme.text2, fontSize: sizes.sm },
   heroFoot: { color: theme.text3, fontSize: sizes.xs, marginTop: 2 },
@@ -1262,7 +1266,7 @@ const styles = StyleSheet.create({
     fontSize: sizes.xs,
     fontFamily: font.bodySemi,
     textTransform: 'uppercase',
-    letterSpacing: 0.6,
+    letterSpacing: tracking(0.6),
     paddingHorizontal: 4,
   },
   eventRow: {
@@ -1291,7 +1295,7 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   suggestHead: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  suggestTitle: { color: theme.text2, fontSize: sizes.xs, textTransform: 'uppercase', letterSpacing: 0.5 },
+  suggestTitle: { color: theme.text2, fontSize: sizes.xs, textTransform: 'uppercase', letterSpacing: tracking(0.5) },
   suggestRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   suggestionName: { color: theme.text1, fontSize: sizes.sm },
   suggestionSub: { color: theme.text3, fontSize: sizes.xs, marginTop: 1 },
@@ -1353,7 +1357,7 @@ const styles = StyleSheet.create({
     fontSize: 10,
     fontFamily: font.bodySemi,
     textTransform: 'uppercase',
-    letterSpacing: 0.4,
+    letterSpacing: tracking(0.4),
     paddingHorizontal: 6,
     paddingVertical: 1,
     borderRadius: 4,

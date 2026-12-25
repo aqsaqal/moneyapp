@@ -12,7 +12,6 @@ import {
   ScrollView,
   StyleSheet,
   Text,
-  TextInput,
   View,
   useWindowDimensions,
 } from 'react-native';
@@ -27,6 +26,8 @@ import { useT } from '@/hooks/useT';
 import { monthKey } from '@/utils/format';
 import { formatMoney, type CurrencyCode } from '@/constants/currency';
 import { kv } from '@/utils/kv';
+import { dirIcon, pageAt, pageX, tracking } from '@/utils/direction';
+import { Input } from '@/components/Input';
 
 type Tab = 'expense' | 'income';
 
@@ -53,11 +54,11 @@ export default function CategoryGridScreen() {
 
   const switchTab = (next: Tab) => {
     setTab(next);
-    pagerRef.current?.scrollTo({ x: next === 'expense' ? 0 : width, animated: true });
+    pagerRef.current?.scrollTo({ x: pageX(next === 'expense' ? 0 : 1, 2, width), animated: true });
   };
 
   const onPagerScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
-    const i = Math.round(e.nativeEvent.contentOffset.x / width);
+    const i = pageAt(e.nativeEvent.contentOffset.x, 2, width);
     const next: Tab = i === 0 ? 'expense' : 'income';
     if (next !== tab) setTab(next);
   };
@@ -94,7 +95,7 @@ export default function CategoryGridScreen() {
 
       <View style={styles.searchWrap}>
         <MaterialCommunityIcons name="magnify" size={18} color={theme.text3} />
-        <TextInput
+        <Input
           value={search}
           onChangeText={setSearch}
           placeholder={t('picker.search')}
@@ -209,7 +210,7 @@ function Pane({ width,
               <Text style={styles.proBadgeText}>{splitLockedLabel}</Text>
             </View>
           )}
-          <MaterialCommunityIcons name="chevron-right" size={20} color={theme.text3} />
+          <MaterialCommunityIcons name={dirIcon('chevron-right')} size={20} color={theme.text3} />
         </Pressable>
       )}
       {cats.map((c) => {
@@ -348,7 +349,7 @@ const styles = StyleSheet.create({
   splitLabel: { color: theme.text1, fontSize: sizes.sm, fontFamily: font.bodySemi },
   splitCaption: { color: theme.text3, fontSize: 10 },
   proBadge: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: radii.pill, backgroundColor: theme.accentDim },
-  proBadgeText: { color: theme.accent, fontSize: 10, fontFamily: font.bodySemi, letterSpacing: 0.5 },
+  proBadgeText: { color: theme.accent, fontSize: 10, fontFamily: font.bodySemi, letterSpacing: tracking(0.5) },
   tileName: { color: theme.text1, fontSize: sizes.sm, textAlign: 'center' },
   tileCaption: { color: theme.text3, fontSize: 10, textAlign: 'center' },
   tileBar: {

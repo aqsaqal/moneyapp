@@ -143,8 +143,6 @@
   "currencyPicker.search": "Search currency",
   "me.currencyFormat": "Currency format",
   "me.currencyFormat.hint": "Choose how amounts and the currency symbol are displayed",
-  "me.arabicNumerals": "Arabic-Indic numerals",
-  "me.arabicNumerals.hint": "Display ٠١٢٣٤٥٦٧٨٩ instead of 0123456789",
   "me.biometric": "Biometric Unlock",
   "me.biometric.hintSupported": "Face ID / fingerprint required to open the app",
   "me.biometric.hintUnsupported": "Not available on this device",

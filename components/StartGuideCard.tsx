@@ -18,6 +18,7 @@ import { useT } from '@/hooks/useT';
 import { useActiveProfile } from '@/hooks/useProfile';
 import { useAccounts, useRecurring, useTransactions } from '@/hooks/useAppData';
 import { enterDemoProfile, findDemoProfile, leaveDemoProfile } from '@/utils/db/demoSeed';
+import { dirIcon } from '@/utils/direction';
 
 export function startGuideOn(): boolean {
   return kv.get('startGuide') === 'on';
@@ -80,7 +81,7 @@ export function StartGuideCard() {
           <Text style={styles.body}>{t('guide.demo.body')}</Text>
           <Pressable onPress={leaveDemoProfile} hitSlop={6} style={styles.cta} accessibilityRole="button">
             <Text style={styles.ctaText}>{t('guide.demo.cta')}</Text>
-            <MaterialCommunityIcons name="chevron-right" size={16} color={theme.accent} />
+            <MaterialCommunityIcons name={dirIcon('chevron-right')} size={16} color={theme.accent} />
           </Pressable>
         </View>
       </View>
@@ -125,7 +126,7 @@ export function StartGuideCard() {
             <Text style={[styles.rowText, s.done && styles.rowDone]} numberOfLines={2}>
               {t(`guide.step.${s.key}`)}
             </Text>
-            {!s.done && !disabled && <MaterialCommunityIcons name="chevron-right" size={18} color={theme.text3} />}
+            {!s.done && !disabled && <MaterialCommunityIcons name={dirIcon('chevron-right')} size={18} color={theme.text3} />}
           </Pressable>
         );
       })}

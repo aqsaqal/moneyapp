@@ -116,8 +116,6 @@
   "currencyPicker.crypto": "암호화폐",
   "currencyPicker.metals": "귀금속",
   "currencyPicker.search": "통화 검색",
-  "me.arabicNumerals": "아랍-인도 숫자",
-  "me.arabicNumerals.hint": "0123456789 대신 ٠١٢٣٤٥٦٧٨٩ 표시",
   "me.biometric": "생체 인증 잠금",
   "me.biometric.hintSupported": "앱 열기에 Face ID / 지문 필요",
   "me.biometric.hintUnsupported": "이 기기에서 사용 불가",

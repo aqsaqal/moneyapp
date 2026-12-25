@@ -116,8 +116,6 @@
   "currencyPicker.crypto": "Kripto",
   "currencyPicker.metals": "Metallar",
   "currencyPicker.search": "Valyuta axtar",
-  "me.arabicNumerals": "Ərəb-hind rəqəmləri",
-  "me.arabicNumerals.hint": "0123456789 əvəzinə ٠١٢٣٤٥٦٧٨٩ göstər",
   "me.biometric": "Biometrik kilid",
   "me.biometric.hintSupported": "Tətbiqi açmaq üçün Face ID / barmaq izi",
   "me.biometric.hintUnsupported": "Bu cihazda mövcud deyil",

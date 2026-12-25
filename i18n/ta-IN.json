@@ -116,8 +116,6 @@
   "currencyPicker.crypto": "கிரிப்டோ",
   "currencyPicker.metals": "உலோகங்கள்",
   "currencyPicker.search": "நாணயம் தேடு",
-  "me.arabicNumerals": "அரபு-இந்திய இலக்கங்கள்",
-  "me.arabicNumerals.hint": "0123456789 க்குப் பதிலாக ٠١٢٣٤٥٦٧٨٩ காட்டு",
   "me.biometric": "உயிரியல் பூட்டு",
   "me.biometric.hintSupported": "பயன்பாட்டைத் திறக்க Face ID / விரல்ரேகை",
   "me.biometric.hintUnsupported": "இந்த சாதனத்தில் கிடைக்கவில்லை",

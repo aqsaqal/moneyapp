@@ -108,8 +108,6 @@
   "currencyPicker.crypto": "Крипто",
   "currencyPicker.metals": "Металлы",
   "currencyPicker.search": "Поиск валюты",
-  "me.arabicNumerals": "Арабско-индийские цифры",
-  "me.arabicNumerals.hint": "Показывать ٠١٢٣٤٥٦٧٨٩ вместо 0123456789",
   "me.biometric": "Биометрическая блокировка",
   "me.biometric.hintSupported": "Face ID / отпечаток для открытия приложения",
   "me.biometric.hintUnsupported": "Недоступно на этом устройстве",

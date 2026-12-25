@@ -116,8 +116,6 @@
   "currencyPicker.crypto": "Krüpto",
   "currencyPicker.metals": "Metallid",
   "currencyPicker.search": "Otsi valuutat",
-  "me.arabicNumerals": "Araabia-india numbrid",
-  "me.arabicNumerals.hint": "Näita ٠١٢٣٤٥٦٧٨٩ 0123456789 asemel",
   "me.biometric": "Biomeetriline lukk",
   "me.biometric.hintSupported": "Face ID / sõrmejälg rakenduse avamiseks",
   "me.biometric.hintUnsupported": "Selles seadmes pole saadaval",

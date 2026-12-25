@@ -1,9 +1,10 @@
 // SearchBar — debounced text input for History screen (§6 item 4).
 
 import React, { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { theme, radii, font, sizes } from '@/constants/theme';
+import { Input } from '@/components/Input';
 
 export function SearchBar({
   value,
@@ -23,7 +24,7 @@ export function SearchBar({
   return (
     <View style={styles.wrap}>
       <MaterialCommunityIcons name="magnify" size={16} color={theme.text3} />
-      <TextInput
+      <Input
         value={local}
         onChangeText={setLocal}
         placeholder={placeholder}

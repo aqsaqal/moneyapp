@@ -124,6 +124,17 @@ function ScreenshotController() {
             const I = require('@/utils/i18n') as typeof import('@/utils/i18n');
             I.setLocale(txt.slice('locale:'.length).trim() as never);
           }
+          else if (txt.startsWith('rtl:')) {
+            // rtl:on | rtl:off, then reload. Combine with locale:/kv:locale= for Arabic.
+            const want = txt.slice('rtl:'.length).trim() === 'on';
+            if (want !== I18nManager.isRTL) {
+              I18nManager.allowRTL(want);
+              I18nManager.forceRTL(want);
+              // eslint-disable-next-line @typescript-eslint/no-require-imports
+              const { DevSettings } = require('react-native') as typeof import('react-native');
+              DevSettings.reload();
+            }
+          }
           else if (txt.startsWith('taborder:')) {
             // eslint-disable-next-line @typescript-eslint/no-require-imports
             const T = require('@/utils/tabOrder') as typeof import('@/utils/tabOrder');
@@ -157,6 +168,7 @@ import OnboardingScreen, { setOnboardingDoneHandler } from './onboarding';
 import { HomeSkeleton } from '@/components/Skeleton';
 import { setLocale, type LocaleCode } from '@/utils/i18n';
 import { ensureDefaultProfile, listProfiles, switchActiveProfile, getActiveProfileId } from '@/utils/profiles';
+import { commitDirection } from '@/utils/direction';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -235,20 +247,11 @@ export default function RootLayout() {
     if (fontsLoaded && dbReady) SplashScreen.hideAsync().catch(() => {});
   }, [fontsLoaded, dbReady]);
 
-  // RTL commit — see §3.3. Only runs on islamic, locale-driven, once per locale.
-  // In v1 we only force RTL if user explicitly selected Arabic in onboarding.
+  // A language chosen before 1.6 may still have the wrong direction
+  // stored; the right one shows from the next start.
   useEffect(() => {
-    if (!IS_ISLAMIC || Platform.OS === 'web') return;
     const chosen = kv.get('locale');
-    if (!chosen) return;
-    const shouldBeRTL = chosen.startsWith('ar');
-    if (shouldBeRTL !== I18nManager.isRTL && kv.get('rtlSetForLocale') !== chosen) {
-      I18nManager.forceRTL(shouldBeRTL);
-      kv.set('rtlSetForLocale', chosen);
-      // Updates.reloadAsync() would go here; left commented to avoid the SDK 50+ reload loop
-      // in dev. In production builds, uncomment.
-      // import('expo-updates').then(u => u.reloadAsync()).catch(() => {});
-    }
+    if (chosen) commitDirection(chosen);
   }, []);
 
   if (!fontsLoaded || !dbReady) {

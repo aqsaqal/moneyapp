@@ -38,6 +38,8 @@ import { TransactionRow } from '@/components/TransactionRow';
 import { AccountSheet } from '@/components/AccountSheet';
 import { Icon } from '@/components/Icon';
 import { buildEditPrefill, encodePrefill } from '@/utils/prefill';
+import { dirIcon, mirrored, sgn, tracking } from '@/utils/direction';
+import { numericDate } from '@/utils/intlLocale';
 
 const PAGE = 50;
 
@@ -89,7 +91,7 @@ export default function AccountDetail() {
     return {
       up,
       text:
-        (up ? '+' : '−') +
+        (up ? sgn('+') : sgn('−')) +
         formatMoney(Math.abs(diff), ac) +
         ' ' +
         t(`account.chart.subtitle.${periodKey}`),
@@ -101,7 +103,7 @@ export default function AccountDetail() {
       <SafeAreaView style={styles.safe} edges={['top']}>
         <View style={styles.header}>
           <Pressable onPress={() => router.back()} hitSlop={10}>
-            <MaterialCommunityIcons name="chevron-left" size={26} color={theme.text2} />
+            <MaterialCommunityIcons name={dirIcon('chevron-left')} size={26} color={theme.text2} />
           </Pressable>
           <View />
           <View />
@@ -202,7 +204,7 @@ export default function AccountDetail() {
       {/* Fixed header */}
       <View style={styles.header}>
         <Pressable onPress={() => router.back()} hitSlop={10} accessibilityLabel={t('common.back')}>
-          <MaterialCommunityIcons name="chevron-left" size={26} color={theme.text1} />
+          <MaterialCommunityIcons name={dirIcon('chevron-left')} size={26} color={theme.text1} />
         </Pressable>
         <Text style={styles.title} numberOfLines={1}>{account.name}</Text>
         <Pressable
@@ -243,7 +245,7 @@ export default function AccountDetail() {
             {earliestDate && (
               <Text style={styles.typeSince}>
                 {'  ·  '}
-                {t('account.since', { date: earliestDate.toLocaleDateString() })}
+                {t('account.since', { date: numericDate(earliestDate, kv.get('locale')) })}
               </Text>
             )}
           </Text>
@@ -252,7 +254,7 @@ export default function AccountDetail() {
               <MaterialCommunityIcons name="archive-outline" size={14} color={theme.warning} />
               <Text style={styles.archivedText}>
                 {account.archivedAt
-                  ? t('account.archivedOn', { date: new Date(account.archivedAt).toLocaleDateString() })
+                  ? t('account.archivedOn', { date: numericDate(new Date(account.archivedAt), kv.get('locale')) })
                   : t('categories.archived')}
               </Text>
             </View>
@@ -304,7 +306,7 @@ export default function AccountDetail() {
                 {subtitle.text}
               </Text>
             )}
-            <View style={styles.chartWrap}>
+            <View style={[styles.chartWrap, mirrored]}>
               <CartesianChart
                 data={series}
                 xKey="i"
@@ -485,14 +487,14 @@ const styles = StyleSheet.create({
   periodText: { color: theme.text2, fontSize: 11, fontFamily: font.bodySemi },
   periodTextActive: { color: theme.bg },
   txHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  sectionLabel: { color: theme.text2, fontSize: sizes.xs, textTransform: 'uppercase', letterSpacing: 1 },
+  sectionLabel: { color: theme.text2, fontSize: sizes.xs, textTransform: 'uppercase', letterSpacing: tracking(1) },
   addRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   addText: {
     color: theme.text2,
     fontSize: sizes.sm,
     fontFamily: font.body,
     textTransform: 'uppercase',
-    letterSpacing: 1,
+    letterSpacing: tracking(1),
   },
   empty: { padding: spacing.xl, alignItems: 'center', gap: spacing.md, borderRadius: radii.lg, backgroundColor: theme.bg2, borderWidth: 1, borderColor: theme.border },
   emptyText: { color: theme.text3, fontSize: sizes.sm, textAlign: 'center' },

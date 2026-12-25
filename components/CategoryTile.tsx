@@ -7,6 +7,7 @@ import { Icon } from './Icon';
 import { theme, radii, font, sizes } from '@/constants/theme';
 import type { CategoryDef } from '@/constants/categories';
 import { formatMoneyShort, type CurrencyCode } from '@/constants/currency';
+import { sgn } from '@/utils/direction';
 
 export interface CategoryTileProps {
   cat: CategoryDef;
@@ -37,7 +38,7 @@ export function CategoryTile({ cat, amount, change, selected, onPress, currency 
       )}
       {change != null && Number.isFinite(change) && (
         <Text style={[styles.delta, { color: change > 0 ? theme.expense : theme.accent }]}>
-          {change > 0 ? '+' : ''}{change.toFixed(0)}%
+          {change > 0 ? sgn('+') : ''}{change.toFixed(0)}%
         </Text>
       )}
     </Pressable>

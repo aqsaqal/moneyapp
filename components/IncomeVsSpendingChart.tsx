@@ -13,6 +13,8 @@ import { theme, font, sizes, radii, spacing } from '@/constants/theme';
 import { useT } from '@/hooks/useT';
 import { formatMoneyShort, type CurrencyCode } from '@/constants/currency';
 import type { MonthlyFlow } from '@/hooks/useMonthlyIncomeSpending';
+import { dateText } from '@/utils/intlLocale';
+import { RTL } from '@/utils/direction';
 
 interface Props {
   data: MonthlyFlow[];
@@ -33,7 +35,8 @@ const Y_AXIS_W = 64;
 // Reserved height inside each col for the month-axis labels (Jul / Aug…).
 // Pulled out as a constant so the y-axis labels can pad-bottom by the
 // same amount, keeping the $0 tick aligned to the bar baseline.
-const AXIS_LABEL_ROW = 18;
+// Arabic letters reach lower and need the taller row.
+const AXIS_LABEL_ROW = RTL ? 22 : 18;
 
 // Insights modal body padding = spacing.lg horizontal × 2; card padding
 // inside that = spacing.md × 2. Estimate the inner chart width once so
@@ -57,7 +60,9 @@ export function IncomeVsSpendingChart({ data, currency, onPressMonth, width }: P
   useEffect(() => {
     // Wait a tick so the inner content has laid out, then jump to end.
     const id = setTimeout(() => {
-      scrollRef.current?.scrollToEnd({ animated: false });
+      // The newest month: the far end, which right to left is x = 0.
+      if (RTL) scrollRef.current?.scrollTo({ x: 0, animated: false });
+      else scrollRef.current?.scrollToEnd({ animated: false });
     }, 0);
     return () => clearTimeout(id);
   }, [data.length]);
@@ -187,7 +192,7 @@ function monthLabel(key: string): string {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   const locale = require('@/utils/i18n').getLocale?.();
   try {
-    return d.toLocaleString(locale, { month: 'short' });
+    return dateText(d, locale, { month: 'short' });
   } catch {
     return d.toLocaleString(undefined, { month: 'short' });
   }
@@ -242,7 +247,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   bar: { width: 5, borderTopLeftRadius: 3, borderTopRightRadius: 3, minHeight: 2 },
-  axisLabel: { color: theme.text3, fontSize: 10, marginTop: 4, height: 14 },
+  axisLabel: { color: theme.text3, fontSize: 10, marginTop: 4, height: AXIS_LABEL_ROW - 4 },
   narrative: {
     color: theme.text1,
     fontSize: sizes.md,

@@ -116,8 +116,6 @@
   "currencyPicker.crypto": "ক্রিপ্টো",
   "currencyPicker.metals": "ধাতু",
   "currencyPicker.search": "মুদ্রা অনুসন্ধান",
-  "me.arabicNumerals": "আরবি-হিন্দি সংখ্যা",
-  "me.arabicNumerals.hint": "0123456789 এর পরিবর্তে ٠١٢٣٤٥٦٧٨٩ দেখান",
   "me.biometric": "বায়োমেট্রিক লক",
   "me.biometric.hintSupported": "অ্যাপ খুলতে Face ID / আঙুলের ছাপ",
   "me.biometric.hintUnsupported": "এই ডিভাইসে উপলব্ধ নয়",

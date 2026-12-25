@@ -9,6 +9,7 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { theme, font, sizes, radii, spacing } from '@/constants/theme';
 import { formatMoney } from '@/constants/currency';
 import { useZakatCalculation } from './useZakatCalculation';
+import { dirIcon } from '@/utils/direction';
 
 export function ZakatHomeCard() {
   const z = useZakatCalculation();
@@ -29,7 +30,7 @@ export function ZakatHomeCard() {
               : 'Below nisab threshold'}
           </Text>
         </View>
-        <MaterialCommunityIcons name="chevron-right" size={20} color={theme.text3} />
+        <MaterialCommunityIcons name={dirIcon('chevron-right')} size={20} color={theme.text3} />
       </View>
       <Text style={styles.disclaimer}>
         Calculated by the {z.appliedMazhab} method · Consult your local scholar

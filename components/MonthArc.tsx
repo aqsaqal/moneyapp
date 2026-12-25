@@ -12,6 +12,7 @@ import Svg, { Path } from 'react-native-svg';
 import { theme, font, sizes, spacing } from '@/constants/theme';
 import { useT } from '@/hooks/useT';
 import { formatMoney, formatMoneyShort, type CurrencyCode } from '@/constants/currency';
+import { mirrored, sgn, tracking } from '@/utils/direction';
 
 const R = 104;
 const STROKE = 14;
@@ -43,7 +44,7 @@ export function MonthArc({
   const color =
     spent == null ? theme.text3 : spent > 1 ? theme.expense : spent > 0.8 ? theme.warning : theme.accent;
   const incomeLabel = t(waiting ? 'activity.stat.expectedIncome' : 'analytics.income');
-  const leftText = left == null ? '–' : `${left < 0 ? '−' : ''}${Math.abs(left)}%`;
+  const leftText = left == null ? '–' : `${left < 0 ? sgn('−') : ''}${Math.abs(left)}%`;
   const summary = [
     `${t('analytics.expense')} ${formatMoney(expense, currency)}`,
     `${incomeLabel} ${formatMoney(base, currency)}`,
@@ -55,7 +56,7 @@ export function MonthArc({
   return (
     <View style={styles.wrap} accessible accessibilityLabel={summary}>
       <View style={styles.arc}>
-        <Svg width={W} height={H} accessibilityElementsHidden importantForAccessibility="no">
+        <Svg width={W} height={H} style={mirrored} accessibilityElementsHidden importantForAccessibility="no">
           <Path d={HALF_CIRCLE} stroke={theme.bg3} strokeWidth={STROKE} strokeLinecap="round" fill="none" />
           {filled > 0 && (
             <Path
@@ -100,7 +101,7 @@ export function MonthArc({
 export function MonthCompareLine({ vsPrev, projected, currency }: { vsPrev: number | null; projected: number | null; currency: CurrencyCode }) {
   const t = useT();
   const parts = [
-    vsPrev != null ? `${vsPrev >= 0 ? '+' : '−'}${Math.abs(Math.round(vsPrev))}% ${t('activity.vsLastMonth')}` : null,
+    vsPrev != null ? `${vsPrev >= 0 ? sgn('+') : sgn('−')}${Math.abs(Math.round(vsPrev))}% ${t('activity.vsLastMonth')}` : null,
     projected != null ? t('activity.projectedShort', { amount: formatMoneyShort(projected, currency) }) : null,
   ].filter(Boolean);
   if (parts.length === 0) return null;
@@ -120,7 +121,7 @@ const styles = StyleSheet.create({
   wrap: { alignItems: 'center', gap: spacing.md },
   arc: { width: W, height: H },
   center: { position: 'absolute', left: STROKE * 2, right: STROKE * 2, bottom: 0, alignItems: 'center' },
-  label: { color: theme.text2, fontSize: sizes.xs, letterSpacing: 0.6 },
+  label: { color: theme.text2, fontSize: sizes.xs, letterSpacing: tracking(0.6) },
   total: { color: theme.expense, fontSize: sizes.xxxl, fontFamily: font.displayBold, marginTop: 2 },
   stats: { flexDirection: 'row', alignSelf: 'stretch', gap: spacing.sm },
   divider: { width: 1, alignSelf: 'stretch', marginVertical: 2, backgroundColor: theme.border },

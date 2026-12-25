@@ -13,6 +13,7 @@ import { kv } from '@/utils/kv';
 import type { CurrencyCode } from '@/constants/currency';
 import { useMonthlyIncomeSpending } from '@/hooks/useMonthlyIncomeSpending';
 import { IncomeVsSpendingChart } from '@/components/IncomeVsSpendingChart';
+import { tracking } from '@/utils/direction';
 
 type Period = 6 | 12 | 24 | 96; // 96 = ~8y, our stand-in for "all"
 
@@ -130,7 +131,7 @@ const styles = StyleSheet.create({
     color: theme.text2,
     fontSize: sizes.xs,
     textTransform: 'uppercase',
-    letterSpacing: 0.5,
+    letterSpacing: tracking(0.5),
   },
   empty: {
     padding: spacing.xl,

@@ -116,8 +116,6 @@
   "currencyPicker.crypto": "Kripto",
   "currencyPicker.metals": "Fémek",
   "currencyPicker.search": "Pénznem keresése",
-  "me.arabicNumerals": "Arab-indiai számjegyek",
-  "me.arabicNumerals.hint": "٠١٢٣٤٥٦٧٨٩ a 0123456789 helyett",
   "me.biometric": "Biometrikus zár",
   "me.biometric.hintSupported": "Face ID / ujjlenyomat az alkalmazás megnyitásához",
   "me.biometric.hintUnsupported": "Ezen az eszközön nem érhető el",

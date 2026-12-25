@@ -116,8 +116,6 @@
   "currencyPicker.crypto": "Κρύπτο",
   "currencyPicker.metals": "Μέταλλα",
   "currencyPicker.search": "Αναζήτηση νομίσματος",
-  "me.arabicNumerals": "Αραβικά-Ινδικά ψηφία",
-  "me.arabicNumerals.hint": "Εμφάνιση ٠١٢٣٤٥٦٧٨٩ αντί για 0123456789",
   "me.biometric": "Βιομετρικό κλείδωμα",
   "me.biometric.hintSupported": "Face ID / δαχτυλικό αποτύπωμα για άνοιγμα της εφαρμογής",
   "me.biometric.hintUnsupported": "Δεν είναι διαθέσιμο σε αυτή τη συσκευή",

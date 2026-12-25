@@ -13,6 +13,8 @@ import { useAccounts, useSubcategoryNames, useTransactions } from '@/hooks/useAp
 import { useT } from '@/hooks/useT';
 import { getLocale } from '@/utils/i18n';
 import { buildEditPrefill } from '@/utils/prefill';
+import { dateText } from '@/utils/intlLocale';
+import { bidi, ARROW } from '@/utils/direction';
 
 const CARD = activeThemeIsLight() ? theme.bg1 : theme.bg2;
 
@@ -32,7 +34,7 @@ export function RecentCard({ currency }: { currency: CurrencyCode }) {
     yesterday.setDate(yesterday.getDate() - 1);
     if (d.toDateString() === new Date().toDateString()) return t('home.today');
     if (d.toDateString() === yesterday.toDateString()) return t('home.yesterday');
-    return d.toLocaleDateString(getLocale(), { day: 'numeric', month: 'short' });
+    return dateText(d, getLocale(), { day: 'numeric', month: 'short' });
   };
 
   return (
@@ -41,7 +43,7 @@ export function RecentCard({ currency }: { currency: CurrencyCode }) {
         const from = account(tx.accountId);
         const to = account(tx.toAccountId);
         const about =
-          tx.note?.trim() || (tx.type === 'transfer' && from && to ? `${from.name} → ${to.name}` : from?.name);
+          tx.note?.trim() || (tx.type === 'transfer' && from && to ? `${bidi(from.name)} ${ARROW} ${bidi(to.name)}` : from?.name);
         return (
           <View key={tx.id} style={i > 0 && styles.line}>
             <TransactionRow

@@ -15,7 +15,6 @@ import {
   ScrollView,
   StyleSheet,
   Text,
-  TextInput,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -32,6 +31,9 @@ import { formatMoney } from '@/utils/format';
 import type { CurrencyCode } from '@/constants/currency';
 import type { SpendEvent } from '@/utils/db/schema';
 import { closeOrDismissKeyboard } from '@/utils/keyboard';
+import { tracking } from '@/utils/direction';
+import { dateText } from '@/utils/intlLocale';
+import { Input } from '@/components/Input';
 
 const PALETTE = [
   '#F59E0B', '#10B981', '#6366F1', '#EC4899',
@@ -54,10 +56,10 @@ export function endOfDay(d: Date): Date {
 }
 
 export function formatDay(ms: number, withYear = true): string {
-  const locale = kv.get('locale') ?? undefined;
+  const locale = kv.get('locale');
   const d = new Date(ms);
   try {
-    return d.toLocaleDateString(locale, { day: 'numeric', month: 'short', ...(withYear ? { year: 'numeric' } : {}) });
+    return dateText(d, locale, { day: 'numeric', month: 'short', ...(withYear ? { year: 'numeric' } : {}) });
   } catch {
     return d.toLocaleDateString();
   }
@@ -197,7 +199,7 @@ export function EventSheet({ visible, event, onClose, onSaved }: EventSheetProps
         <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
           <View style={styles.field}>
             <Text style={styles.fieldLabel}>{t('event.field.name')}</Text>
-            <TextInput
+            <Input
               value={name}
               onChangeText={setName}
               placeholder={t('event.field.namePlaceholder')}
@@ -331,7 +333,7 @@ const styles = StyleSheet.create({
   title: { color: theme.text1, fontSize: sizes.lg, fontFamily: font.displayBold },
   scroll: { gap: spacing.md, paddingBottom: spacing.lg },
   field: { gap: 6 },
-  fieldLabel: { color: theme.text2, fontSize: sizes.xs, textTransform: 'uppercase', letterSpacing: 0.5 },
+  fieldLabel: { color: theme.text2, fontSize: sizes.xs, textTransform: 'uppercase', letterSpacing: tracking(0.5) },
   dateRow: { flexDirection: 'row', gap: spacing.sm },
   input: {
     backgroundColor: theme.bg2,

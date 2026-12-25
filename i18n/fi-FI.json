@@ -116,8 +116,6 @@
   "currencyPicker.crypto": "Krypto",
   "currencyPicker.metals": "Metallit",
   "currencyPicker.search": "Hae valuuttaa",
-  "me.arabicNumerals": "Arabialais-intialaiset numerot",
-  "me.arabicNumerals.hint": "Näytä ٠١٢٣٤٥٦٧٨٩ eikä 0123456789",
   "me.biometric": "Biometrinen lukitus",
   "me.biometric.hintSupported": "Face ID / sormenjälki sovelluksen avaamiseen",
   "me.biometric.hintUnsupported": "Ei käytettävissä tällä laitteella",

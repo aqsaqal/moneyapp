@@ -108,8 +108,6 @@
   "currencyPicker.crypto": "Kripto",
   "currencyPicker.metals": "Logam",
   "currencyPicker.search": "Cari mata uang",
-  "me.arabicNumerals": "Angka Arab-India",
-  "me.arabicNumerals.hint": "Tampilkan ٠١٢٣٤٥٦٧٨٩ alih-alih 0123456789",
   "me.biometric": "Kunci biometrik",
   "me.biometric.hintSupported": "Face ID / sidik jari dibutuhkan untuk membuka aplikasi",
   "me.biometric.hintUnsupported": "Tidak tersedia di perangkat ini",

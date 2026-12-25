@@ -39,6 +39,8 @@ import { monthKey } from '@/utils/format';
 import { kv } from '@/utils/kv';
 import { convert } from '@/utils/fx';
 import { getLocale } from '@/utils/i18n';
+import { dateText } from '@/utils/intlLocale';
+import { pageX, pageAt } from '@/utils/direction';
 
 const DISMISS_KEY = 'homeDismissedActions';
 const MAX_CARDS = 8;
@@ -101,7 +103,7 @@ export function HomeActionStrip() {
     const withAccount = (text: string, r: { accountId: string | null }) =>
       [text, accounts.find((a) => a.id === r.accountId)?.name].filter(Boolean).join(' · ');
     const dateIn = (n: number) =>
-      new Date(today.getFullYear(), today.getMonth(), dom + n).toLocaleDateString(getLocale(), { day: 'numeric', month: 'short' });
+      dateText(new Date(today.getFullYear(), today.getMonth(), dom + n), getLocale(), { day: 'numeric', month: 'short' });
     const overdue = bills
       .filter((r) => !paidIds.has(r.id) && dueDay(r) < dom)
       .sort((a, b) => dueDay(a) - dueDay(b));
@@ -277,7 +279,7 @@ export function HomeActionStrip() {
   useEffect(() => {
     if (count > 0 && page > count - 1) {
       setPage(count - 1);
-      pager.current?.scrollTo({ x: (count - 1) * width, animated: false });
+      pager.current?.scrollTo({ x: pageX(count - 1, count, width), animated: false });
     }
   }, [count, page, width]);
   if (count === 0) return null;
@@ -292,7 +294,7 @@ export function HomeActionStrip() {
         showsHorizontalScrollIndicator={false}
         scrollEventThrottle={32}
         onScroll={(e) => {
-          const next = Math.max(0, Math.min(count - 1, Math.round(e.nativeEvent.contentOffset.x / width)));
+          const next = pageAt(e.nativeEvent.contentOffset.x, count, width);
           if (next !== page) setPage(next);
         }}
       >

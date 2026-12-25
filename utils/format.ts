@@ -1,6 +1,7 @@
 // Formatting helpers. Ports v4's fmt/fmts/dayStr but carries currency + locale.
 
 import { formatMoney, formatMoneyShort, type CurrencyCode } from '@/constants/currency';
+import { dateText } from '@/utils/intlLocale';
 
 export { formatMoney, formatMoneyShort };
 
@@ -21,7 +22,7 @@ export function dayStr(d: Date | number | string, locale?: string): string {
   if (dt.toDateString() === yesterday.toDateString()) return cap(t('date.yesterday'));
 
   try {
-    return dt.toLocaleDateString(locale ?? kvLocale(), { month: 'short', day: 'numeric' });
+    return dateText(dt, locale ?? kvLocale(), { month: 'short', day: 'numeric' });
   } catch {
     return dt.toLocaleDateString('en', { month: 'short', day: 'numeric' });
   }
@@ -49,7 +50,7 @@ export function relativeDayLabel(d: Date | number, locale?: string): string {
   const diff = daysDiff(Date.now(), dt);
   const baseDate = (() => {
     try {
-      return dt.toLocaleDateString(locale, { month: 'short', day: 'numeric' });
+      return dateText(dt, locale ?? kvLocale(), { month: 'short', day: 'numeric' });
     } catch {
       return dt.toLocaleDateString('en', { month: 'short', day: 'numeric' });
     }
@@ -86,7 +87,7 @@ export function formatMonthYear(
   const date = typeof d === 'number' ? new Date(d) : d;
   const locale = kvLocale();
   try {
-    return date.toLocaleString(locale, { month: style, year: 'numeric' });
+    return dateText(date, locale, { month: style, year: 'numeric' });
   } catch {
     return date.toLocaleString(undefined, { month: style, year: 'numeric' });
   }

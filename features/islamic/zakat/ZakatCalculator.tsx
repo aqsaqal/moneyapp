@@ -3,7 +3,7 @@
 // always-visible "consult your local scholar" disclaimer.
 
 import React, { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -12,6 +12,8 @@ import { formatMoney } from '@/constants/currency';
 import { MAZHABS, type Mazhab } from './mazhab';
 import { setZakatState } from './zakatState';
 import { useZakatCalculation } from './useZakatCalculation';
+import { dirIcon, tracking } from '@/utils/direction';
+import { Input } from '@/components/Input';
 
 export default function ZakatCalculator() {
   const router = useRouter();
@@ -27,7 +29,7 @@ export default function ZakatCalculator() {
     <SafeAreaView style={styles.safe}>
       <View style={styles.header}>
         <Pressable onPress={() => router.back()} hitSlop={10}>
-          <MaterialCommunityIcons name="chevron-left" size={28} color={theme.text1} />
+          <MaterialCommunityIcons name={dirIcon('chevron-left')} size={28} color={theme.text1} />
         </Pressable>
         <Text style={styles.title}>Zakat Calculator</Text>
         <View style={{ width: 28 }} />
@@ -96,7 +98,7 @@ export default function ZakatCalculator() {
           <Text style={styles.note}>
             For 401(k), crypto, or other complex assets, consult a qualified scholar.
           </Text>
-          <TextInput
+          <Input
             value={z.state.otherWealthNote}
             onChangeText={(v) => setS({ otherWealthNote: v })}
             placeholder="Notes for your scholar consultation"
@@ -144,7 +146,7 @@ function NumRow({ label, value, onChange }: { label: string; value: number; onCh
   return (
     <View style={styles.row}>
       <Text style={styles.rowLabel}>{label}</Text>
-      <TextInput
+      <Input
         value={text}
         onChangeText={(t) => {
           setText(t);
@@ -176,7 +178,7 @@ const styles = StyleSheet.create({
   dueAmount: { color: theme.gold, fontSize: sizes.display, fontFamily: font.displayBold },
   dueSub: { color: theme.text3, fontSize: sizes.xs },
   section: { gap: 10 },
-  sectionTitle: { color: theme.text2, fontSize: sizes.sm, textTransform: 'uppercase', letterSpacing: 1 },
+  sectionTitle: { color: theme.text2, fontSize: sizes.sm, textTransform: 'uppercase', letterSpacing: tracking(1) },
   chipRow: { flexDirection: 'row', gap: 8, flexWrap: 'wrap' },
   chip: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: radii.pill, backgroundColor: theme.bg2, borderWidth: 1, borderColor: theme.border },
   chipActive: { backgroundColor: theme.gold, borderColor: 'transparent' },

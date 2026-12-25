@@ -1,11 +1,10 @@
 // Multi-currency formatting — plumbed in Phase 1 per decision #3.
-// Phase 8: locale-aware numeral system. When the device/user locale starts
-// with `ar` AND the user hasn't disabled the Arabic-numerals toggle in Me,
-// we render Arabic-Indic digits (٠١٢٣٤٥٦٧٨٩) by appending the BCP-47
-// `-u-nu-arab` extension to the locale passed to Intl.NumberFormat.
+// Digits are 0-9 in every language (decided 2026-12-09), see utils/intlLocale.
 
 import { roundTo } from '@/utils/amount';
 import { kv } from '@/utils/kv';
+import { RTL, sgn } from '@/utils/direction';
+import { numberLocale } from '@/utils/intlLocale';
 
 // ISO 4217. `CurrencyCode` is the discriminated string union of every
 // currency the app supports. "Main" currencies are the most common ones
@@ -265,17 +264,16 @@ export const CRYPTO_CURRENCIES: CurrencyCode[] = (Object.keys(CURRENCIES) as Cur
 export const METAL_CURRENCIES: CurrencyCode[] = (Object.keys(CURRENCIES) as CurrencyCode[])
   .filter((c) => CURRENCIES[c].tier === 'metals');
 
-/** Effective locale for number formatting — applies the user's
- *  Arabic-numerals preference (default ON for ar-* locales). */
+/** The locale for number formatting: digits are 0-9 in every language. */
 function effectiveLocale(locale?: string): string | undefined {
-  const loc = locale ?? kv.get('locale');
-  if (!loc) return undefined;
-  if (!loc.startsWith('ar')) return loc;
-  // Default ON for Arabic locales; user can flip via kv.arabicNumerals=false.
-  const v = kv.get('arabicNumerals');
-  const useArabic = v === undefined ? true : v === '1';
-  return useArabic ? `${loc}-u-nu-arab` : loc;
+  return numberLocale(locale ?? kv.get('locale'));
 }
+
+/** Right to left, the symbol goes after the amount ("100.00 ر.س"), so on
+ *  its left. It is isolated, or "US$" next to digits comes out as "$US",
+ *  and the closing mark makes a lone amount read right to left as well. */
+const RLM = '\u200F';
+const isolate = (symbol: string) => (RTL ? `\u2068${symbol}\u2069` : symbol);
 
 // ---- Currency format presets (Phase 10x) ----
 // User-controllable preset that overrides locale defaults for digit
@@ -329,6 +327,9 @@ export function getCurrencyFormatPreset(id?: string | null): CurrencyFormatPrese
   return CURRENCY_FORMAT_PRESETS.find((p) => p.id === id) ?? null;
 }
 
+// Right to left, an ordinary space would swap the digit groups around it.
+const GROUP_SPACE = RTL ? '\u00A0' : ' ';
+
 /** Apply digit grouping + decimal style to a positive numeric string
  *  produced by `Number.prototype.toFixed(digits)`. */
 function applyNumberStyle(positive: string, style: CurrencyNumberStyle): string {
@@ -355,12 +356,12 @@ function applyNumberStyle(positive: string, style: CurrencyNumberStyle): string 
         : groupedThousands.replace(/,/g, '.');
     case 'space-comma':
       return fracPart
-        ? `${groupedThousands.replace(/,/g, ' ')},${fracPart}`
-        : groupedThousands.replace(/,/g, ' ');
+        ? `${groupedThousands.replace(/,/g, GROUP_SPACE)},${fracPart}`
+        : groupedThousands.replace(/,/g, GROUP_SPACE);
     case 'space-dot':
       return fracPart
-        ? `${groupedThousands.replace(/,/g, ' ')}.${fracPart}`
-        : groupedThousands.replace(/,/g, ' ');
+        ? `${groupedThousands.replace(/,/g, GROUP_SPACE)}.${fracPart}`
+        : groupedThousands.replace(/,/g, GROUP_SPACE);
   }
 }
 
@@ -372,7 +373,7 @@ export function composeWithPreset(
   position: CurrencyPosition,
 ): string {
   const negative = signed < 0;
-  const sign = negative ? '−' : ''; // U+2212 minus
+  const sign = negative ? sgn('−') : ''; // U+2212 minus
   switch (position) {
     case 'amount-symbol':
       return `${sign}${digits} ${symbol}`;
@@ -389,18 +390,19 @@ export function composeWithPreset(
  *  "spent / cap USD this month"). Falls back to a locale-aware
  *  Intl.NumberFormat when no preset is set, so a user on en-US still
  *  sees "12,345" instead of "12345". */
-export function formatNumber(amount: number, code: CurrencyCode = 'USD', locale?: string): string {
+export function formatNumber(amount: number, code: CurrencyCode = 'USD', locale?: string, digitsOverride?: number): string {
   const c = CURRENCIES[code];
   const abs = Math.abs(amount);
-  const fixed = abs.toFixed(c.decimalDigits);
+  const digits = digitsOverride ?? c.decimalDigits;
+  const fixed = abs.toFixed(digits);
   const presetId = kv.get('currencyFormat');
   const preset = getCurrencyFormatPreset(presetId);
   if (preset) return applyNumberStyle(fixed, preset.numberStyle);
   const eff = effectiveLocale(locale);
   try {
     return new Intl.NumberFormat(eff, {
-      minimumFractionDigits: c.decimalDigits,
-      maximumFractionDigits: c.decimalDigits,
+      minimumFractionDigits: digits,
+      maximumFractionDigits: digits,
     }).format(abs);
   } catch {
     return fixed;
@@ -476,9 +478,10 @@ export function formatMoney(amount: number, code: CurrencyCode = 'USD', locale?:
   const preset = getCurrencyFormatPreset(presetId);
   if (preset) {
     const number = applyNumberStyle(abs.toFixed(digits), preset.numberStyle);
-    if (preset.position === 'amount-symbol') return `${number} ${c.symbolNative}`;
-    return `${c.symbolNative} ${number}`;
+    if (preset.position === 'amount-symbol') return RTL ? `${number}\u00A0${isolate(c.symbolNative)}${RLM}` : `${number} ${c.symbolNative}`;
+    return `${isolate(c.symbolNative)} ${number}`;
   }
+  if (RTL) return `${formatNumber(amount, code, locale, digits)}\u00A0${isolate(c.symbolNative)}${RLM}`;
   const eff = effectiveLocale(locale);
   try {
     return new Intl.NumberFormat(eff, {
@@ -504,12 +507,10 @@ export function amountText(amount: number | null | undefined, code: CurrencyCode
 }
 
 /** Short formatter for dense displays — v4's fmts(). `$1.5k` style. */
-export function formatMoneyShort(amount: number, code: CurrencyCode = 'USD', locale?: string): string {
+export function formatMoneyShort(amount: number, code: CurrencyCode = 'USD', locale?: string, sign = ''): string {
   const abs = Math.abs(amount);
   const c = CURRENCIES[code];
   const eff = effectiveLocale(locale);
-  // Use Intl.NumberFormat for the digits when locale is set, so Arabic-Indic
-  // digits flow through compact/short forms too.
   const fmt = (n: number, digits: number) => {
     try {
       return new Intl.NumberFormat(eff, {
@@ -520,6 +521,7 @@ export function formatMoneyShort(amount: number, code: CurrencyCode = 'USD', loc
       return n.toFixed(digits);
     }
   };
-  if (abs >= 1000) return `${c.symbol}${fmt(abs / 1000, 1)}k`;
-  return `${c.symbol}${fmt(abs, 0)}`;
+  const short = abs >= 1000 ? `${fmt(abs / 1000, 1)}k` : fmt(abs, 0);
+  if (RTL) return `\u2066${sign}${short}\u2069\u00A0${isolate(c.symbolNative)}${RLM}`;
+  return `${sign}${c.symbol}${short}`;
 }

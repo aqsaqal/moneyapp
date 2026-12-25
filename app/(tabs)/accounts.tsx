@@ -48,6 +48,7 @@ import { convert, isApproximate, oldestFetchedAt } from '@/utils/fx';
 import { useFxRates } from '@/hooks/useFxRates';
 import { useT } from '@/hooks/useT';
 import { encodePrefill } from '@/utils/prefill';
+import { sgn, tracking } from '@/utils/direction';
 
 type GroupKey = 'spending' | 'saving' | 'owed';
 const GROUP_OF: Record<string, GroupKey> = {
@@ -517,7 +518,7 @@ function AccountCard({
   const deltaText =
     delta === 0
       ? t('accounts.noChange')
-      : `${delta > 0 ? '+' : '−'}${formatMoney(Math.abs(delta), accountCcy)} ${t('accounts.thisMonth')}`;
+      : `${delta > 0 ? sgn('+') : sgn('−')}${formatMoney(Math.abs(delta), accountCcy)} ${t('accounts.thisMonth')}`;
   const balColor = balance > 0 ? theme.accent : balance < 0 ? theme.expense : theme.text1;
 
   // Credit: what's left to spend matters more than % used.
@@ -707,7 +708,7 @@ const styles = StyleSheet.create({
     color: theme.text2,
     fontSize: sizes.xs,
     textTransform: 'uppercase',
-    letterSpacing: 0.5,
+    letterSpacing: tracking(0.5),
   },
   tileValue: { fontSize: sizes.lg, fontFamily: font.displayBold },
   tileSub: { color: theme.text3, fontSize: 10 },
@@ -726,7 +727,7 @@ const styles = StyleSheet.create({
     fontSize: sizes.xs,
     fontFamily: font.bodySemi,
     textTransform: 'uppercase',
-    letterSpacing: 0.6,
+    letterSpacing: tracking(0.6),
   },
   groupTotal: { color: theme.text2, fontSize: sizes.sm, fontFamily: font.bodySemi },
   acctCard: {
@@ -754,7 +755,7 @@ const styles = StyleSheet.create({
     fontSize: 10,
     fontFamily: font.bodySemi,
     textTransform: 'uppercase',
-    letterSpacing: 0.5,
+    letterSpacing: tracking(0.5),
     paddingHorizontal: 6,
     paddingVertical: 1,
     borderRadius: 4,

@@ -13,6 +13,7 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { theme, radii, font, sizes, spacing } from '@/constants/theme';
 import { formatMoney, type CurrencyCode } from '@/constants/currency';
 import { t } from '@/utils/i18n';
+import { dirIcon, sgn, tracking } from '@/utils/direction';
 
 // =============================================================================
 // v2 — DisposableHeroCard (Home)
@@ -230,7 +231,7 @@ export function ForecastCard({
         <Text style={styles.forecastHead}>{headline}</Text>
         {onSeeBreakdown && (
           <MaterialCommunityIcons
-            name="chevron-right"
+            name={dirIcon('chevron-right')}
             size={18}
             color={theme.text3}
             style={{ marginLeft: 'auto' }}
@@ -245,7 +246,7 @@ export function ForecastCard({
           <View style={styles.forecastProjectedRow}>
             <Text style={styles.forecastLine}>{t('forecast.projected')}</Text>
             <Text style={[styles.forecastProjected, { color: toneColor }]}>
-              {forecast < 0 ? '−' : ''}{formatMoney(forecast, currency)}
+              {forecast < 0 ? sgn('−') : ''}{formatMoney(forecast, currency)}
             </Text>
           </View>
 
@@ -379,7 +380,7 @@ const styles = StyleSheet.create({
     color: theme.text1,
     fontSize: sizes.display,
     fontFamily: font.displayBold,
-    letterSpacing: -1,
+    letterSpacing: tracking(-1),
   },
   heroSubline: {
     color: theme.text3,
@@ -465,7 +466,7 @@ const styles = StyleSheet.create({
     color: theme.text3,
     fontSize: sizes.xs,
     textTransform: 'uppercase',
-    letterSpacing: 0.5,
+    letterSpacing: tracking(0.5),
   },
   forecastNumberValue: { color: theme.text1, fontSize: sizes.sm, fontFamily: font.bodySemi },
   forecastHint: { color: theme.text3, fontSize: sizes.xs, lineHeight: 16 },

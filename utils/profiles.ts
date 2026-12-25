@@ -8,7 +8,7 @@
 //   - Tree-shake friendly: zero new schema, zero new migrations.
 //
 // What's shared across profiles (lives in the global MMKV instance):
-//   - locale, currency, arabicNumerals — app-wide prefs
+//   - locale, currency — app-wide prefs
 //   - biometricEnabled — device-level lock applies to the whole app
 //   - islamicPrayerMethod, islamicCity, islamicCoords — flavor settings
 //

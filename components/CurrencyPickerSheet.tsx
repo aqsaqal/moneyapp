@@ -10,7 +10,6 @@ import {
   Pressable,
   StyleSheet,
   Text,
-  TextInput,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -27,6 +26,7 @@ import {
   type CurrencyCode,
 } from '@/constants/currency';
 import { closeOrDismissKeyboard } from '@/utils/keyboard';
+import { Input } from '@/components/Input';
 
 export interface CurrencyPickerSheetProps {
   visible: boolean;
@@ -107,7 +107,7 @@ export function CurrencyPickerSheet({
 
         <View style={styles.searchWrap}>
           <MaterialCommunityIcons name="magnify" size={16} color={theme.text3} />
-          <TextInput
+          <Input
             value={query}
             onChangeText={setQuery}
             placeholder={t('currencyPicker.search')}

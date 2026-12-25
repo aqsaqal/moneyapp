@@ -116,8 +116,6 @@
   "currencyPicker.crypto": "Tiền mã hóa",
   "currencyPicker.metals": "Kim loại",
   "currencyPicker.search": "Tìm tiền tệ",
-  "me.arabicNumerals": "Chữ số Ả Rập-Ấn",
-  "me.arabicNumerals.hint": "Hiển thị ٠١٢٣٤٥٦٧٨٩ thay cho 0123456789",
   "me.biometric": "Khoá sinh trắc",
   "me.biometric.hintSupported": "Cần Face ID / vân tay để mở ứng dụng",
   "me.biometric.hintUnsupported": "Không khả dụng trên thiết bị này",

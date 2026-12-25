@@ -6,6 +6,7 @@ import React from 'react';
 import { View, StyleSheet } from 'react-native';
 import { CartesianChart, Line, Area } from 'victory-native';
 import { theme } from '@/constants/theme';
+import { mirrored } from '@/utils/direction';
 
 export interface TrendPoint {
   day: number;
@@ -18,7 +19,7 @@ export function MiniTrendChart({ data, height = 80 }: { data: TrendPoint[]; heig
     return <View style={[styles.wrap, { height }]} />;
   }
   return (
-    <View style={[styles.wrap, { height }]}>
+    <View style={[styles.wrap, { height }, mirrored]}>
       <CartesianChart
         data={data}
         xKey="day"

@@ -116,8 +116,6 @@
   "currencyPicker.crypto": "Krypto",
   "currencyPicker.metals": "Kovy",
   "currencyPicker.search": "Hledat měnu",
-  "me.arabicNumerals": "Arabsko-indické číslice",
-  "me.arabicNumerals.hint": "Zobrazovat ٠١٢٣٤٥٦٧٨٩ místo 0123456789",
   "me.biometric": "Biometrické zamykání",
   "me.biometric.hintSupported": "Face ID / otisk pro otevření aplikace",
   "me.biometric.hintUnsupported": "Na tomto zařízení není dostupné",

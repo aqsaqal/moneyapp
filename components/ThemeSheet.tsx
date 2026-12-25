@@ -15,6 +15,7 @@ import {
 import { useT } from '@/hooks/useT';
 import { useRouter } from 'expo-router';
 import { usePro } from '@/utils/pro';
+import { tracking } from '@/utils/direction';
 
 export function themeName(t: (k: string) => string, id: ThemeId): string {
   return t(`me.theme.${id}`);
@@ -127,5 +128,5 @@ const styles = StyleSheet.create({
   swatchLine: { height: 3, borderRadius: 2, width: 34 },
   label: { flex: 1, color: theme.text1, fontSize: sizes.md, fontFamily: font.body },
   badge: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: radii.pill, backgroundColor: theme.accentDim },
-  badgeText: { color: theme.accent, fontSize: sizes.xs, fontFamily: font.bodySemi, letterSpacing: 0.5 },
+  badgeText: { color: theme.accent, fontSize: sizes.xs, fontFamily: font.bodySemi, letterSpacing: tracking(0.5) },
 });

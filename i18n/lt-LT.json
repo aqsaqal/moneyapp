@@ -116,8 +116,6 @@
   "currencyPicker.crypto": "Kripto",
   "currencyPicker.metals": "Metalai",
   "currencyPicker.search": "Ieškoti valiutos",
-  "me.arabicNumerals": "Arabų-indų skaitmenys",
-  "me.arabicNumerals.hint": "Rodyti ٠١٢٣٤٥٦٧٨٩ vietoje 0123456789",
   "me.biometric": "Biometrinis užraktas",
   "me.biometric.hintSupported": "Face ID / piršto antspaudas programėlei atidaryti",
   "me.biometric.hintUnsupported": "Nepasiekiama šiame įrenginyje",

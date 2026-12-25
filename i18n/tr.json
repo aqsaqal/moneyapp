@@ -108,8 +108,6 @@
   "currencyPicker.crypto": "Kripto",
   "currencyPicker.metals": "Metaller",
   "currencyPicker.search": "Para birimi ara",
-  "me.arabicNumerals": "Arap-Hint rakamları",
-  "me.arabicNumerals.hint": "0123456789 yerine ٠١٢٣٤٥٦٧٨٩ göster",
   "me.biometric": "Biyometrik kilit",
   "me.biometric.hintSupported": "Uygulamayı açmak için Face ID / parmak izi gerekli",
   "me.biometric.hintUnsupported": "Bu cihazda kullanılamıyor",

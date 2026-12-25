@@ -116,8 +116,6 @@
   "currencyPicker.crypto": "Crypto",
   "currencyPicker.metals": "Metal",
   "currencyPicker.search": "Maghanap ng currency",
-  "me.arabicNumerals": "Arabic-Indic digits",
-  "me.arabicNumerals.hint": "Ipakita ang ٠١٢٣٤٥٦٧٨٩ sa halip na 0123456789",
   "me.biometric": "Biometric lock",
   "me.biometric.hintSupported": "Face ID / fingerprint para buksan ang app",
   "me.biometric.hintUnsupported": "Hindi available sa device na ito",

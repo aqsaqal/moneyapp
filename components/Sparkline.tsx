@@ -5,6 +5,7 @@
 import React from 'react';
 import { View } from 'react-native';
 import Svg, { Polyline } from 'react-native-svg';
+import { mirrored } from '@/utils/direction';
 
 export function Sparkline({
   values,
@@ -34,7 +35,7 @@ export function Sparkline({
     })
     .join(' ');
   return (
-    <Svg width={width} height={height} accessibilityElementsHidden importantForAccessibility="no">
+    <Svg width={width} height={height} style={mirrored} accessibilityElementsHidden importantForAccessibility="no">
       <Polyline
         points={points}
         fill="none"
