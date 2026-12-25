@@ -702,7 +702,7 @@
   "subcat.title": "উপবিভাগ",
   "subcat.new": "নতুন উপবিভাগ",
   "subcat.placeholder": "মুদি, রেস্তোরাঁ…",
-  "subcat.hint": "এগুলো এই বিভাগের আইকন, রং ও বাজেট ব্যবহার করে।",
+  "subcat.hint": "এগুলো এই বিভাগের আইকন, রঙ ও বাজেট ব্যবহার করে।",
   "subcat.exists": "এই বিভাগে \"{name}\" আগে থেকেই আছে",
   "subcat.delete.title": "উপবিভাগ মুছবেন?",
   "subcat.delete.body": "\"{name}\" মুছে যাবে। এর লেনদেনগুলো {category}-এ থাকবে।",

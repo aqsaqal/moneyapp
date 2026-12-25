@@ -687,7 +687,7 @@
   "tags.title": "Oznake",
   "tags.new": "Nova oznaka",
   "tags.placeholder": "Dopust, otroci, delo…",
-  "tags.required": "Poimenujte oznako",
+  "tags.required": "Poimenuj oznako",
   "tags.empty": "Oznak še ni. Oznaka združi vnose iz različnih kategorij, na primer vse za otroke.",
   "tags.entries": "Vnosi: {n}",
   "tags.free": "Uporabljene brezplačne oznake: {n} od {max}",

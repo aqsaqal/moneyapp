@@ -702,7 +702,7 @@
   "subcat.title": "Subcategorieën",
   "subcat.new": "Nieuwe subcategorie",
   "subcat.placeholder": "Boodschappen, restaurants…",
-  "subcat.hint": "Ze gebruiken het pictogram, de kleur en het budget van deze categorie.",
+  "subcat.hint": "Ze gebruiken het icoon, de kleur en het budget van deze categorie.",
   "subcat.exists": "Deze categorie heeft al \"{name}\"",
   "subcat.delete.title": "Subcategorie verwijderen?",
   "subcat.delete.body": "\"{name}\" wordt verwijderd. De transacties blijven in {category}.",

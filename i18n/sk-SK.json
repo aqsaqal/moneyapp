@@ -687,7 +687,7 @@
   "tags.title": "Štítky",
   "tags.new": "Nový štítok",
   "tags.placeholder": "Dovolenka, deti, práca…",
-  "tags.required": "Pomenujte štítok",
+  "tags.required": "Daj štítku názov",
   "tags.empty": "Zatiaľ žiadne štítky. Štítok spája položky z rôznych kategórií, napríklad všetko pre deti.",
   "tags.entries": "Položky: {n}",
   "tags.free": "Využité bezplatné štítky: {n} z {max}",

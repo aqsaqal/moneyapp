@@ -687,7 +687,7 @@
   "tags.title": "Etiketat",
   "tags.new": "Etiketë e re",
   "tags.placeholder": "Pushime, fëmijë, punë…",
-  "tags.required": "Jepini etiketës një emër",
+  "tags.required": "Jepi etiketës një emër",
   "tags.empty": "Ende nuk ka etiketa. Një etiketë bashkon regjistrime nga kategori të ndryshme, si gjithçka për fëmijët.",
   "tags.entries": "Regjistrime: {n}",
   "tags.free": "Etiketa falas të përdorura: {n} nga {max}",

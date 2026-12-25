@@ -737,7 +737,7 @@
   "tags.title": "Etiketler",
   "tags.new": "Yeni etiket",
   "tags.placeholder": "Tatil, çocuklar, iş…",
-  "tags.required": "Etikete bir ad verin",
+  "tags.required": "Etikete bir ad ver",
   "tags.empty": "Henüz etiket yok. Etiket, farklı kategorilerdeki kayıtları bir araya getirir; örneğin çocuklarla ilgili her şeyi.",
   "tags.entries": "Kayıtlar: {n}",
   "tags.free": "Kullanılan ücretsiz etiketler: {n}/{max}",
