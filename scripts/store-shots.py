@@ -45,6 +45,8 @@ W = 1320  # everything is laid out at this width and scaled to the set
 # Written right to left. Pillow cannot join these letters here, Chrome can.
 RTL = {'ar', 'ur'}
 CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
+# The system draws Urdu in Nastaliq, whose lines slope into each other at headline size.
+FACE = {'ur': 'Geeza Pro'}
 _drawn = {}
 
 
@@ -54,7 +56,7 @@ def drawn(text, size, weight, max_w, lang, align='center', gap=1.3):
     while key not in _drawn:
         with tempfile.TemporaryDirectory() as tmp:
             open(f'{tmp}/t.html', 'w').write(
-                f'<html dir=rtl lang={lang}><meta charset=utf-8><body style="margin:40px;font:{weight} {size}px/{gap} -apple-system;'
+                f'<html dir=rtl lang={lang}><meta charset=utf-8><body style="margin:40px;font:{weight} {size}px/{gap} {FACE.get(lang, "-apple-system")};'
                 f'color:rgb{INK};text-align:{align};white-space:pre">{text}')
             subprocess.run([CHROME, '--headless', '--disable-gpu', '--hide-scrollbars', '--default-background-color=00000000',
                             f'--user-data-dir={tmp}/p', '--window-size=2400,900', f'--screenshot={tmp}/t.png', f'file://{tmp}/t.html'],
@@ -200,25 +202,29 @@ def compose(lang, shot, caption, sub, height):
     p.phone(screen, 1040, 740)
     im = p.capture(screen)
     # Where the enlarged card starts looking on the capture, and where it lands.
+    # Nastaliq in the app itself makes every line of text taller.
+    tall = lang == 'ur'
+    # The date line sits above the first card, on the reading side.
+    home_x = 300 if lang in RTL else 700
     if shot == 'home':
-        top, bottom = card_edges(im, 700, 420)
+        top, bottom = card_edges(im, home_x, 420)
         p.zoom(screen, (48, top, 1272, bottom), 1030)
     elif shot == 'month':
-        _, above = card_edges(im, 700, 420)
+        _, above = card_edges(im, home_x, 420)
         top, bottom = card_edges(im, 700, above + 10)
         p.zoom(screen, (48, top, 1272, bottom), 1290)
     elif shot == 'plan':
-        top, bottom = card_edges(im, 300, 600)
+        top, bottom = card_edges(im, 300, 760 if tall else 600)
         p.zoom(screen, (48, top, 1272, bottom), 1225)
     elif shot == 'event':
-        top, bottom = card_edges(im, 700, 320)
+        top, bottom = card_edges(im, 700, 430 if tall else 320)
         p.zoom(screen, (48, top, 1272, bottom), 1010)
     elif shot == 'breakdown':
         top = food_row(im, lang in RTL)
-        p.zoom(screen, (0, top, 1320, top + 520), 740 + round(top * 1040 / W) - 85)
+        p.zoom(screen, (0, top, 1320, top + (600 if tall else 520)), 740 + round(top * 1040 / W) - 85)
     elif shot == 'accounts':
         top, bottom = card_edges(im, 300, 470)
-        p.zoom(screen, (48, top, 1272, bottom), 1110)
+        p.zoom(screen, (48, top, 1272, bottom), 1180 if tall else 1110)
     return p.c
 
 
