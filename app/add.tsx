@@ -37,6 +37,7 @@ import { SubcategoryChips } from '@/components/SubcategoryChips';
 import { TagChips } from '@/components/TagChips';
 import { useAccounts, addTransaction, linkRecurringPaid, updateTransaction, deleteTransaction, useTransactions, useCategoriesWithMeta, useMonthTotalsByCategory, AccountValidationError, useEvents, useSubcategories, useTags, getTransactionTagIds, setTransactionTags, eventCoversDate, eventStatus } from '@/hooks/useAppData';
 import { formatEventRange } from '@/components/EventSheet';
+import { entryCategory } from '@/utils/entryCategory';
 import { CategoryPicker } from '@/components/CategoryPicker';
 import { AccountPicker } from '@/components/AccountPicker';
 import type { Account } from '@/utils/db/schema';
@@ -154,7 +155,6 @@ export default function AddScreen() {
   const [draft, setDraft] = useState<Partial<Transaction>>({});
   const [success, setSuccess] = useState(false);
   const [successCaption, setSuccessCaption] = useState<string | null>(null);
-  const [overrideOpen, setOverrideOpen] = useState(false);
 
   // Smart prediction (only meaningful for expenses).
   const predicted = useSmartPredict({
@@ -312,17 +312,21 @@ export default function AddScreen() {
   );
   // Effective values feed the actual submit. Above 70% confidence we
   // trust the predictor; below, we trust the user's last pick.
-  const fallbackCat = highConfidence
-    ? predicted.category
-    : lastOfMode?.category ?? predicted.category;
   const fallbackAcct = highConfidence
     ? predicted.accountId
     : lastOfMode?.accountId ?? predicted.accountId;
-  const effectiveCat = mode === 'transfer' ? null : catOverride ?? fallbackCat;
+  const cats = mode === 'income' ? allIncomeCategories() : allExpenseCategories();
+  const { picked: pickedCat, guess: fallbackCat } = entryCategory({
+    allowed: new Set(cats.map((c) => c.id)),
+    picked: catOverride,
+    original: mode === (prefill?.type ?? 'expense') ? prefill?.category : null,
+    guesses: highConfidence ? [predicted.category, lastOfMode?.category] : [lastOfMode?.category, predicted.category],
+  });
+  const effectiveCat = mode === 'transfer' ? null : pickedCat ?? fallbackCat;
   // Offer the first subcategory only for a category the person picked: a
   // guess changes while typing and would move the numpad. Without Pro the
   // chip opens the Pro page, like Split above.
-  const offerSubcat = !!catOverride && !!effectiveCat && effectiveCat !== 'adjustment';
+  const offerSubcat = !!pickedCat && !!effectiveCat && effectiveCat !== 'adjustment';
   // Belongs to one category, so changing the category drops it.
   const subcategoryId = subcategories.some((s) => s.id === subPicked && s.categoryId === effectiveCat) ? subPicked : null;
   const effectiveAcct =
@@ -651,8 +655,8 @@ export default function AddScreen() {
       // populate one in normal use, but the user can override or, in the
       // worst case, pick from the override grid.
       if (!effectiveCat) {
-        // Force the override grid open so the user can pick.
-        setOverrideOpen(true);
+        // Open the grid so the user can pick.
+        setGridOpen(true);
         return;
       }
       if (isEditing && prefill?.editId) {
@@ -719,7 +723,7 @@ export default function AddScreen() {
     {
       // Delight moment: when the prediction had real prior evidence and the
       // user didn't override, surface the source so they feel the magic.
-      const usedPrediction = !catOverride && predicted.source && predicted.evidence;
+      const usedPrediction = mode === 'expense' && !pickedCat && effectiveCat === predicted.category && predicted.source && predicted.evidence;
       if (usedPrediction && predicted.evidence) {
         const ev = predicted.evidence;
         const key = ev.count === 1 ? 'add.predicted.one' : 'add.predicted';
@@ -742,7 +746,6 @@ export default function AddScreen() {
   const extraRows = Number(noteOpen || !!note)
     + Number(mode !== 'transfer' && tagsOpen)
     + Number(offerSubcat || subcategories.some((s) => s.categoryId === effectiveCat));
-  const cats = mode === 'income' ? allIncomeCategories() : allExpenseCategories();
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
@@ -1123,7 +1126,7 @@ export default function AddScreen() {
               !accountOverride && !!predicted.accountId &&
               (highConfidence || !!lastOfMode);
             const catAuto =
-              !catOverride && !!fallbackCat &&
+              !pickedCat && !!fallbackCat &&
               (highConfidence || !!lastOfMode);
             const badge = undefined;
             return (
