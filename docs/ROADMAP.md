@@ -330,7 +330,9 @@ Screens:
   three days, a budget that ran over, a category far above its usual
   month, the running event. No heading or buttons, and no row when there
   is nothing to say. The recent entries and the separate event card
-  left Home; the daily bars moved into the opened Safe to spend card. A bill shows in its own currency; cards are white
+  left Home; the daily bars moved into the opened Safe to spend card.
+  Their scale bends above twice the typical day, so rent does not
+  flatten the rest. A bill shows in its own currency; cards are white
   in the light theme.
   - Seen working: iOS simulator: dark, light, German, a new profile
     without data, one and three overdue bills, a bill in euros, very large

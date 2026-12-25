@@ -1,5 +1,6 @@
 // DailyBars — this month's spending as one thin bar per day, with a dashed
 // line on today and faint stubs for the days ahead. No text of its own.
+// A day far above the usual (rent) is drawn on a bent scale, see barScale.
 // Nothing is drawn for a month without spending.
 
 import React, { useState } from 'react';
@@ -7,6 +8,7 @@ import { View } from 'react-native';
 import Svg, { Line, Rect } from 'react-native-svg';
 import { theme } from '@/constants/theme';
 import { useDailySpend } from '@/hooks/useAppData';
+import { barHeights } from '@/utils/barScale';
 import { monthKey } from '@/utils/format';
 
 const H = 44;
@@ -19,7 +21,7 @@ export function DailyBars() {
   if (!daily.some((d) => d.amount > 0)) return null;
 
   const today = now.getDate();
-  const max = Math.max(1, ...daily.map((d) => d.amount));
+  const heights = barHeights(daily.map((d) => d.amount));
   const barW = Math.max(1, (width - GAP * (daily.length - 1)) / daily.length);
   const todayX = (today - 1) * (barW + GAP) + barW / 2;
 
@@ -33,7 +35,7 @@ export function DailyBars() {
       {width > 0 && (
         <Svg width={width} height={H}>
           {daily.map((d, i) => {
-            const h = d.amount > 0 ? Math.max(2, (d.amount / max) * (H - 4)) : 2;
+            const h = d.amount > 0 ? Math.max(2, heights[i] * (H - 4)) : 2;
             const future = d.day > today;
             return (
               <Rect
