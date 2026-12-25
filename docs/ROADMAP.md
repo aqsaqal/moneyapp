@@ -515,8 +515,15 @@ Release work, started on Saken's word on 2026-12-25:
     first start in Arabic, making an account, saving a purchase.
   - Seen on the iOS simulator, development build only: eight screens in
     Arabic and Urdu with sample data.
-  - Not checked: build 8 itself on an iPhone; first start and saving an
-    entry in Arabic on iOS.
+  - Seen working: a release version of the same code on a clean iOS
+    simulator, by tapping, after submitting: first start in Arabic (it
+    reloads and goes on at the currency), making an account, saving a
+    purchase, reopening the app, the month PDF.
+  - Found there, in build 8: on iOS the account step of the first start
+    sits against the screen edge right to left. It can still be read and
+    used. Fixed on `dev` after build 8, seen on the simulator; ships with
+    the next build. The PDF's colour dots by category are missing on iOS.
+  - Not checked: build 8 itself on an iPhone.
 
 ## Later
 
