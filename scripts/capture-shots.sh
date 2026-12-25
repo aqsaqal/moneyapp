@@ -12,7 +12,6 @@ set -uo pipefail
 CTL="${1:?usage: capture-shots.sh <ctl dir> <output dir> [lang ...]}"; OUT="${2:?output dir}"; shift 2
 LANGS=("$@"); [ ${#LANGS[@]} -eq 0 ] && LANGS=(en es pt fr de tr id ru kk ja ko zh)
 APP=com.moneyflow.generic
-LISTINGS=assets/store/generic/listings
 METRO_LOG="${METRO_LOG:?set METRO_LOG to the file Metro writes its output to}"
 
 go() { printf '%s\n' "$1" > "$CTL/route.txt"; sleep "${2:-2.5}"; }
@@ -47,17 +46,18 @@ for L in "${LANGS[@]}"; do
   done
   [ -n "$ok" ] || { echo "FAILED $L: the app does not answer the controller"; exit 1; }
   sleep 4
+  # The subscription suggestions name other companies; hidden as with their ×.
+  # After the rebuild (the key belongs to the profile), before Plan first opens.
+  go 'kv:planDismissedSuggestions=["det-creative-55","det-chatgpt-20","det-disney-8"]' 1.5
   go "/" 3; shot "$D/home.png"
-  # Percent-encoded: a "+" in the base64 would arrive as a space and the prefill would be dropped.
-  COFFEE=$(python3 -c "import json,sys;print(json.load(open('$LISTINGS/demo-$L.json'))['coffee'])")
-  PREFILL=$(python3 -c "import json,base64,sys;import urllib.parse;print(urllib.parse.quote(base64.b64encode(json.dumps({'type':'expense','amount':4.5,'note':sys.argv[1],'category':'food'},ensure_ascii=False).encode()).decode(),safe=''))" "$COFFEE")
-  go "/add?prefill=$PREFILL" 3.5; shot "$D/add.png"; go dismiss 2
   go "/plan?segment=bills" 3; shot "$D/plan.png"
   go "/event/demo-ev-trip" 3.5; shot "$D/event.png"; go dismiss 2
   go "/activity?view=categories" 3.5; shot "$D/activity.png"; go "/activity?view=list" 3; shot "$D/arc.png"
-  go "/insights" 4; shot "$D/insights.png"; go dismiss 2
+  go dismiss 1.5
   go "/accounts" 3; shot "$D/accounts.png"
-  go "/" 2; go "kv:themeId=espresso" 1.5; go "mode:light" 14; shot "$D/themes.png"
-  go "kv:themeId=mint" 1.5; go "mode:light" 12
+  # "theme:" reloads the app by itself; "kv:themeId" would wait for a relaunch.
+  go "/" 2
+  for T in graphite ink espresso; do go "theme:$T" 13; shot "$D/theme-$T.png"; done
+  go "theme:mint" 12
   echo "captured $L"
 done
