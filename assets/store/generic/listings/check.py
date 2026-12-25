@@ -21,8 +21,10 @@ for c in codes:
     if ', ' in d.get('keywords', ''): fail(c, 'space after comma in keywords')
     caps = d.get('captions', [])
     if len(caps) != 8: fail(c, f'{len(caps)} captions')
-    for cap in caps:
-        if cap.count('\n') > 1: fail(c, f'caption has 3+ lines: {cap!r}')
+    for i, cap in enumerate(caps):
+        # The third is a list of three: no account, no ads, no subscription.
+        if cap.count('\n') != 2 if i == 2 else cap.count('\n') > 1: fail(c, f'caption has the wrong number of lines: {cap!r}')
+    if len(d.get('subs', [])) != 8: fail(c, 'subs: the second line of each picture, 8 of them')
     for k in ('full', 'whatsNew', 'notes', 'short', 'subtitle', 'keywords', 'name'):
         for b in BAD:
             if b in d.get(k, ''): fail(c, f'{k} contains {b!r}')

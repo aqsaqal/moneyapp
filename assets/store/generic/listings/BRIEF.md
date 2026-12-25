@@ -15,8 +15,9 @@ The app is already translated: `/Users/admin/dev/projects/moneyapp/i18n/<file>.j
 - `keywords` ≤ 100 characters total, comma separated, no space after commas, search terms a native speaker would type; do not repeat words from the name.
 - `full` ≤ 4000. Keep the structure: section headings in capitals (where the script has capitals), "• " bullets, the three link lines at the end unchanged.
 - `whatsNew` ≤ 4000, same structure.
-- `notes` ≤ 500 (count carefully; shorten wording if needed, keep all six lines).
-- `captions`: exactly 8 strings, same order, each one or two lines separated by "\n", each line at most about 24 characters (about 12 for ja/ko/zh). They are headlines over screenshots: punchy.
+- `notes` ≤ 500 (count carefully; shorten wording if needed, keep all seven lines).
+- `captions`: exactly 8 strings, same order, each one or two lines separated by "\n", each line at most about 24 characters (about 12 for ja/ko/zh). They are headlines over screenshots: punchy. The third is a list of three lines (no account, no ads, no subscription).
+- `subs`: exactly 8 strings, the smaller line under each headline, one line, at most about 50 characters (about 22 for ja/ko/zh).
 
 ## Rules
 - Do not mention Apple, iPhone, iOS, App Store, Android, Google or Play anywhere. "Home screen" is fine.
