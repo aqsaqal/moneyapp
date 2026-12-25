@@ -27,7 +27,7 @@ go dismiss 2; go pro:on 2
 go kv:startGuide=done 1.5; go kv:widgetNudgeDone=1 1.5; go kv:shotClean=1 1.5
 for L in "${LANGS[@]}"; do
   D="$OUT/$L"; mkdir -p "$D"
-  go dismiss 1.5; go "kv:themeId=mint" 1.5; go "kv:themeMode=dark" 1.5; go "kv:locale=$(locale "$L")" 2
+  go dismiss 1.5; go "kv:themeId=mint" 1.5; go "kv:themeMode=light" 1.5; go "kv:locale=$(locale "$L")" 2
   go "/" 0.5
   # The app sometimes stops polling after a launch and every picture is then of
   # Home. Rebuilding the demo data doubles as the check that it listens.
@@ -58,6 +58,6 @@ for L in "${LANGS[@]}"; do
   go "/insights" 4; shot "$D/insights.png"; go dismiss 2
   go "/accounts" 3; shot "$D/accounts.png"
   go "/" 2; go "kv:themeId=espresso" 1.5; go "mode:light" 14; shot "$D/themes.png"
-  go "kv:themeId=mint" 1.5; go "mode:dark" 12
+  go "kv:themeId=mint" 1.5; go "mode:light" 12
   echo "captured $L"
 done
