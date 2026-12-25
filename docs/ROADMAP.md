@@ -34,9 +34,11 @@ Waiting on:
   deprecated calls are in React Native, expo-image-picker and three
   library classes, not in Flow's code. Nothing to do until those
   libraries change.
-- Not checked in 1.4: receipt scanning with the camera, iOS widgets, the
-  PDF report's contents, the rating prompt firing by itself, a real
+- Not checked since 1.4: the rating prompt firing by itself, a real
   iPhone.
+- Checked and working, as reported by Saken on 2026-12-25: receipt
+  scanning with the camera, iOS widgets, and the PDF report's contents
+  (by the Testers Community testers).
 
 ## Released — 1.4 (2026-12-10)
 
