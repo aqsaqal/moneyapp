@@ -895,7 +895,7 @@ export default function AddScreen() {
                 style={styles.actionDate}
               >
                 <MaterialCommunityIcons name="calendar-blank-outline" size={16} color={tone} />
-                <Text style={[styles.actionDateText, { color: tone }]} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.75}>
+                <Text style={[styles.actionDateText, { color: tone }]} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.75} maxFontSizeMultiplier={1.15}>
                   {relativeDayLabel(txDate, locale)}
                   {diff > 0 ? ` · ${t('activity.scheduled')}` : ''}
                 </Text>
@@ -1673,8 +1673,9 @@ const styles = StyleSheet.create({
     borderColor: theme.border,
     overflow: 'hidden',
   },
-  actionRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  actionDate: { flex: 1, minHeight: 36, flexDirection: 'row', alignItems: 'center', gap: 6 },
+  actionRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  // The minimum keeps the date readable next to a trip's name, which shortens.
+  actionDate: { flex: 1, minWidth: 84, minHeight: 36, flexDirection: 'row', alignItems: 'center', gap: 6 },
   actionDateText: { flexShrink: 1, fontSize: sizes.sm, fontFamily: font.bodySemi },
   actionChip: {
     minWidth: 38,

@@ -375,6 +375,16 @@ above are done and wait for these):
   Added the same day (owner): a picked category that has none shows one
   "+ New subcategory" chip on the add screen, for everyone; without Pro
   it opens the Pro page. Not for a category the app only guessed.
+  - Seen working: Android emulator, by tapping: the chip without Pro, with
+    Pro (made one, it was selected), S26 size, large text.
+- Bug (owner, 2026-12-25): an expense category stayed picked after
+  switching to Income, showed its subcategories and would have been saved
+  on the income; the app's guesses did the same. A category now counts
+  only for its own type (`utils/entryCategory.ts`, tested), and ✓ with no
+  category opens the category list. The date on the add screen keeps its
+  space next to a trip's name.
+  - Seen working: Android emulator, by tapping: Food, Income, back to
+    Expense; ✓ on Income; the date at three sizes.
   - Seen working: iOS simulator: all of these screens; moving an entry to
     another category, rename, delete and backup restore run by a script.
     S26 demo build, by tapping: make, rename, delete, Pro gate, the add
