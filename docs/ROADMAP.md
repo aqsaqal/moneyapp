@@ -5,11 +5,10 @@ Last updated 2026-12-25.
 
 ## Status — 1.6.0
 
-- Google Play: 1.6.0 (version code 8) approved, as reported by Saken; the
-  live listing was not opened to confirm.
-- App Store: 1.6 (build 9) submitted 2026-12-25, waiting for review; goes
-  live by itself on approval. Until then 1.4 is live there. Details at the
-  end of the 1.6 section.
+- Flow 1.6 (iOS build 9, Android version code 8) is approved on both
+  stores, as reported by Saken. The live listings were not opened to
+  confirm. On the App Store it follows 1.4 directly; 1.5 was never
+  released there. Details at the end of the 1.6 section.
 - Flow 1.4 (iOS build 6, Android version code 6) went live on both stores,
   as reported by Saken on 2026-12-10. The live builds were not opened to
   confirm, at their request.
@@ -528,8 +527,7 @@ Release work, started on Saken's word on 2026-12-25:
     and the four tabs in Urdu; changing the language in Settings (Urdu,
     English, Arabic); the Safe to spend widget in Arabic in three sizes.
   - 2026-12-25: 1.6 with build 8 withdrawn from Apple's review; the owner
-    submitted it again with build 9 (waiting for review, goes live by itself
-    after approval). Android stays at build 8.
+    submitted it again with build 9, since approved (reported by Saken). Android stays at build 8.
   - Not checked: build 9 itself on an iPhone; the Quick add and Lock Screen
     widgets in Arabic on iOS.
 
