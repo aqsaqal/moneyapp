@@ -319,6 +319,10 @@ export default function AddScreen() {
     ? predicted.accountId
     : lastOfMode?.accountId ?? predicted.accountId;
   const effectiveCat = mode === 'transfer' ? null : catOverride ?? fallbackCat;
+  // Offer the first subcategory only for a category the person picked: a
+  // guess changes while typing and would move the numpad. Pro only, so it
+  // is never an ad on this screen.
+  const offerSubcat = !!catOverride && !!effectiveCat && effectiveCat !== 'adjustment' && canUse('subcategories');
   // Belongs to one category, so changing the category drops it.
   const subcategoryId = subcategories.some((s) => s.id === subPicked && s.categoryId === effectiveCat) ? subPicked : null;
   const effectiveAcct =
@@ -737,7 +741,7 @@ export default function AddScreen() {
   // spacing, or the numpad's last row leaves a phone's screen.
   const extraRows = Number(noteOpen || !!note)
     + Number(mode !== 'transfer' && tagsOpen)
-    + Number(subcategories.some((s) => s.categoryId === effectiveCat));
+    + Number(offerSubcat || subcategories.some((s) => s.categoryId === effectiveCat));
   const cats = mode === 'income' ? allIncomeCategories() : allExpenseCategories();
 
   return (
@@ -1185,7 +1189,7 @@ export default function AddScreen() {
         {effectiveCat && (() => {
           const cat = categories.find((c) => c.id === effectiveCat);
           return cat ? (
-            <SubcategoryChips key={cat.id} categoryId={cat.id} categoryName={cat.name} color={cat.color} value={subcategoryId} onChange={setSubPicked} />
+            <SubcategoryChips key={cat.id} categoryId={cat.id} categoryName={cat.name} color={cat.color} value={subcategoryId} onChange={setSubPicked} offerNew={offerSubcat} />
           ) : null;
         })()}
 

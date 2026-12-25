@@ -1,6 +1,7 @@
 // SubcategoryChips — one scrolling row with a category's subcategories.
-// Picking is optional: tapping the chosen one again clears it. Renders
-// nothing for a category that has none, so most people never see it.
+// Picking is optional: tapping the chosen one again clears it. A
+// category that has none renders nothing, or with `offerNew` one chip to
+// make the first.
 
 import React, { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text } from 'react-native';
@@ -13,12 +14,13 @@ import { useHaptics } from '@/hooks/useHaptics';
 import { canUse } from '@/utils/pro';
 import { SubcategorySheet } from './SubcategorySheet';
 
-export function SubcategoryChips({ categoryId, categoryName, color, value, onChange }: {
+export function SubcategoryChips({ categoryId, categoryName, color, value, onChange, offerNew = false }: {
   categoryId: string;
   categoryName: string;
   color: string;
   value: string | null;
   onChange: (id: string | null) => void;
+  offerNew?: boolean;
 }) {
   const t = useT();
   const router = useRouter();
@@ -35,7 +37,7 @@ export function SubcategoryChips({ categoryId, categoryName, color, value, onCha
       .sort((a, b) => Number(b.id === first) - Number(a.id === first) || (counts.get(b.id) ?? 0) - (counts.get(a.id) ?? 0)),
     [all, counts, categoryId, first],
   );
-  if (subs.length === 0) return null;
+  if (subs.length === 0 && !offerNew && !sheetOpen) return null;
 
   return (
     <>
@@ -62,6 +64,7 @@ export function SubcategoryChips({ categoryId, categoryName, color, value, onCha
           accessibilityLabel={t('subcat.new')}
         >
           <MaterialCommunityIcons name="plus" size={16} color={theme.accent} />
+          {subs.length === 0 && <Text style={[styles.text, styles.addText]} numberOfLines={1} maxFontSizeMultiplier={1.3}>{t('subcat.new')}</Text>}
         </Pressable>
       </ScrollView>
       <SubcategorySheet
@@ -82,6 +85,7 @@ const styles = StyleSheet.create({
     minHeight: 34, maxWidth: 200, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
     paddingHorizontal: 12, borderRadius: radii.pill, borderWidth: 1, borderColor: theme.border, backgroundColor: theme.bg2,
   },
-  add: { borderStyle: 'dashed' },
+  add: { borderStyle: 'dashed', maxWidth: 300 },
+  addText: { marginLeft: 6 },
   text: { flexShrink: 1, color: theme.text2, fontSize: sizes.sm, fontFamily: font.bodySemi },
 });
