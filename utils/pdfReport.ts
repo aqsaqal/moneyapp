@@ -150,7 +150,7 @@ function renderMonthSection(monthKey: string, currency: CurrencyCode): string {
       const ci = catInfo(cat);
       const pct = expense > 0 ? Math.round((total / expense) * 100) : 0;
       return `<tr>
-        <td><span class="dot" style="background:${ci.color}"></span>${escapeHtml(ci.name)}</td>
+        <td><span class="dot" style="border-color:${ci.color}"></span>${escapeHtml(ci.name)}</td>
         <td class="amt">${escapeHtml(formatMoney(total, currency))}</td>
         <td class="pct">${pct}%</td>
       </tr>`;
@@ -207,7 +207,8 @@ const STYLE = `
   td.pct, th.pct { text-align: end; width: 80px; color: #6b7280; }
   td.day, th.day { width: 64px; color: #6b7280; }
   td.acct { color: #6b7280; }
-  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 4px; margin-inline-end: 6px; vertical-align: middle; }
+  /* Drawn as a border: iOS leaves background colours out when it prints. */
+  .dot { display: inline-block; width: 0; height: 0; border: 4px solid; border-radius: 4px; margin-inline-end: 6px; vertical-align: middle; }
   td.amt.expense { color: #b91c1c; }
   td.amt.income { color: #047857; }
   td.amt.transfer { color: #2563eb; }

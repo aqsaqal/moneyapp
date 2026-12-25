@@ -138,8 +138,28 @@ struct SafeToSpendView: View {
   @Environment(\.widgetFamily) var family
 
   var body: some View {
+    Group {
+      if family == .systemLarge {
+        // The large widget is about 40 pt shorter on small iPhones: take the
+        // roomiest rows that fit instead of cutting off the first and last line.
+        ViewThatFits(in: .vertical) {
+          stack(rowPad: 8, topPad: 6, gap: 14)
+          stack(rowPad: 6, topPad: 4, gap: 10)
+          stack(rowPad: 4, topPad: 2, gap: 6)
+          stack(rowPad: 2, topPad: 0, gap: 4)
+        }
+      } else {
+        stack(rowPad: 8, topPad: 6, gap: 14)
+      }
+    }
+    .padding(14)
+    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+    .widgetURL(URL(string: snap.homeUrl))
+  }
+
+  private func stack(rowPad: CGFloat, topPad: CGFloat, gap: CGFloat) -> some View {
     let c = snap.colors
-    VStack(alignment: .leading, spacing: 4) {
+    return VStack(alignment: .leading, spacing: 4) {
       Text(snap.title.uppercased()).font(.system(size: 10, weight: .semibold)).tracking(snap.rtl == true ? 0 : 0.8).foregroundColor(fwColor(c.text2))
       HStack(alignment: .lastTextBaseline, spacing: 5) {
         Text(snap.perDay).font(.system(size: family == .systemSmall ? 22 : family == .systemLarge ? 34 : 28, weight: .bold)).foregroundColor(fwColor(c.text1))
@@ -158,14 +178,14 @@ struct SafeToSpendView: View {
               Spacer()
               Text(r.value).font(.system(size: 14, weight: .semibold)).foregroundColor(fwColor(c.text1))
             }
-            .padding(.vertical, 8)
+            .padding(.vertical, rowPad)
             Divider().overlay(fwColor(c.border))
           }
         }
-        .padding(.top, 10)
+        .padding(.top, min(10, gap))
         if !snap.top.isEmpty {
           Text(snap.topTitle.uppercased()).font(.system(size: 10, weight: .semibold)).tracking(snap.rtl == true ? 0 : 0.8).foregroundColor(fwColor(c.text2))
-            .padding(.top, 14)
+            .padding(.top, gap)
           ForEach(Array(snap.top.enumerated()), id: \.offset) { _, r in
             HStack(spacing: 8) {
               Circle().fill(fwColor(r.color)).frame(width: 8, height: 8)
@@ -173,15 +193,11 @@ struct SafeToSpendView: View {
               Spacer()
               Text(r.value).font(.system(size: 14, weight: .semibold)).foregroundColor(fwColor(c.text1))
             }
-            .padding(.vertical, 6)
+            .padding(.vertical, topPad)
           }
         }
-        Spacer(minLength: 0)
       }
     }
-    .padding(14)
-    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-    .widgetURL(URL(string: snap.homeUrl))
   }
 }
 
