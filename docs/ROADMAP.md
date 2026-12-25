@@ -340,9 +340,10 @@ Screens:
     text, nothing to warn about. S26
     demo build, by tapping: the opened card with its bars, Open Plan, the
     month card, its chart button, the overdue tile, hiding a tile.
-    The recent entries: iOS simulator, light, dark and German.
-  - Not checked: the recent entries by finger (edit, swipe, scrolling to
-    the third one), a transfer among them; the bent bar scale on the S26.
+    The recent entries: iOS simulator, light, dark and German; S26 by
+    finger: scrolling to the third, tap to edit, a new entry and a
+    transfer appearing, swipe to delete. The bent bar scale: iOS
+    simulator only (no rent-sized day in the S26 data).
 - Sample data: a renter with a positive net worth, bills before today
   paid, budgets that fit the spending, three subcategories under Food and
   nothing dated later than now (Home and Activity disagreed by such an
