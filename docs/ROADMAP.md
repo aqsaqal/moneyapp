@@ -471,6 +471,7 @@ after the new screens so that they are mirrored only once.
   - PDF report: translated into Arabic and Urdu, English for the rest.
     Bug fixed, live in 1.5: amounts in other currencies were printed and
     added up as if they were the main currency.
+    Decided 2026-12-25: no 1.5.1, this and the Arabic fixes ship with 1.6.
   - Not checked: the larger Android widget sizes right to left; iOS
     widgets on a phone (only drawn on the Mac from the same code); the
     PDF on iOS. Seen once and not again: two accounts blank for a moment
