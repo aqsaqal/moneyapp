@@ -170,7 +170,8 @@ Google requires a **personal** developer account to run a closed test with
 3. The opt-in link is `https://play.google.com/apps/testing/<package>`.
 4. Store listing → Edit default listing → Phone screenshots (2–8, 16:9 or
    9:16, e.g. 1080×2340). Assets go through the asset library side panel:
-   Upload, then select in the desired order, then Add. Save.
+   Upload, then tick in the desired order, then the paperclip ("Attach to
+   listing", next to Delete) in the bar at the bottom. Save.
 5. **Publishing overview** → "Submit N changes for review" → confirm.
    Everything saved (release, testers, listing, pricing) goes in one review.
    Warnings with "Proceed anyway" need a reason ticked to unblock the button.
@@ -344,6 +345,12 @@ English is the source; everything else is generated from it.
   language and saves a draft. Both read their to-do list and the files from
   a local `python3 -m http.server 8091`; the header of each says what to
   serve.
+- `scripts/store/asc-texts.js` creates the App Store version and fills its
+  texts. Give the Play pictures a new TAG each release: Play keeps an
+  identical file under its old name.
+- No "no ads" or "free" in Play's short description: Play treats them as
+  price or promotion words and may not promote the app. The note on the
+  page only goes away after saving and reloading.
 - Look at one contact sheet per language before uploading. The add screen
   is the one that breaks: its prefill is base64 in the route and has to be
   percent-encoded (a "+" arrives as a space and the form opens empty).

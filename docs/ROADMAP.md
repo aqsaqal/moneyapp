@@ -5,6 +5,8 @@ Last updated 2026-12-25.
 
 ## Status — 1.4.0
 
+- 1.5.0 was submitted to both stores on 2026-12-25 and is waiting for
+  review; details at the end of the 1.5 section. 1.4 stays live until then.
 - Flow 1.4 (iOS build 6, Android version code 6) is live on both stores,
   as reported by Saken on 2026-12-10. The live builds were not opened to
   confirm, at their request.
@@ -415,6 +417,22 @@ above are done and wait for these):
     file itself was not opened.
 - Tags and subcategories that already exist stay visible without Pro
   (for example after restoring a backup). Both go into the backup file.
+
+Release work, started on Saken's word on 2026-12-25:
+
+- Version 1.5.0, iOS build 7, Android version code 7. New listing texts
+  and eight new pictures in all twelve languages on both stores.
+- Play: bundle 7 published to the internal track and checked by Saken
+  from the store install, then submitted for production on 2026-12-25 at
+  100%, all countries, together with the new store listing. Managed
+  publishing is off, so it goes live on approval.
+- Play's short description no longer says "no ads": Play flagged it as a
+  price or promotion word and may not promote the app.
+- App Store: version 1.5 with build 7, texts, pictures and review notes
+  submitted by Saken on 2026-12-25; state "Waiting for Review". It
+  releases automatically after approval.
+  - Not checked: the store build itself was not run on an iPhone; the
+    main screens were seen in a development build on the simulator.
 
 ## After that — 1.6
 
