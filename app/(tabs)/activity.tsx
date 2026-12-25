@@ -325,7 +325,7 @@ export default function Activity() {
         {usedCategories.map((c) => (
           <Chip
             key={`${c.kind}-${c.id}`}
-            label={`${c.name} ${formatMoneyShort(c.total, currency, undefined, c.kind === 'income' ? '+' : '')}`}
+            label={`${bidi(c.name)} ${formatMoneyShort(c.total, currency, undefined, c.kind === 'income' ? '+' : '')}`}
             active={filterCat === c.id}
             color={c.color}
             onPress={() => { setFilterCat(filterCat === c.id ? null : c.id); setFilterSub(null); }}

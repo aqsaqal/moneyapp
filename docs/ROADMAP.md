@@ -456,9 +456,14 @@ after the new screens so that they are mirrored only once.
   - Seen working: iOS simulator, sample data: main screens in Arabic,
     four of them in Urdu. English compared with `dev` pixel by pixel on
     ten screens: unchanged, except net worth amounts now stay on one line.
-  - Not checked: Android; anything done by finger (swipes, drags, the
-    Split slider, opening sheets); onboarding in Arabic; widgets; the PDF
-    report; light theme.
+  - Seen working: S26, Flow Demo, Arabic, 2026-12-25: language change
+    from Settings and back to English, month swipes, row swipes (repeat
+    and delete shown), warning cards, Categories paging and drag, Split
+    bars, category and bill sheets, light theme. Found and fixed there:
+    the symbol's side in the Add screen's big amount and in Activity's
+    category chips.
+  - Not checked: first start in Arabic; widgets; the PDF report; Urdu on
+    Android; dragging accounts, tabs and pinned categories.
 - Arabic, the thirteenth language, on top of that: app strings (complete
   on the branch, Urdu too: 66 texts were missing in each), both
   store listings and a set of captioned screenshots. Machine translation

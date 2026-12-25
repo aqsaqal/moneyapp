@@ -57,7 +57,7 @@ import { canUse } from '@/utils/pro';
 import { useHaptics } from '@/hooks/useHaptics';
 import { t as i18nT } from '@/utils/i18n';
 import type { Transaction } from '@/utils/db/schema';
-import { ARROW, bidi, dirIcon, tracking } from '@/utils/direction';
+import { ARROW, RTL, bidi, dirIcon, tracking } from '@/utils/direction';
 import { Input } from '@/components/Input';
 
 type Mode = 'expense' | 'income' | 'transfer';
@@ -810,13 +810,12 @@ export default function AddScreen() {
                 <View style={[styles.amountRow, { height: Math.ceil((dual ? 58 : 80) * fontScale) }]}>
                   <Text
                     style={[styles.amount, dual && styles.amountDual]}
-                    accessibilityLabel={`${entryLabel} ${currencyPrefix(effectiveEntryCurrency)}${formatSmartAddAmount(amount)}`}
+                    accessibilityLabel={`${entryLabel} ${withSymbol(formatSmartAddAmount(amount), effectiveEntryCurrency)}`}
                     accessibilityLiveRegion="polite"
                     adjustsFontSizeToFit
                     numberOfLines={1}
                   >
-                    {currencyPrefix(effectiveEntryCurrency)}
-                    {formatSmartAddAmount(amount)}
+                    {withSymbol(formatSmartAddAmount(amount), effectiveEntryCurrency)}
                   </Text>
                   <Pressable
                     onPress={() => setCurrencyPickerOpen(true)}
@@ -1427,8 +1426,7 @@ function ConvertedAmountField({
           adjustsFontSizeToFit
           numberOfLines={1}
         >
-          {currencyPrefix(currency)}
-          {formatSmartAddAmount(value)}
+          {withSymbol(formatSmartAddAmount(value), currency)}
         </Text>
       </View>
       <Text style={styles.rateText}>{rateText}</Text>
@@ -1547,16 +1545,17 @@ function CategoryPickerRow({
   );
 }
 
-/** Symbol to render on the left of the amount in Smart Add's header.
+/** The amount with its symbol (on the left, or after it right to left) in Smart Add's header.
  *  Was hard-coded to $/€/£ with a "CHF "-style fallback that read as a
  *  3-letter code rather than a glyph — now goes through the currency
  *  catalog so CHF → Fr., KZT → ₸, JPY → ¥, etc. Falls back to the
  *  code only when the catalog has no entry (truly unknown). The
  *  right-side picker chip keeps the ISO code so the user has both
  *  signals visible. */
-function currencyPrefix(c: CurrencyCode): string {
-  const sym = CURRENCIES[c]?.symbolNative;
-  return sym ? `${sym} ` : `${c} `;
+function withSymbol(amount: string, c: CurrencyCode): string {
+  const sym = CURRENCIES[c]?.symbolNative || c;
+  // Right to left the symbol follows the amount, as in formatMoney.
+  return RTL ? `\u200F${amount}\u00A0\u2068${sym}\u2069\u200F` : `${sym} ${amount}`;
 }
 
 const styles = StyleSheet.create({
