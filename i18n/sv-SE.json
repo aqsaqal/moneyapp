@@ -480,7 +480,6 @@
   "recurring.skipped": "Hoppade över",
   "account.archivedOn": "Arkiverat {date}",
   "homeAction.billSoon.title": "{name} förfaller {when}",
-  "homeAction.billSoon.detail": "{amount} · dag {dom}",
   "homeAction.overdue.title": "{name} försenat",
   "homeAction.overdue.detail": "{amount} · skulle ha betalats dag {dom}",
   "homeAction.due.today": "idag",

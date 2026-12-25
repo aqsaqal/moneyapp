@@ -480,7 +480,6 @@
   "recurring.skipped": "Sprunget over",
   "account.archivedOn": "Arkiveret {date}",
   "homeAction.billSoon.title": "{name} forfalder {when}",
-  "homeAction.billSoon.detail": "{amount} · dag {dom}",
   "homeAction.overdue.title": "{name} forfaldet",
   "homeAction.overdue.detail": "{amount} · forfaldt dag {dom}",
   "homeAction.due.today": "i dag",

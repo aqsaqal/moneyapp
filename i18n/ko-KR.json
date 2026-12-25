@@ -531,7 +531,6 @@
   "recurring.skipped": "건너뜀",
   "account.archivedOn": "{date}에 보관됨",
   "homeAction.billSoon.title": "{name} 결제일 {when}",
-  "homeAction.billSoon.detail": "{amount} · {dom}일",
   "homeAction.overdue.title": "{name} 연체",
   "homeAction.overdue.detail": "{amount} · {dom}일에 결제 예정이었습니다",
   "homeAction.due.today": "오늘",

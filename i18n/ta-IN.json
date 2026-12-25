@@ -480,7 +480,6 @@
   "recurring.skipped": "தவிர்க்கப்பட்டது",
   "account.archivedOn": "{date} அன்று காப்பகப்படுத்தப்பட்டது",
   "homeAction.billSoon.title": "{name} செலுத்த வேண்டிய {when}",
-  "homeAction.billSoon.detail": "{amount} · நாள் {dom}",
   "homeAction.overdue.title": "{name} தாமதம்",
   "homeAction.overdue.detail": "{amount} · {dom}-ம் நாள் செலுத்த வேண்டியது",
   "homeAction.due.today": "இன்று",

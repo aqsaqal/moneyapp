@@ -531,7 +531,6 @@
   "recurring.skipped": "Sauté",
   "account.archivedOn": "Archivé le {date}",
   "homeAction.billSoon.title": "{name} dû {when}",
-  "homeAction.billSoon.detail": "{amount} · jour {dom}",
   "homeAction.overdue.title": "{name} en retard",
   "homeAction.overdue.detail": "{amount} · attendu le jour {dom}",
   "homeAction.due.today": "aujourd'hui",

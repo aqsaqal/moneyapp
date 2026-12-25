@@ -480,7 +480,6 @@
   "recurring.skipped": "বাদ দেওয়া হয়েছে",
   "account.archivedOn": "{date} এ আর্কাইভ করা হয়েছে",
   "homeAction.billSoon.title": "{name} {when} বকেয়া",
-  "homeAction.billSoon.detail": "{amount} · দিন {dom}",
   "homeAction.overdue.title": "{name} মেয়াদোত্তীর্ণ",
   "homeAction.overdue.detail": "{amount} · দিন {dom} এ বকেয়া ছিল",
   "homeAction.due.today": "আজ",

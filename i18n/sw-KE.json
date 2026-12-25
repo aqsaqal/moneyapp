@@ -480,7 +480,6 @@
   "recurring.skipped": "Imerukwa",
   "account.archivedOn": "Iliyohifadhiwa {date}",
   "homeAction.billSoon.title": "{name} unalipwa {when}",
-  "homeAction.billSoon.detail": "{amount} · siku {dom}",
   "homeAction.overdue.title": "{name} umechelewa",
   "homeAction.overdue.detail": "{amount} · ulipaswa siku {dom}",
   "homeAction.due.today": "leo",

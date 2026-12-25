@@ -480,7 +480,6 @@
   "recurring.skipped": "چھوڑا گیا",
   "account.archivedOn": "{date} کو محفوظ شدہ",
   "homeAction.billSoon.title": "{name} واجب الادا {when}",
-  "homeAction.billSoon.detail": "{amount} · دن {dom}",
   "homeAction.overdue.title": "{name} مدت پوری",
   "homeAction.overdue.detail": "{amount} · دن {dom} پر واجب الادا تھا",
   "homeAction.due.today": "آج",

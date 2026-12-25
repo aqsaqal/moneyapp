@@ -531,7 +531,6 @@
   "recurring.skipped": "已跳过",
   "account.archivedOn": "于 {date} 归档",
   "homeAction.billSoon.title": "{name} {when} 到期",
-  "homeAction.billSoon.detail": "{amount} · {dom} 日",
   "homeAction.overdue.title": "{name} 已逾期",
   "homeAction.overdue.detail": "{amount} · 应在 {dom} 日支付",
   "homeAction.due.today": "今天",

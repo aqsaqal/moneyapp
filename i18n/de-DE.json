@@ -531,7 +531,6 @@
   "recurring.skipped": "Übersprungen",
   "account.archivedOn": "Archiviert am {date}",
   "homeAction.billSoon.title": "{name} fällig {when}",
-  "homeAction.billSoon.detail": "{amount} · Tag {dom}",
   "homeAction.overdue.title": "{name} überfällig",
   "homeAction.overdue.detail": "{amount} · fällig am Tag {dom}",
   "homeAction.due.today": "heute",

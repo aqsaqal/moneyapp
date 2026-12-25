@@ -325,11 +325,14 @@ Screens:
   - Seen working: iOS simulator, also seven digits in German; S26 demo
     build.
 - Home, after the owner's mock (2026-12-25): Safe to spend, the month's
-  arc (the same figures as Activity, from one hook), and a row of tiles
-  for what needs attention: overdue bills (one tile), bills due within
-  three days, a budget that ran over, a category far above its usual
-  month, the running event. No heading or buttons, and no row when there
-  is nothing to say. The last three entries sit below the tiles
+  arc (the same figures as Activity, from one hook), and one wide, low
+  card for what needs attention, the most urgent first, swipe for the
+  next, dots for how many: overdue bills (one card), bills due within
+  three days with date and account, a budget that ran over, a category
+  far above its usual month, the running event. Orange or red by urgency,
+  an event stays neutral; no card when there is nothing to say (it
+  replaced small tiles the same day, after a second mock by the owner).
+  The last three entries sit below it
   in one card without a heading. The separate event card left Home; the
   daily bars moved into the opened Safe to spend card.
   Their scale bends above twice the typical day, so rent does not
@@ -344,6 +347,8 @@ Screens:
     finger: scrolling to the third, tap to edit, a new entry and a
     transfer appearing, swipe to delete. The bent bar scale: iOS
     simulator only (no rent-sized day in the S26 data).
+  - Not checked: the wide card by finger (swipe, ×, tap); seen on the iOS
+    simulator in light and dark, with a long name and very large text.
 - Sample data: a renter with a positive net worth, bills before today
   paid, budgets that fit the spending, three subcategories under Food and
   nothing dated later than now (Home and Activity disagreed by such an

@@ -480,7 +480,6 @@
   "recurring.skipped": "Preskočeno",
   "account.archivedOn": "Arhivirano {date}",
   "homeAction.billSoon.title": "{name} dospijeva {when}",
-  "homeAction.billSoon.detail": "{amount} · dan {dom}",
   "homeAction.overdue.title": "{name} dospjelo",
   "homeAction.overdue.detail": "{amount} · bilo je za platiti dan {dom}",
   "homeAction.due.today": "danas",

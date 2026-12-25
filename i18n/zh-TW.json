@@ -480,7 +480,6 @@
   "recurring.skipped": "已略過",
   "account.archivedOn": "已於 {date} 封存",
   "homeAction.billSoon.title": "{name} {when} 到期",
-  "homeAction.billSoon.detail": "{amount} · {dom} 日",
   "homeAction.overdue.title": "{name} 已逾期",
   "homeAction.overdue.detail": "{amount} · 應於 {dom} 日付款",
   "homeAction.due.today": "今天",

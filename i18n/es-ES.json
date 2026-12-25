@@ -531,7 +531,6 @@
   "recurring.skipped": "Saltado",
   "account.archivedOn": "Archivado el {date}",
   "homeAction.billSoon.title": "{name} vence {when}",
-  "homeAction.billSoon.detail": "{amount} · día {dom}",
   "homeAction.overdue.title": "{name} vencido",
   "homeAction.overdue.detail": "{amount} · vencía el día {dom}",
   "homeAction.due.today": "hoy",

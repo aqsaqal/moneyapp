@@ -530,7 +530,6 @@
   "recurring.skipped": "Өткізілді",
   "account.archivedOn": "{date} мұрағатталды",
   "homeAction.billSoon.title": "{name} мерзімі {when}",
-  "homeAction.billSoon.detail": "{amount} · {dom}-күн",
   "homeAction.overdue.title": "{name} мерзімі өткен",
   "homeAction.overdue.detail": "{amount} · {dom}-күні төленуі керек еді",
   "homeAction.due.today": "бүгін",

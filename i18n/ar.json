@@ -479,7 +479,6 @@
   "recurring.skipped": "تخطّى",
   "account.archivedOn": "مؤرشف في {date}",
   "homeAction.billSoon.title": "{name} مستحق {when}",
-  "homeAction.billSoon.detail": "{amount} · يوم {dom}",
   "homeAction.overdue.title": "{name} متأخر",
   "homeAction.overdue.detail": "{amount} · كان مستحقًا يوم {dom}",
   "homeAction.due.today": "اليوم",

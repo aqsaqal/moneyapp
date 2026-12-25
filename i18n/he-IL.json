@@ -480,7 +480,6 @@
   "recurring.skipped": "דולג",
   "account.archivedOn": "הועבר לארכיון ב-{date}",
   "homeAction.billSoon.title": "{name} לתשלום {when}",
-  "homeAction.billSoon.detail": "{amount} · יום {dom}",
   "homeAction.overdue.title": "{name} באיחור",
   "homeAction.overdue.detail": "{amount} · היה אמור ביום {dom}",
   "homeAction.due.today": "היום",

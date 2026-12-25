@@ -340,7 +340,6 @@
   "homeAction.overbudget.title": "{name} budget exceeded",
   "homeAction.overbudget.detail": "{spent} spent · {over} over",
   "homeAction.billSoon.title": "{name} due {when}",
-  "homeAction.billSoon.detail": "{amount} · day {dom}",
   "homeAction.overdue.title": "{name} overdue",
   "homeAction.overdue.detail": "{amount} · was due day {dom}",
   "homeAction.due.today": "today",

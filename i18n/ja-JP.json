@@ -531,7 +531,6 @@
   "recurring.skipped": "スキップ済み",
   "account.archivedOn": "{date} にアーカイブ",
   "homeAction.billSoon.title": "{name} の支払期限 {when}",
-  "homeAction.billSoon.detail": "{amount} · {dom} 日",
   "homeAction.overdue.title": "{name} 期限超過",
   "homeAction.overdue.detail": "{amount} · 期限: {dom} 日",
   "homeAction.due.today": "今日",

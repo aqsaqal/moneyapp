@@ -530,7 +530,6 @@
   "recurring.skipped": "Atlandı",
   "account.archivedOn": "{date} tarihinde arşivlendi",
   "homeAction.billSoon.title": "{name} {when} vadesi",
-  "homeAction.billSoon.detail": "{amount} · gün {dom}",
   "homeAction.overdue.title": "{name} gecikti",
   "homeAction.overdue.detail": "{amount} · vadesi {dom}. gündü",
   "homeAction.due.today": "bugün",

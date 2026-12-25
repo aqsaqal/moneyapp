@@ -480,7 +480,6 @@
   "recurring.skipped": "Nilaktawan",
   "account.archivedOn": "Na-archive noong {date}",
   "homeAction.billSoon.title": "{name} due {when}",
-  "homeAction.billSoon.detail": "{amount} · araw {dom}",
   "homeAction.overdue.title": "{name} lampas na sa due date",
   "homeAction.overdue.detail": "{amount} · dapat sa araw {dom}",
   "homeAction.due.today": "ngayon",

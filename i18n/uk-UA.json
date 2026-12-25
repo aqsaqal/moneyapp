@@ -480,7 +480,6 @@
   "recurring.skipped": "Пропущено",
   "account.archivedOn": "Заархівовано {date}",
   "homeAction.billSoon.title": "{name} до сплати {when}",
-  "homeAction.billSoon.detail": "{amount} · день {dom}",
   "homeAction.overdue.title": "{name} прострочено",
   "homeAction.overdue.detail": "{amount} · мало бути сплачено {dom}-го",
   "homeAction.due.today": "сьогодні",

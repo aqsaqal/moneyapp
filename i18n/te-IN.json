@@ -480,7 +480,6 @@
   "recurring.skipped": "దాటవేయబడింది",
   "account.archivedOn": "{date}న ఆర్కైవ్ చేయబడింది",
   "homeAction.billSoon.title": "{name} గడువు {when}",
-  "homeAction.billSoon.detail": "{amount} · రోజు {dom}",
   "homeAction.overdue.title": "{name} గడువు దాటింది",
   "homeAction.overdue.detail": "{amount} · రోజు {dom}కు చెల్లించాల్సింది",
   "homeAction.due.today": "ఈ రోజు",

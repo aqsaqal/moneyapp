@@ -480,7 +480,6 @@
   "recurring.skipped": "O'tkazib yuborildi",
   "account.archivedOn": "{date} sanasida arxivlandi",
   "homeAction.billSoon.title": "{name} muddati {when}",
-  "homeAction.billSoon.detail": "{amount} · {dom}-kun",
   "homeAction.overdue.title": "{name} muddati o'tgan",
   "homeAction.overdue.detail": "{amount} · {dom}-kuni to'lanishi kerak edi",
   "homeAction.due.today": "bugun",

@@ -480,7 +480,6 @@
   "recurring.skipped": "Đã bỏ qua",
   "account.archivedOn": "Đã lưu trữ vào {date}",
   "homeAction.billSoon.title": "{name} đến hạn {when}",
-  "homeAction.billSoon.detail": "{amount} · ngày {dom}",
   "homeAction.overdue.title": "{name} quá hạn",
   "homeAction.overdue.detail": "{amount} · đến hạn ngày {dom}",
   "homeAction.due.today": "hôm nay",

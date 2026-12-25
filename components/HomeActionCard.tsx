@@ -1,20 +1,21 @@
-// HomeActionStrip — a row of small tiles on Home for whatever needs
-// attention; nothing at all when nothing does.
+// HomeActionStrip — one wide, low card on Home for whatever needs attention,
+// the most urgent first; swipe for the next, dots say how many there are.
+// Nothing at all when nothing needs attention.
 //
-//   1. Overdue bills (one tile, with the count when there are several)
+//   1. Overdue bills (one card, with the count when there are several)
 //   2. Bills due within three days (soonest first)
 //   3. The category most over its budget
 //   4. A category far above its usual month
 //   5. The running event or trip
 //   6. (islamic) hawl due / approaching
 //
-// A tile opens Plan, Activity or the event; × hides it for the rest of
+// Tinted by urgency; an event is no warning and stays neutral. A card opens Plan, Activity or the event; × hides it for the rest of
 // today (kv, per profile). No heading or buttons (owner, 2026-12-25).
 //
 // Tone: factual + brief. No "great job!" or "keep going!" — those rub
 // against the cultural review checklist (Westernism / gamification).
 
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useRouter } from 'expo-router';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -23,6 +24,7 @@ import { formatMoney, type CurrencyCode } from '@/constants/currency';
 import {
   useBudgets,
   useMonthTotalsByCategory,
+  useAccounts,
   useRecurring,
   usePaidItemsForMonth,
   useEvents,
@@ -36,6 +38,7 @@ import { catInfo } from '@/constants/categories';
 import { monthKey } from '@/utils/format';
 import { kv } from '@/utils/kv';
 import { convert } from '@/utils/fx';
+import { getLocale } from '@/utils/i18n';
 
 const DISMISS_KEY = 'homeDismissedActions';
 const MAX_CARDS = 8;
@@ -74,6 +77,7 @@ export function HomeActionStrip() {
   const paid = usePaidItemsForMonth(key);
   const now = new Date();
   const paidNext = usePaidItemsForMonth(monthKey(new Date(now.getFullYear(), now.getMonth() + 1, 1)));
+  const accounts = useAccounts({ includeArchived: true });
   const events = useEvents();
   const eventSpent = useEventSpentMap();
   const { spike } = useInsights();
@@ -93,6 +97,11 @@ export function HomeActionStrip() {
     const dueDay = (r: { dayOfMonth: number }) => Math.min(r.dayOfMonth, dim);
     const amountOf = (r: { amount: number; currency: string | null }) =>
       formatMoney(r.amount, (r.currency ?? currency) as CurrencyCode);
+    // "$125.00 · Dec 25 · Main Checking"; the account only when the bill has one.
+    const withAccount = (text: string, r: { accountId: string | null }) =>
+      [text, accounts.find((a) => a.id === r.accountId)?.name].filter(Boolean).join(' · ');
+    const dateIn = (n: number) =>
+      new Date(today.getFullYear(), today.getMonth(), dom + n).toLocaleDateString(getLocale(), { day: 'numeric', month: 'short' });
     const overdue = bills
       .filter((r) => !paidIds.has(r.id) && dueDay(r) < dom)
       .sort((a, b) => dueDay(a) - dueDay(b));
@@ -103,7 +112,7 @@ export function HomeActionStrip() {
         icon: 'alert',
         iconColor: theme.expense,
         title: t('homeAction.overdue.title', { name: r.name }),
-        detail: t('homeAction.overdue.detail', { amount: amountOf(r), dom: r.dayOfMonth }),
+        detail: withAccount(t('homeAction.overdue.detail', { amount: amountOf(r), dom: r.dayOfMonth }), r),
         route: BILLS,
       });
     } else if (overdue.length > 1) {
@@ -138,7 +147,7 @@ export function HomeActionStrip() {
           name: r.name,
           when: n === 0 ? t('homeAction.due.today') : n === 1 ? t('homeAction.due.tomorrow') : t('homeAction.due.inDays', { n }),
         }),
-        detail: t('homeAction.billSoon.detail', { amount: amountOf(r), dom: r.dayOfMonth }),
+        detail: withAccount(`${amountOf(r)} · ${dateIn(n)}`, r),
         route: BILLS,
       }));
 
@@ -246,7 +255,7 @@ export function HomeActionStrip() {
     }
 
     return out.slice(0, MAX_CARDS);
-  }, [budgets, totals, recurring, paid, paidNext, events, eventSpent, currency, spike, t]);
+  }, [budgets, totals, recurring, paid, paidNext, accounts, events, eventSpent, currency, spike, t]);
 
   // Dismissals live for the current day only — tomorrow the card is
   // allowed back (the bill is still due, the budget still exceeded).
@@ -261,68 +270,99 @@ export function HomeActionStrip() {
   };
 
   const visible = insights.filter((i) => !dismissed.includes(insightId(i)));
-  if (visible.length === 0) return null;
-
-  // One or two tiles take half the row each; from three on, two and a bit
-  // fit, and the cut-off one says the row scrolls.
-  const row = width - spacing.lg * 2;
-  const cardW = visible.length <= 2 ? (row - spacing.sm) / 2 : Math.max(140, Math.round(row * 0.4));
+  const count = visible.length;
+  const [page, setPage] = useState(0);
+  const pager = useRef<React.ComponentRef<typeof ScrollView>>(null);
+  // After × on the last card the pager would rest on an empty page.
+  useEffect(() => {
+    if (count > 0 && page > count - 1) {
+      setPage(count - 1);
+      pager.current?.scrollTo({ x: (count - 1) * width, animated: false });
+    }
+  }, [count, page, width]);
+  if (count === 0) return null;
 
   return (
-    <ScrollView
-      horizontal
-      showsHorizontalScrollIndicator={false}
-      snapToInterval={cardW + spacing.sm}
-      decelerationRate="fast"
-      contentContainerStyle={styles.strip}
-      style={styles.stripOuter}
-    >
-      {visible.map((insight) => (
-        <Pressable
-          key={insightId(insight)}
-          onPress={() => router.push((insight.route ?? '/plan') as never)}
-          style={[styles.card, { width: cardW }]}
-          accessibilityRole="button"
-          accessibilityLabel={`${insight.title}. ${insight.detail}.`}
-        >
-          <View style={styles.cardHead}>
-            <View style={[styles.icon, { backgroundColor: `${insight.iconColor}22` }]}>
-              <MaterialCommunityIcons name={insight.icon} size={20} color={insight.iconColor} />
-            </View>
-            {/* The running event is not an alert to wave away. */}
-            {insight.kind !== 'event' && (
+    <View style={styles.outer}>
+      <ScrollView
+        ref={pager}
+        horizontal
+        pagingEnabled
+        scrollEnabled={count > 1}
+        showsHorizontalScrollIndicator={false}
+        scrollEventThrottle={32}
+        onScroll={(e) => {
+          const next = Math.max(0, Math.min(count - 1, Math.round(e.nativeEvent.contentOffset.x / width)));
+          if (next !== page) setPage(next);
+        }}
+      >
+        {visible.map((insight, i) => {
+          const calm = insight.kind === 'event';
+          return (
+            <View key={insightId(insight)} style={[styles.page, { width }]}>
               <Pressable
-                onPress={() => dismiss(insightId(insight))}
-                hitSlop={10}
+                onPress={() => router.push((insight.route ?? '/plan') as never)}
+                style={[
+                  styles.card,
+                  !calm && { backgroundColor: `${insight.iconColor}14`, borderColor: `${insight.iconColor}40` },
+                ]}
                 accessibilityRole="button"
-                accessibilityLabel={t('home.actions.dismiss')}
+                accessibilityLabel={`${insight.title}. ${insight.detail}.${count > 1 ? ` ${i + 1}/${count}` : ''}`}
               >
-                <MaterialCommunityIcons name="close" size={18} color={theme.text3} />
+                <View style={[styles.icon, { backgroundColor: `${insight.iconColor}22` }]}>
+                  <MaterialCommunityIcons name={insight.icon} size={20} color={insight.iconColor} />
+                </View>
+                <View style={styles.text}>
+                  <Text style={styles.title} numberOfLines={2}>{insight.title}</Text>
+                  <Text style={styles.detail} numberOfLines={2}>{insight.detail}</Text>
+                </View>
+                {/* The running event is not an alert to wave away. */}
+                {!calm && (
+                  <Pressable
+                    onPress={() => dismiss(insightId(insight))}
+                    hitSlop={14}
+                    accessibilityRole="button"
+                    accessibilityLabel={t('home.actions.dismiss')}
+                  >
+                    <MaterialCommunityIcons name="close" size={18} color={theme.text3} />
+                  </Pressable>
+                )}
               </Pressable>
-            )}
-          </View>
-          <Text style={styles.title} numberOfLines={2}>{insight.title}</Text>
-          <Text style={styles.detail} numberOfLines={2}>{insight.detail}</Text>
-        </Pressable>
-      ))}
-    </ScrollView>
+            </View>
+          );
+        })}
+      </ScrollView>
+      {count > 1 && (
+        <View style={styles.dots} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+          {visible.map((insight, i) => (
+            <View key={insightId(insight)} style={[styles.dot, i === page && styles.dotOn]} />
+          ))}
+        </View>
+      )}
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  // Bleed the strip to the screen edge so the peeking card isn't clipped
-  // by the ScrollView's padded content box.
-  stripOuter: { marginHorizontal: -spacing.lg },
-  strip: { paddingHorizontal: spacing.lg, gap: spacing.sm },
+  // Pages are as wide as the screen, so a swipe runs from edge to edge.
+  outer: { marginHorizontal: -spacing.lg, gap: spacing.sm },
+  page: { paddingHorizontal: spacing.lg },
   card: {
+    flexGrow: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
     padding: spacing.md,
-    borderRadius: radii.lg,
+    borderRadius: radii.xl,
     backgroundColor: activeThemeIsLight() ? theme.bg1 : theme.bg2,
     borderWidth: 1,
     borderColor: theme.border,
   },
-  cardHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: spacing.sm },
   icon: { width: 36, height: 36, borderRadius: radii.sm, alignItems: 'center', justifyContent: 'center' },
-  title: { color: theme.text1, fontSize: sizes.sm, fontFamily: font.bodySemi },
-  detail: { color: theme.text3, fontSize: sizes.xs, marginTop: 4 },
+  text: { flex: 1 },
+  title: { color: theme.text1, fontSize: sizes.md, fontFamily: font.bodySemi },
+  detail: { color: theme.text2, fontSize: sizes.xs, marginTop: 2 },
+  dots: { flexDirection: 'row', justifyContent: 'center', gap: 6 },
+  dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: theme.bg4 },
+  dotOn: { backgroundColor: theme.text2 },
 });

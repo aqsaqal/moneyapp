@@ -480,7 +480,6 @@
   "recurring.skipped": "Vahele jäetud",
   "account.archivedOn": "Arhiveeritud {date}",
   "homeAction.billSoon.title": "{name} tasumistähtaeg {when}",
-  "homeAction.billSoon.detail": "{amount} · päev {dom}",
   "homeAction.overdue.title": "{name} on viivituses",
   "homeAction.overdue.detail": "{amount} · tähtaeg oli päeval {dom}",
   "homeAction.due.today": "täna",

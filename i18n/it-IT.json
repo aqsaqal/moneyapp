@@ -480,7 +480,6 @@
   "recurring.skipped": "Saltato",
   "account.archivedOn": "Archiviato il {date}",
   "homeAction.billSoon.title": "{name} in scadenza {when}",
-  "homeAction.billSoon.detail": "{amount} · giorno {dom}",
   "homeAction.overdue.title": "{name} in ritardo",
   "homeAction.overdue.detail": "{amount} · era previsto il giorno {dom}",
   "homeAction.due.today": "oggi",

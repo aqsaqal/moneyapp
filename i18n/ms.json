@@ -479,7 +479,6 @@
   "recurring.skipped": "Dilangkau",
   "account.archivedOn": "Diarkibkan pada {date}",
   "homeAction.billSoon.title": "{name} matang {when}",
-  "homeAction.billSoon.detail": "{amount} · hari {dom}",
   "homeAction.overdue.title": "{name} tertunggak",
   "homeAction.overdue.detail": "{amount} · sepatutnya hari {dom}",
   "homeAction.due.today": "hari ini",

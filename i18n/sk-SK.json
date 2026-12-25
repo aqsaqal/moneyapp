@@ -480,7 +480,6 @@
   "recurring.skipped": "Preskočené",
   "account.archivedOn": "Archivované {date}",
   "homeAction.billSoon.title": "{name} splatné {when}",
-  "homeAction.billSoon.detail": "{amount} · deň {dom}",
   "homeAction.overdue.title": "{name} po splatnosti",
   "homeAction.overdue.detail": "{amount} · malo byť uhradené {dom}.",
   "homeAction.due.today": "dnes",
