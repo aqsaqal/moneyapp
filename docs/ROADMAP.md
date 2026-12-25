@@ -519,11 +519,17 @@ Release work, started on Saken's word on 2026-12-25:
     simulator, by tapping, after submitting: first start in Arabic (it
     reloads and goes on at the currency), making an account, saving a
     purchase, reopening the app, the month PDF.
-  - Found there, in build 8: on iOS the account step of the first start
-    sits against the screen edge right to left. It can still be read and
-    used. Fixed on `dev` after build 8, seen on the simulator; ships with
-    the next build. The PDF's colour dots by category are missing on iOS.
-  - Not checked: build 8 itself on an iPhone.
+  - Found there, in build 8, and fixed in iOS build 9: the account step of
+    the first start sat against the screen edge right to left; the large
+    widget was cut off at the top and bottom on a small iPhone; the PDF's
+    colour dots by category were missing.
+  - Seen working on the simulator with the fixes: those three; first start
+    and the four tabs in Urdu; changing the language in Settings (Urdu,
+    English, Arabic); the Safe to spend widget in Arabic in three sizes.
+  - iOS build 9 is archived. Next: upload it, withdraw 1.6 from Apple's
+    review, attach build 9, and the owner submits. Android stays at build 8.
+  - Not checked: build 9 itself on an iPhone; the Quick add and Lock Screen
+    widgets in Arabic on iOS.
 
 ## Later
 
