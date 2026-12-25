@@ -5,9 +5,10 @@ Last updated 2026-12-25.
 
 ## Status — 1.4.0
 
-- 1.5.0 is live on Google Play and in review at the App Store, as
-  reported by Saken after submitting both on 2026-12-25; details at the
-  end of the 1.5 section. On iOS 1.4 stays live until approval.
+- 1.6.0 was submitted to both stores on 2026-12-25 (Play in review; App
+  Store as reported by Saken) and goes live by itself on approval;
+  details at the end of the 1.6 section. Until then 1.5.0 is live on
+  Google Play and 1.4 on the App Store.
 - Flow 1.4 (iOS build 6, Android version code 6) is live on both stores,
   as reported by Saken on 2026-12-10. The live builds were not opened to
   confirm, at their request.
@@ -505,14 +506,17 @@ Release work, started on Saken's word on 2026-12-25:
   listings with eight pictures each on both stores; notes in all
   fourteen languages.
 - Play: bundle 8 published to the internal track by Saken; the
-  production release (100%) and the two new listings are in Publishing
-  overview for Saken to submit.
+  production release (100%) and the two new listings submitted by Saken,
+  in review.
 - App Store: 1.5 was withdrawn from review on Saken's word and never
   reached the App Store; 1.4 goes straight to 1.6, so What's New covers
-  both. Build 8 uploaded.
+  both. Build 8 attached; submitted by Saken.
   - Seen working: the Play build, installed fresh on the test emulator:
     first start in Arabic, making an account, saving a purchase.
-  - Not checked: the store build on an iPhone.
+  - Seen on the iOS simulator, development build only: eight screens in
+    Arabic and Urdu with sample data.
+  - Not checked: build 8 itself on an iPhone; first start and saving an
+    entry in Arabic on iOS.
 
 ## Later
 
