@@ -441,12 +441,26 @@ Release work, started on Saken's word on 2026-12-25:
 Was 1.7 until subcategories and tags joined 1.5 (2026-12-25). It comes
 after the new screens so that they are mirrored only once.
 
-- Right-to-left support. Flow has never run right-to-left: rows, swipe
-  directions, back arrows, the tab bar, progress bars, charts and the
-  number pad all have to mirror. Start with a one-day trial: force
-  right-to-left on the simulator and count what breaks; that count sizes
-  the rest.
-- Arabic, the thirteenth language, on top of that: app strings, both
+- Right-to-left support. Started 2026-12-25 on branch `rtl-trial`. The
+  trial found that React Native mirrors most of the layout by itself, and
+  that Arabic, Persian, Hebrew and Urdu could already be picked in
+  Settings in 1.5 and earlier, with these faults, now fixed on the branch:
+  - Months were Hijri in Arabic (December showed as Rajab) and Persian in
+    Persian; digits were mixed. Now Gregorian and 0-9 everywhere; the
+    "Arabic digits" setting is gone.
+  - Three different rules decided the direction, and Settings flipped it
+    for Arabic only. Now one rule (`utils/intlLocale.ts`).
+  - Arrows, switches, month swipes, the Split slider, arcs, line charts,
+    the sideways pages (Categories opened Income under the Expense tab),
+    text fields, minus signs and the currency symbol's side.
+  - Seen working: iOS simulator, sample data: main screens in Arabic,
+    four of them in Urdu. English compared with `dev` pixel by pixel on
+    ten screens: unchanged, except net worth amounts now stay on one line.
+  - Not checked: Android; anything done by finger (swipes, drags, the
+    Split slider, opening sheets); onboarding in Arabic; widgets; the PDF
+    report; light theme.
+- Arabic, the thirteenth language, on top of that: app strings (complete
+  on the branch, Urdu too: 66 texts were missing in each), both
   store listings and a set of captioned screenshots. Machine translation
   only, like the other twelve (decided 2026-12-09).
   - Digits: Western (123) everywhere, in Arabic and Urdu alike (decided
