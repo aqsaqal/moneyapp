@@ -182,7 +182,7 @@ The original entry:
   stores (steps in `docs/release-playbook.md`). Nothing here starts on its
   own; everything above is finished and tested first.
 
-## Next build — 1.5
+## Released on Google Play only — 1.5 (2026-12-25)
 
 Order agreed 2026-12-25, from tester feedback and a mockup. Work is on
 `dev`.
@@ -437,7 +437,7 @@ Release work, started on Saken's word on 2026-12-25:
   - Not checked: the store build itself was not run on an iPhone; the
     main screens were seen in a development build on the simulator.
 
-## After that — 1.6
+## Released — 1.6 (2026-12-25)
 
 Was 1.7 until subcategories and tags joined 1.5 (2026-12-25). It comes
 after the new screens so that they are mirrored only once.
