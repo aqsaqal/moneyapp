@@ -41,8 +41,8 @@ export function dateText(d: Date, code: string | null | undefined, options: Intl
 /** An all-digit date (25/12/2026). It follows the phone's region, not the
  *  app language, except where the app language pins the calendar. */
 export function numericDate(d: Date, appLocale?: string | null): string {
-  const code = appLocale && PINNED.includes(lang(appLocale))
-    ? appLocale
-    : new Intl.DateTimeFormat().resolvedOptions().locale;
-  return latinDigits(d.toLocaleDateString(intlLocale(code)));
+  if (appLocale && PINNED.includes(lang(appLocale))) return latinDigits(d.toLocaleDateString(intlLocale(appLocale)));
+  // The resolved tag has no region format in it, so name it only to pin it.
+  const phone = new Intl.DateTimeFormat().resolvedOptions().locale;
+  return latinDigits(d.toLocaleDateString(PINNED.includes(lang(phone)) ? intlLocale(phone) : undefined));
 }
