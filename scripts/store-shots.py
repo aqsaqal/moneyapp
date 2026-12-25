@@ -12,7 +12,9 @@ this script can always remake the images.
 import glob
 import json
 import os
+import subprocess
 import sys
+import tempfile
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 src = sys.argv[1]
@@ -40,6 +42,32 @@ ISLAND = (474, 42, 846, 151)
 W = 1320  # everything is laid out at this width and scaled to the set
 
 
+# Written right to left. Pillow cannot join these letters here, Chrome can.
+RTL = {'ar', 'ur'}
+CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
+_drawn = {}
+
+
+def drawn(text, size, weight, max_w, lang, align='center', gap=1.3):
+    """Right-to-left text as a transparent picture, cut to its ink, no wider than max_w."""
+    key = (text, size, weight, max_w, lang, align)
+    while key not in _drawn:
+        with tempfile.TemporaryDirectory() as tmp:
+            open(f'{tmp}/t.html', 'w').write(
+                f'<html dir=rtl lang={lang}><meta charset=utf-8><body style="margin:40px;font:{weight} {size}px/{gap} -apple-system;'
+                f'color:rgb{INK};text-align:{align};white-space:pre">{text}')
+            subprocess.run([CHROME, '--headless', '--disable-gpu', '--hide-scrollbars', '--default-background-color=00000000',
+                            f'--user-data-dir={tmp}/p', '--window-size=2400,900', f'--screenshot={tmp}/t.png', f'file://{tmp}/t.html'],
+                           check=True, stderr=subprocess.DEVNULL, timeout=60)
+            im = Image.open(f'{tmp}/t.png').convert('RGBA')
+        im = im.crop(im.getbbox())
+        if im.width > max_w:
+            size = min(size - 2, int(size * max_w / im.width))
+            continue
+        _drawn[key] = im
+    return _drawn[key]
+
+
 def rounded(im, r):
     im = im.convert('RGBA')
     mask = Image.new('L', (im.width * 2, im.height * 2), 0)
@@ -63,11 +91,12 @@ def card_edges(im, x, y):
     return top, bottom
 
 
-def food_row(im):
+def food_row(im, rtl=False):
     """Top of the Food row. Rows sort by amount and the sample amounts vary, so
     look for its pink icon."""
     pink = lambda p: abs(p[0] - 255) < 14 and abs(p[1] - 107) < 22 and abs(p[2] - 138) < 26
-    icon = next(y for y in range(1000, im.height) if any(pink(im.getpixel((x, y))) for x in range(40, 120)))
+    side = range(1200, 1280) if rtl else range(40, 120)
+    icon = next(y for y in range(1000, im.height) if any(pink(im.getpixel((x, y))) for x in side))
     return icon - 58  # row padding above the icon
 
 
@@ -90,6 +119,11 @@ class Picture:
         return ImageFont.truetype(face[0], size, index=face[1])
 
     def text(self, face, text, y, size):
+        if self.lang in RTL:
+            # A two-line headline gets the same block as the other languages'.
+            im = drawn(text, size, 800 if face is self.big else 600, W - 120, self.lang)
+            self.c.alpha_composite(im, ((W - im.width) // 2, y + (max(0, 330 - im.height) // 2 if face is self.big else 0)))
+            return
         f = self.font(face, text, size, W - 120)
         ImageDraw.Draw(self.c).multiline_text((W / 2, y), text, font=f, fill=INK, anchor='ma', align='center', spacing=round(size * .06))
 
@@ -100,9 +134,21 @@ class Picture:
 
     def checks(self, caption, sub):
         d = ImageDraw.Draw(self.c)
-        f = self.font(self.big, caption, 134, W - 244 - 60)
+        rtl = self.lang in RTL
+        f = None if rtl else self.font(self.big, caption, 134, W - 244 - 60)
         y = 130
+        if rtl:
+            size = 134
+            while max(drawn(l, size, 800, 2300, self.lang).width for l in caption.split('\n')) > W - 244 - 60:
+                size -= 6
         for line in caption.split('\n'):
+            if rtl:
+                d.ellipse([W - 208, y + 22, W - 84, y + 146], fill=INK)
+                d.line([(W - 178, y + 88), (W - 156, y + 110), (W - 116, y + 62)], fill=MINT, width=15, joint='curve')
+                im = drawn(line, size, 800, 2300, self.lang)
+                self.c.alpha_composite(im, (W - 244 - im.width, y + 84 - im.height // 2))
+                y += 196
+                continue
             d.ellipse([84, y + 22, 208, y + 146], fill=INK)
             d.line([(116, y + 88), (138, y + 110), (178, y + 62)], fill=MINT, width=15, joint='curve')
             d.text((244, y + 84), line, font=f, fill=INK, anchor='lm')
@@ -168,7 +214,7 @@ def compose(lang, shot, caption, sub, height):
         top, bottom = card_edges(im, 700, 320)
         p.zoom(screen, (48, top, 1272, bottom), 1010)
     elif shot == 'breakdown':
-        top = food_row(im)
+        top = food_row(im, lang in RTL)
         p.zoom(screen, (0, top, 1320, top + 520), 740 + round(top * 1040 / W) - 85)
     elif shot == 'accounts':
         top, bottom = card_edges(im, 300, 470)

@@ -6,7 +6,7 @@ async (page) => {
   const H = {Accept:'application/json','Content-Type':'application/json','X-CSRF-ITC':'[asc-ui]'};
   const B = 'https://appstoreconnect.apple.com/iris/v1/';
   const L = 'http://127.0.0.1:8091/';
-  const map = {'en-US':'en','es-ES':'es','es-MX':'es','pt-BR':'pt','fr-FR':'fr','de-DE':'de','tr':'tr','id':'id','ru':'ru','ja':'ja','ko':'ko','zh-Hans':'zh'};
+  const map = {'en-US':'en','es-ES':'es','es-MX':'es','pt-BR':'pt','fr-FR':'fr','de-DE':'de','tr':'tr','id':'id','ru':'ru','ja':'ja','ko':'ko','zh-Hans':'zh','ar-SA':'ar','ur-PK':'ur'};
   const sets = {APP_IPHONE_67:'appstore-6.9', APP_IPHONE_65:'appstore-6.5', APP_IPHONE_61:'appstore-6.3'};
   const R = async (method, url, opts) => {
     for (let i = 0; i < 3; i++) {
@@ -18,7 +18,7 @@ async (page) => {
   };
   const get = async p => (await R('GET',B+p,{headers:H})).json();
   // The version being prepared.
-  const V = (await get('apps/6780137104/appStoreVersions?limit=5')).data.find(x=>x.attributes.appStoreState==='PREPARE_FOR_SUBMISSION').id;
+  const V = (await get('apps/6780137104/appStoreVersions?limit=5')).data.find(x=>['PREPARE_FOR_SUBMISSION','DEVELOPER_REJECTED'].includes(x.attributes.appStoreState)).id;
   const todo = await (await page.request.get(L+'todo.json')).json();
   const man = await (await page.request.get(L+'out/manifest.json')).json();
   const locs = (await get('appStoreVersions/'+V+'/appStoreVersionLocalizations?limit=50')).data;

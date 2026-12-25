@@ -10,17 +10,19 @@
 # walk the screens. About a minute and a half each. METRO_LOG is Metro's output file. Compose with scripts/store-shots.py.
 set -uo pipefail
 CTL="${1:?usage: capture-shots.sh <ctl dir> <output dir> [lang ...]}"; OUT="${2:?output dir}"; shift 2
-LANGS=("$@"); [ ${#LANGS[@]} -eq 0 ] && LANGS=(en es pt fr de tr id ru kk ja ko zh)
+LANGS=("$@"); [ ${#LANGS[@]} -eq 0 ] && LANGS=(en es pt fr de tr id ru kk ja ko zh ar ur)
 APP=com.moneyflow.generic
 METRO_LOG="${METRO_LOG:?set METRO_LOG to the file Metro writes its output to}"
 
 go() { printf '%s\n' "$1" > "$CTL/route.txt"; sleep "${2:-2.5}"; }
 shot() { xcrun simctl io booted screenshot "$1" >/dev/null 2>&1; }
 locale() { case "$1" in en) echo en-US;; es) echo es-ES;; pt) echo pt-BR;; fr) echo fr-FR;; de) echo de-DE;; tr) echo tr-TR;;
-  id) echo id-ID;; ru) echo ru-RU;; kk) echo kk-KZ;; ja) echo ja-JP;; ko) echo ko-KR;; zh) echo zh-CN;; esac; }
+  id) echo id-ID;; ru) echo ru-RU;; kk) echo kk-KZ;; ja) echo ja-JP;; ko) echo ko-KR;; zh) echo zh-CN;; ar) echo ar-SA;; ur) echo ur-PK;; esac; }
 apple_lang() { case "$1" in pt) echo pt-BR;; zh) echo zh-Hans;; *) echo "$1";; esac; }
 
 xcrun simctl status_bar booted override --time "9:41" --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3 2>/dev/null
+# The settings below are lost if the app is not running to receive them.
+xcrun simctl launch booted $APP >/dev/null; sleep "${BOOT_WAIT:-8}"
 go dismiss 2; go pro:on 2
 # As after closing the two cards by hand. shotClean (dev builds only) hides the profile
 # badge, the subscription suggestions and other companies' names in the sample data.

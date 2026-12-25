@@ -5,8 +5,8 @@
 // (copied from build/store-out/<lang>/play). Change TAG per release: Play shows a known file under its old name.
 // Saves a draft per language; sending for review is a separate step (Next, Save, Publishing overview).
 async (page) => {
-  const map = {zh:'zh-CN',fr:'fr-FR',de:'de-DE',id:'id',ja:'ja-JP',kk:'kk',ko:'ko-KR',pt:'pt-BR',ru:'ru-RU',es:'es-ES',tr:'tr-TR',en:'en-US'};
-  const TAG = 'v15';
+  const map = {zh:'zh-CN',fr:'fr-FR',de:'de-DE',id:'id',ja:'ja-JP',kk:'kk',ko:'ko-KR',pt:'pt-BR',ru:'ru-RU',es:'es-ES',tr:'tr-TR',en:'en-US',ar:'ar',ur:'ur'};
+  const TAG = 'v16';
   const shots = ['home','month','privacy','plan','event','breakdown','accounts','themes'];
   const todo = await (await page.request.get('http://127.0.0.1:8091/play-todo.json')).json();
   const out = {};

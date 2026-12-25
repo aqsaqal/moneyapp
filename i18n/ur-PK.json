@@ -97,7 +97,7 @@
   "plan.audit.stale.body": "سبسکرپشن کی ٹریکنگ بند کریں۔ سابقہ ادائیگیاں تاریخ میں رہیں گی۔",
   "insights.strip.label": "زمرہ رجحانات بمقابلہ گزشتہ ماہ",
   "insights.strip.new": "نیا",
-  "insights.netWorth.title": "خالص قدر",
+  "insights.netWorth.title": "مجموعی مالیت",
   "insights.netWorth.empty": "رجحان دیکھنے کے لیے چند دن ٹریک کریں۔",
   "insights.netWorth.window": "پچھلے {n} دن",
   "insights.title": "بصیرتیں",

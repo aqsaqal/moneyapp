@@ -426,3 +426,15 @@ Playwright MCP works for everything up to the final submit:
 - Read new strings with a second, independent reader before building;
   the fixes have to be inside the bundle. Translate What's New and the
   release notes at the same time, they are not in the build.
+
+## 10. Learned on 1.6 (2026-12)
+
+- Fourteen languages now: Arabic is `ar-SA` in App Store Connect and `ar`
+  on Play; Urdu is `ur-PK` in App Store Connect ("ur" is refused) and
+  `ur` on Play.
+- Withdrawing a version from review leaves it as "Developer Rejected".
+  `asc-texts.js` renames it to the new number and reuses it. When a
+  version never reached the App Store, `whatsNew` has to cover its
+  changes too; Play's `notes` cover only the new release.
+- Pillow does not join Arabic letters here; `store-shots.py` draws the
+  Arabic and Urdu headlines with headless Chrome.
