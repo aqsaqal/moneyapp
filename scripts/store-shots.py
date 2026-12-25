@@ -63,6 +63,14 @@ def card_edges(im, x, y):
     return top, bottom
 
 
+def food_row(im):
+    """Top of the Food row. Rows sort by amount and the sample amounts vary, so
+    look for its pink icon."""
+    pink = lambda p: abs(p[0] - 255) < 14 and abs(p[1] - 107) < 22 and abs(p[2] - 138) < 26
+    icon = next(y for y in range(1000, im.height) if any(pink(im.getpixel((x, y))) for x in range(40, 120)))
+    return icon - 58  # row padding above the icon
+
+
 class Picture:
     def __init__(self, lang, bg, height):
         self.lang, self.H = lang, height
@@ -160,7 +168,8 @@ def compose(lang, shot, caption, sub, height):
         top, bottom = card_edges(im, 700, 320)
         p.zoom(screen, (48, top, 1272, bottom), 1010)
     elif shot == 'breakdown':
-        p.zoom(screen, (0, 1535, 1320, 2055), 1865)
+        top = food_row(im)
+        p.zoom(screen, (0, top, 1320, top + 520), 740 + round(top * 1040 / W) - 85)
     elif shot == 'accounts':
         top, bottom = card_edges(im, 300, 470)
         p.zoom(screen, (48, top, 1272, bottom), 1110)

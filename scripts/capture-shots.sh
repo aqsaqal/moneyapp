@@ -22,7 +22,8 @@ apple_lang() { case "$1" in pt) echo pt-BR;; zh) echo zh-Hans;; *) echo "$1";; e
 
 xcrun simctl status_bar booted override --time "9:41" --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3 2>/dev/null
 go dismiss 2; go pro:on 2
-# As after closing the two cards by hand, and without the profile badge.
+# As after closing the two cards by hand. shotClean (dev builds only) hides the profile
+# badge, the subscription suggestions and other companies' names in the sample data.
 go kv:startGuide=done 1.5; go kv:widgetNudgeDone=1 1.5; go kv:shotClean=1 1.5
 for L in "${LANGS[@]}"; do
   D="$OUT/$L"; mkdir -p "$D"
@@ -46,9 +47,6 @@ for L in "${LANGS[@]}"; do
   done
   [ -n "$ok" ] || { echo "FAILED $L: the app does not answer the controller"; exit 1; }
   sleep 4
-  # The subscription suggestions name other companies; hidden as with their ×.
-  # After the rebuild (the key belongs to the profile), before Plan first opens.
-  go 'kv:planDismissedSuggestions=["det-creative-55","det-chatgpt-20","det-disney-8"]' 1.5
   go "/" 3; shot "$D/home.png"
   go "/plan?segment=bills" 3; shot "$D/plan.png"
   go "/event/demo-ev-trip" 3.5; shot "$D/event.png"; go dismiss 2

@@ -276,9 +276,16 @@ interface TxnTemplate {
 
 const NOTES_FOOD = ['Groceries', 'Lunch', 'Dinner out', 'Takeout', 'Brunch'];
 const NOTES_COFFEE = ['Coffee', 'Latte', 'Espresso', 'Cappuccino'];
-const NOTES_TRANSPORT = ['Gas', 'Uber', 'Bus pass', 'Parking', 'Toll'];
-const NOTES_SHOPPING = ['Amazon', 'Target', 'Walmart', 'Best Buy', 'Apple'];
-const NOTES_ENT = ['Movies', 'Concert', 'Steam', 'Apple TV+', 'Books'];
+// Store captures (dev builds only) must not show other companies' names.
+const BRANDS = ['Uber', 'Amazon', 'Target', 'Walmart', 'Best Buy', 'Apple', 'Steam', 'Apple TV+'];
+const noBrands = (notes: string[]) => () => {
+  if (!(__DEV__ && kv.get('shotClean' as never))) return notes;
+  const own = notes.filter((n) => !BRANDS.includes(n));
+  return own.length > 0 ? own : [''];
+};
+const NOTES_TRANSPORT = noBrands(['Gas', 'Uber', 'Bus pass', 'Parking', 'Toll']);
+const NOTES_SHOPPING = noBrands(['Amazon', 'Target', 'Walmart', 'Best Buy', 'Apple']);
+const NOTES_ENT = noBrands(['Movies', 'Concert', 'Steam', 'Apple TV+', 'Books']);
 const NOTES_HEALTH = ['Pharmacy', 'Dental', 'Vitamins', 'Co-pay'];
 
 function pick<T>(arr: T[]): T { return arr[Math.floor(Math.random() * arr.length)]; }
@@ -328,9 +335,9 @@ function seedTransactions(): void {
         const noteSrc =
           tpl.category === 'food' ? NOTES_FOOD
           : tpl.category === 'coffee' ? NOTES_COFFEE
-          : tpl.category === 'transport' ? NOTES_TRANSPORT
-          : tpl.category === 'shopping' ? NOTES_SHOPPING
-          : tpl.category === 'entertainment' ? NOTES_ENT
+          : tpl.category === 'transport' ? NOTES_TRANSPORT()
+          : tpl.category === 'shopping' ? NOTES_SHOPPING()
+          : tpl.category === 'entertainment' ? NOTES_ENT()
           : tpl.category === 'health' ? NOTES_HEALTH
           : ['Misc'];
         const note = tpl.note ?? pick(noteSrc);

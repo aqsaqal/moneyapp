@@ -369,7 +369,8 @@ function BillsSegment({ month }: { month: Date }) {
 
   // Subscription suggestions and stale hints are about "now"; keep them
   // off other months.
-  const suggestions = kind === 'current' ? audit.detected.filter((c) => !dismissed.includes(c.id)).slice(0, 3) : [];
+  // shotClean: store captures leave them out, they name other companies (dev builds only).
+  const suggestions = kind === 'current' && !(__DEV__ && kv.get('shotClean' as never)) ? audit.detected.filter((c) => !dismissed.includes(c.id)).slice(0, 3) : [];
 
   const openPay = (r: Recurring) =>
     router.push({
