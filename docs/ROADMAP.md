@@ -499,6 +499,21 @@ after the new screens so that they are mirrored only once.
   right-to-left works.
 - Both languages for Amanah as well, when that flavor is next built.
 
+Release work, started on Saken's word on 2026-12-25:
+
+- Version 1.6.0, iOS build 8, Android version code 8. Arabic and Urdu
+  listings with eight pictures each on both stores; notes in all
+  fourteen languages.
+- Play: bundle 8 published to the internal track by Saken; the
+  production release (100%) and the two new listings are in Publishing
+  overview for Saken to submit.
+- App Store: 1.5 was withdrawn from review on Saken's word and never
+  reached the App Store; 1.4 goes straight to 1.6, so What's New covers
+  both. Build 8 uploaded.
+  - Seen working: the Play build, installed fresh on the test emulator:
+    first start in Arabic, making an account, saving a purchase.
+  - Not checked: the store build on an iPhone.
+
 ## Later
 
 - Sync and household sharing, end-to-end encrypted. The subscription anchor;
