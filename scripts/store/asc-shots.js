@@ -6,7 +6,6 @@ async (page) => {
   const H = {Accept:'application/json','Content-Type':'application/json','X-CSRF-ITC':'[asc-ui]'};
   const B = 'https://appstoreconnect.apple.com/iris/v1/';
   const L = 'http://127.0.0.1:8091/';
-  const V = '0c41c1a3-8c1a-4339-ad4e-78e2ff9f5eec';
   const map = {'en-US':'en','es-ES':'es','es-MX':'es','pt-BR':'pt','fr-FR':'fr','de-DE':'de','tr':'tr','id':'id','ru':'ru','ja':'ja','ko':'ko','zh-Hans':'zh'};
   const sets = {APP_IPHONE_67:'appstore-6.9', APP_IPHONE_65:'appstore-6.5', APP_IPHONE_61:'appstore-6.3'};
   const R = async (method, url, opts) => {
@@ -18,6 +17,8 @@ async (page) => {
     throw new Error('401 after retries');
   };
   const get = async p => (await R('GET',B+p,{headers:H})).json();
+  // The version being prepared.
+  const V = (await get('apps/6780137104/appStoreVersions?limit=5')).data.find(x=>x.attributes.appStoreState==='PREPARE_FOR_SUBMISSION').id;
   const todo = await (await page.request.get(L+'todo.json')).json();
   const man = await (await page.request.get(L+'out/manifest.json')).json();
   const locs = (await get('appStoreVersions/'+V+'/appStoreVersionLocalizations?limit=50')).data;
@@ -42,8 +43,11 @@ async (page) => {
         const shot = (await r.json()).data;
         for (const op of shot.attributes.uploadOperations) {
           const h = {}; for (const x of op.requestHeaders) h[x.name] = x.value;
-          const u = await page.request.fetch(op.url,{method:op.method,headers:h,data:body.subarray(op.offset,op.offset+op.length)});
-          if (u.status()>=300) errs.push(f.file+' put '+u.status());
+          let st = 0;
+          for (let i = 0; i < 3 && !(st>=200 && st<300); i++) {
+            try { st = (await page.request.fetch(op.url,{method:op.method,headers:h,timeout:120000,data:body.subarray(op.offset,op.offset+op.length)})).status(); } catch (e) { st = -1; }
+          }
+          if (!(st>=200 && st<300)) errs.push(f.file+' put '+st);
         }
         const c = await R('PATCH',B+'appScreenshots/'+shot.id,{headers:H,data:{data:{type:'appScreenshots',id:shot.id,attributes:{uploaded:true,sourceFileChecksum:f.md5}}}});
         if (c.status()>=300) errs.push(f.file+' commit '+c.status()+' '+(await c.text()).slice(0,200));
