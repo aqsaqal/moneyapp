@@ -11,7 +11,7 @@ The app is already translated: `/Users/admin/dev/projects/moneyapp/i18n/<file>.j
 ## Hard limits (count characters, the check script enforces them)
 - `name` ≤ 30. Must start with "Flow: " then a short descriptor in the language (like "Money Tracker").
 - `subtitle` ≤ 30.
-- `short` ≤ 80.
+- `short` ≤ 80. No "no ads" or "free": Play counts them as price or promotion words and may not promote the app.
 - `keywords` ≤ 100 characters total, comma separated, no space after commas, search terms a native speaker would type; do not repeat words from the name.
 - `full` ≤ 4000. Keep the structure: section headings in capitals (where the script has capitals), "• " bullets, the three link lines at the end unchanged.
 - `whatsNew` ≤ 4000, same structure.
