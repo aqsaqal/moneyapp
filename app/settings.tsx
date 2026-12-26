@@ -297,7 +297,7 @@ function CurrencyRow() {
           const prev = currency;
           changeMainCurrency(c);
           setCurrency(c);
-          if (prev !== c) maybeOfferBudgetConversion(prev, c);
+          if (prev !== c) maybeOfferBudgetConversion(prev, c, t);
         }}
         onClose={() => setOpen(false)}
       />
@@ -380,7 +380,7 @@ function FxRow() {
 
 /** Switching the default currency must not rewrite per-budget
  *  currencies (locked at creation). Offer a one-shot conversion. */
-function maybeOfferBudgetConversion(prev: string, next: string) {
+function maybeOfferBudgetConversion(prev: string, next: string, t: ReturnType<typeof useT>) {
   if (prev === next) return;
   const raw = getRawDB();
   type Row = { id: string; monthly_budget: number; budget_currency: string | null };
@@ -396,12 +396,12 @@ function maybeOfferBudgetConversion(prev: string, next: string) {
   const inPrev = rows.filter((r) => (r.budget_currency ?? prev) === prev);
   if (inPrev.length === 0) return;
   Alert.alert(
-    'Convert budgets?',
-    `You have ${inPrev.length} budget${inPrev.length === 1 ? '' : 's'} in ${prev}. Keep them as-is, or convert all to ${next} at today's rate?`,
+    t('me.currency.budgets.title'),
+    t('me.currency.budgets.body', { n: inPrev.length, prev, next }),
     [
-      { text: `Keep in ${prev}`, style: 'cancel' },
+      { text: t('me.currency.budgets.keep', { prev }), style: 'cancel' },
       {
-        text: `Convert to ${next}`,
+        text: t('me.currency.budgets.convert', { next }),
         onPress: () => {
           for (const r of inPrev) {
             const converted = convert(r.monthly_budget, prev, next);
