@@ -65,7 +65,7 @@ import { exportData, importData } from '@/utils/dataExport';
 import { exportMonthlyPdf, exportYearlyPdf } from '@/utils/pdfReport';
 import { monthKey as monthKeyOf, formatMonthYear } from '@/utils/format';
 import { useFxRates } from '@/hooks/useFxRates';
-import { useCategoriesWithMeta, useTags, setCategoryMeta, useRecurring, bumpVersion, changeMainCurrency } from '@/hooks/useAppData';
+import { useCategoriesWithMeta, useTags, setCategoryMeta, useRecurring, bumpVersion, changeMainCurrency, useVersion } from '@/hooks/useAppData';
 import { DEFAULT_LEAD_DAYS } from '@/utils/notifications';
 import { convert } from '@/utils/fx';
 import { getRawDB } from '@/utils/db/client';
@@ -204,6 +204,7 @@ function ProfileCard() {
   const haptics = useHaptics();
   const active = useActiveProfile();
   const profiles = useProfiles();
+  useVersion(); // the currency below can change while this is open
   const [sheet, setSheet] = useState<ProfileSheetMode>({ kind: 'closed' });
   const currency = (kv.get('currency') ?? 'USD') as CurrencyCode;
   const locale = kv.get('locale') ?? 'en-US';

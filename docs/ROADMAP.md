@@ -550,11 +550,20 @@ above 1.6).
     in Russian, English, and with a format chosen; Home in Urdu in dollars.
   - Seen working on the S26 (Flow Demo): the closed and the opened Safe to
     spend card in dollars and tenge; Activity and Accounts in tenge.
-- Found while testing, open (older than 1.6): changing the main currency
-  leaves some amounts unconverted, because "no currency" means "whatever
-  the main currency is now". Bills left stayed 2,399.97 going from dollars
-  to tenge, so Safe to spend was far too high; the net worth history
-  keeps its old figures too.
+- Changing the main currency keeps what everything is worth. "No currency"
+  used to mean "the main currency of the moment", so a 2,400 dollar bill
+  became 2,400 tenge; now the old currency is written onto accounts, bills,
+  income, goals, debts, event and category budgets first, and the net worth
+  history is converted at today's rate (`utils/db/currencyChange.ts`). An
+  empty, unused account follows the new currency.
+  - Seen working on the S26 (Flow Demo), dollars to tenge and back: Home,
+    Accounts, and in Plan bills, income, budgets, goals, debts, events. All
+    totals at one rate; the way back gives the same cents.
+  - Someone who changed currency in an older version keeps the wrong
+    amounts: which ones were meant cannot be told afterwards.
+- The Open Plan link in the opened Safe to spend card is gone; Plan is in
+  the bottom bar.
+- Still English in every language: the "Convert budgets?" question.
 - Release work, last, when Saken says so.
 
 ## Later

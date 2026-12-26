@@ -74,7 +74,7 @@ onProfileChange(() => {
   try { snapshotTodayIfMissing(); } catch { /* swallow */ }
   bump();
 });
-function useVersion(): number {
+export function useVersion(): number {
   const [, setV] = useState(0);
   useEffect(() => {
     const l = () => setV((x) => x + 1);
