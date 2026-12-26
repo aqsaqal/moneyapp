@@ -762,7 +762,7 @@ const styles = StyleSheet.create({
     backgroundColor: theme.bg3,
     overflow: 'hidden',
   },
-  acctType: { color: theme.text3, fontSize: sizes.xs, textTransform: 'capitalize' },
+  acctType: { color: theme.text3, fontSize: sizes.xs },
   balCol: { alignItems: 'flex-end', maxWidth: '45%' },
   acctBal: { fontSize: sizes.lg, fontFamily: font.display, fontWeight: '700' },
   balApprox: { color: theme.text3, fontSize: sizes.xs, marginTop: 1 },

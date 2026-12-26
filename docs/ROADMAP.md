@@ -5,9 +5,9 @@ Last updated 2026-12-26.
 
 ## Status — 1.6.1
 
-- Flow 1.6.1 (iOS build 10, Android version code 9) is on its way to both
+- Flow 1.6.1 (iOS build 11, Android version code 9) is on its way to both
   stores (2026-12-26): in review for production on Google Play, live on
-  Play's internal track; the iOS build is uploaded.
+  Play's internal track. iOS build 10 was uploaded but not submitted.
 - Flow 1.6 (Android version code 8) is live on Google Play. On the App
   Store it was never released: on 2026-12-26 App Store Connect showed it
   waiting for review, and Saken withdrew it for 1.6.1. The App Store goes
@@ -570,9 +570,10 @@ above 1.6).
 - Seen working on the iOS simulator (iPhone 17 Pro Max, development build),
   2026-12-26: dollars to tenge and back through Settings; Home, Accounts,
   Plan bills, income, goals, debts and events; budgets in tenge.
-- Open, small: on iOS an account in another currency says "Usd" under its
-  name instead of "USD".
-- Release work, started 2026-12-26: version 1.6.1, iOS build 10, Android
+- An account in another currency says "USD" under its name on iOS too, not
+  "Usd". Seen working on the iOS simulator; in iOS build 11 only, Android
+  always showed it right.
+- Release work, started 2026-12-26: version 1.6.1, iOS build 11, Android
   version code 9; notes in 14 languages (machine translated). Demo switches
   checked off in both store builds. Not checked: the store builds
   themselves on a phone.
