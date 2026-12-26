@@ -5,9 +5,10 @@ Last updated 2026-12-26.
 
 ## Status — 1.6.1
 
-- Flow 1.6.1 (iOS build 11, Android version code 9) was submitted to both
-  stores on 2026-12-26. Both consoles showed it in review that evening;
-  it goes live by itself on approval. It is live on Play's internal track.
+- Flow 1.6.1 (iOS build 12, Android version code 10): new builds on
+  2026-12-26. The first submission (iOS 11, Android 9) was withdrawn from
+  both reviews the same evening so the "Convert budgets?" question could
+  ship translated. Version code 9 is live on Play's internal track.
 - Flow 1.6 (Android version code 8) is live on Google Play. On the App
   Store it was never released: on 2026-12-26 App Store Connect showed it
   waiting for review, and Saken withdrew it for 1.6.1. The App Store goes
@@ -534,7 +535,7 @@ Release work, started on Saken's word on 2026-12-25:
   - Not checked: build 9 itself on an iPhone; the Quick add and Lock Screen
     widgets in Arabic on iOS.
 
-## In review — 1.6.1 (submitted 2026-12-26)
+## Next build — 1.6.1
 
 Asked for by Saken on 2026-12-26 (as "1.5.1"; the stores need a number
 above 1.6).
@@ -566,15 +567,19 @@ above 1.6).
     amounts: which ones were meant cannot be told afterwards.
 - The Open Plan link in the opened Safe to spend card is gone; Plan is in
   the bottom bar.
-- Still English in every language: the "Convert budgets?" question.
+- The "Convert budgets?" question on a currency change speaks the app's
+  language, all 50 (machine translated).
+  - Seen working on the iOS simulator in Russian, German, Urdu and English;
+    both answers, and converting to tenge and back gives the same budgets.
+  - Still English: rare error messages and some screen reader labels.
 - Seen working on the iOS simulator (iPhone 17 Pro Max, development build),
   2026-12-26: dollars to tenge and back through Settings; Home, Accounts,
   Plan bills, income, goals, debts and events; budgets in tenge.
 - An account in another currency says "USD" under its name on iOS too, not
   "Usd". Seen working on the iOS simulator; in iOS build 11 only, Android
   always showed it right.
-- Release work, started 2026-12-26: version 1.6.1, iOS build 11, Android
-  version code 9; notes in 14 languages (machine translated). Demo switches
+- Release work, started 2026-12-26: version 1.6.1, iOS build 12, Android
+  version code 10; notes in 14 languages (machine translated). Demo switches
   checked off in both store builds. Not checked: the store builds
   themselves on a phone.
 
