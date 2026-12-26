@@ -20,7 +20,7 @@ import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { theme, font, sizes, radii, spacing, activeThemeIsLight } from '@/constants/theme';
-import { formatMoneyCompact, type CurrencyCode } from '@/constants/currency';
+import { formatMoney, formatMoneyCompact, type CurrencyCode } from '@/constants/currency';
 import { DailyBars } from '@/components/DailyBars';
 import { useT } from '@/hooks/useT';
 import { dirIcon, sgn, tracking } from '@/utils/direction';
@@ -63,14 +63,16 @@ export function SafeToSpendCard({
   else if (forecast != null && forecast < ABS_WARN && forecast < disposable * REL_WARN) tone = 'warn';
   const toneColor = tone === 'bad' ? theme.expense : tone === 'warn' ? '#EAB308' : theme.accent;
 
+  // Short in the closed card, exact in the breakdown. What is left to spend
+  // is rounded down.
   const verdict =
     disposable < 0
       ? t('hero.verdict.negative', { amount: formatMoneyCompact(Math.abs(disposable), currency) })
       : tone === 'bad'
         ? t('hero.verdict.overshoot', { amount: formatMoneyCompact(Math.abs(forecast ?? 0), currency) })
         : tone === 'warn'
-          ? t('hero.verdict.close', { amount: formatMoneyCompact(forecast ?? 0, currency) })
-          : t('hero.verdict.onTrack', { amount: formatMoneyCompact(disposable, currency) });
+          ? t('hero.verdict.close', { amount: formatMoneyCompact(forecast ?? 0, currency, true) })
+          : t('hero.verdict.onTrack', { amount: formatMoneyCompact(disposable, currency, true) });
 
   const progress = Math.min(1, Math.max(0, daysElapsed / Math.max(1, daysInMonth)));
 
@@ -80,12 +82,12 @@ export function SafeToSpendCard({
       style={styles.card}
       accessibilityRole="button"
       accessibilityState={{ expanded: open }}
-      accessibilityLabel={`${t('hero.safeToSpend')} ${formatMoneyCompact(perDay, currency)} ${t('hero.aDay')}. ${verdict}`}
+      accessibilityLabel={`${t('hero.safeToSpend')} ${formatMoney(perDay, currency)} ${t('hero.aDay')}. ${verdict}`}
     >
       <Text style={styles.label}>{t('hero.safeToSpend')}</Text>
       <View style={styles.amountRow}>
         <Text style={styles.amount} adjustsFontSizeToFit numberOfLines={1}>
-          {formatMoneyCompact(perDay, currency)}
+          {formatMoneyCompact(perDay, currency, true)}
         </Text>
         <Text style={styles.aDay}>{t('hero.aDay')}</Text>
       </View>
@@ -108,12 +110,12 @@ export function SafeToSpendCard({
 
       {open && (
         <View style={styles.breakdown}>
-          <Row label={t('hero.leftThisMonth')} value={formatMoneyCompact(disposable, currency)} color={disposable < 0 ? theme.expense : theme.text1} />
+          <Row label={t('hero.leftThisMonth')} value={formatMoney(disposable, currency)} color={disposable < 0 ? theme.expense : theme.text1} />
           {forecast != null && (
-            <Row label={t('hero.projected')} value={`${forecast < 0 ? sgn('−') : ''}${formatMoneyCompact(Math.abs(forecast), currency)}`} color={toneColor} />
+            <Row label={t('hero.projected')} value={`${forecast < 0 ? sgn('−') : ''}${formatMoney(Math.abs(forecast), currency)}`} color={toneColor} />
           )}
-          <Row label={t('forecast.avgPerDay')} value={formatMoneyCompact(avgDailyVariable, currency)} />
-          <Row label={t('forecast.remainingBills')} value={formatMoneyCompact(remainingBills, currency)} />
+          <Row label={t('forecast.avgPerDay')} value={formatMoney(avgDailyVariable, currency)} />
+          <Row label={t('forecast.remainingBills')} value={formatMoney(remainingBills, currency)} />
           <Text style={styles.hint}>{t('forecast.basedOn', { days: daysLeft })}</Text>
           <View style={styles.bars}><DailyBars /></View>
           {onOpenPlan && (

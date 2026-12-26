@@ -544,6 +544,8 @@ above 1.6).
 - Safe to spend on Home and the month summary on Home and Activity: no
   decimals from 100, thousands from 10 000 (63.6k), whole thousands from
   100 000 (634k, 1234k).
+  Safe to spend is rounded down, never up. Opening its card shows exact
+  amounts in the breakdown.
   - Seen working on the iOS simulator in tenge: Home, Activity and Accounts
     in Russian, English, and with a format chosen; Home in Urdu in dollars.
 - Release work, last, when Saken says so.

@@ -82,18 +82,32 @@ export function evalAmount(raw: string): number {
   return typeof result === 'number' && Number.isFinite(result) ? result : NaN;
 }
 
+/** Cut to a number of decimals, never up. */
+function floorTo(n: number, decimals: number): number {
+  const f = 10 ** decimals;
+  // Rounded first: 0.29 * 100 is 28.999999999999996.
+  return Math.floor(roundTo(n * f, 6)) / f;
+}
+
 /** How a summary card shows an amount, so that large ones stay readable:
  *  below 100 with decimals, from 100 without, from 10 000 in thousands
- *  (63.6k), from 100 000 in whole thousands (634k, 1234k). */
-export function compactAmount(amount: number, decimals: number): { value: number; digits: number; thousands: boolean } {
+ *  (63.6k), from 100 000 in whole thousands (634k, 1234k). `down` is for
+ *  money one can still spend: it must not promise more than there is. */
+export function compactAmount(
+  amount: number,
+  decimals: number,
+  down = false,
+): { value: number; digits: number; thousands: boolean } {
+  const to = down ? floorTo : roundTo;
   const abs = Math.abs(amount);
   // Rounded before choosing: 99.996 is 100 and 9 999.7 is 10k.
-  if (roundTo(abs, decimals) < 100) return { value: abs, digits: decimals, thousands: false };
-  if (roundTo(abs, 0) < 10_000) return { value: abs, digits: 0, thousands: false };
-  const k = abs / 1000;
-  const tenths = roundTo(k, 1);
+  const exact = to(abs, decimals);
+  if (exact < 100) return { value: exact, digits: decimals, thousands: false };
+  const whole = to(abs, 0);
+  if (whole < 10_000) return { value: whole, digits: 0, thousands: false };
+  const tenths = to(abs / 1000, 1);
   if (tenths < 100) return { value: tenths, digits: Number.isInteger(tenths) ? 0 : 1, thousands: true };
-  return { value: roundTo(k, 0), digits: 0, thousands: true };
+  return { value: to(abs / 1000, 0), digits: 0, thousands: true };
 }
 
 /** The phone's formatter writes "KZT 240" where it has no sign for the

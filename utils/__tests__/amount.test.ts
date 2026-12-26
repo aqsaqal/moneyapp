@@ -28,8 +28,8 @@ eq(evalAmount('100+'), 100, 'mid-typing');
 eq(evalAmount('5/0'), NaN, 'on the way to 5/0.5');
 eq(evalAmount('5/0.5'), 10, 'divide by a half');
 eq(evalAmount('abc'), NaN, 'not an amount');
-const compact = (n: number, decimals = 2) => {
-  const c = compactAmount(n, decimals);
+const compact = (n: number, decimals = 2, down = false) => {
+  const c = compactAmount(n, decimals, down);
   return c.value.toFixed(c.digits) + (c.thousands ? 'k' : '');
 };
 eq(compact(0), '0.00', 'compact zero');
@@ -44,6 +44,13 @@ eq(compact(-63640), '63.6k', 'the sign is the caller\'s');
 eq(compact(99960), '100k', 'rounds up to 100k');
 eq(compact(634400), '634k', 'whole thousands from 100k');
 eq(compact(1234000), '1234k', 'a million and more');
+eq(compact(63650), '63.7k', 'nearest');
+eq(compact(63650, 2, true), '63.6k', 'down');
+eq(compact(99.996, 2, true), '99.99', 'down stays below 100');
+eq(compact(9999.7, 2, true), '9999', 'down stays below 10k');
+eq(compact(99960, 2, true), '99.9k', 'down stays below 100k');
+eq(compact(1234999, 2, true), '1234k', 'down in whole thousands');
+eq(compact(0.29, 2, true), '0.29', 'down keeps an exact amount');
 eq(signForCode('KZT\u00A0240', 'KZT', '₸'), '₸240', 'sign in front');
 eq(signForCode('240\u00A0KZT', 'KZT', '₸'), '240\u00A0₸', 'sign after');
 eq(signForCode('SAR\u00A0240', 'SAR', 'SR'), 'SR\u00A0240', 'letters keep a gap');

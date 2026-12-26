@@ -526,10 +526,11 @@ export function formatMoneyShort(amount: number, code: CurrencyCode = 'USD', loc
 }
 
 /** For the summary cards on Home and Activity: `$45.30`, `$1,267`, `$63.6k`,
- *  `$1234k` (see compactAmount). The sign is the caller's, as in formatMoney. */
-export function formatMoneyCompact(amount: number, code: CurrencyCode = 'USD', locale?: string): string {
-  const { value, digits, thousands } = compactAmount(amount, CURRENCIES[code].decimalDigits);
+ *  `$1234k` (see compactAmount). The sign is the caller's, as in formatMoney.
+ *  `down` never rounds up. */
+export function formatMoneyCompact(amount: number, code: CurrencyCode = 'USD', down = false): string {
+  const { value, digits, thousands } = compactAmount(amount, CURRENCIES[code].decimalDigits, down);
   // Thousands are not grouped: 1234k, not 1,234k.
-  const plain = thousands && value >= 1000 ? String(value) : formatNumber(value, code, locale, digits);
-  return withSymbol(thousands ? `${plain}k` : plain, code, locale);
+  const plain = thousands && value >= 1000 ? String(value) : formatNumber(value, code, undefined, digits);
+  return withSymbol(thousands ? `${plain}k` : plain, code);
 }
