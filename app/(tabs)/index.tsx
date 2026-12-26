@@ -248,7 +248,6 @@ export default function Home() {
             avgDailyVariable={forecastBundle?.avgDailyVariable ?? 0}
             remainingBills={forecastBundle?.remainingBills ?? fixedExp}
             currency={currency}
-            onOpenPlan={() => router.push('/(tabs)/plan' as never)}
           />
         )}
 

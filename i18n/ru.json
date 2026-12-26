@@ -646,7 +646,6 @@
   "hero.verdict.negative": "{amount} перерасход в этом месяце",
   "hero.leftThisMonth": "Осталось в этом месяце",
   "hero.projected": "Прогноз на конец месяца",
-  "hero.openPlan": "Открыть План",
   "home.dayOf": "день {d} из {n}",
   "home.today": "Сегодня",
   "home.yesterday": "Вчера",

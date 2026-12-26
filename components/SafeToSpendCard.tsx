@@ -9,7 +9,7 @@
 //   [━━━━━━━━━●──────]  Day 20 of 31 · 12 days left
 //   ● On track · ₸804k left after bills      ← ONE verdict, one color
 //   ▸ Breakdown (tap)  projected · avg daily · remaining bills · left,
-//                      then this month's daily bars and Open Plan
+//                      then this month's daily bars
 //
 // Tone comes from the forecast (projected end-of-month disposable):
 //   < 0                         → red   "Overshooting by X at this pace"
@@ -23,7 +23,7 @@ import { theme, font, sizes, radii, spacing, activeThemeIsLight } from '@/consta
 import { formatMoney, formatMoneyCompact, type CurrencyCode } from '@/constants/currency';
 import { DailyBars } from '@/components/DailyBars';
 import { useT } from '@/hooks/useT';
-import { dirIcon, sgn, tracking } from '@/utils/direction';
+import { sgn, tracking } from '@/utils/direction';
 
 export interface SafeToSpendCardProps {
   /** Income − unpaid bills − spent so far (display currency). */
@@ -36,7 +36,6 @@ export interface SafeToSpendCardProps {
   avgDailyVariable: number;
   remainingBills: number;
   currency: CurrencyCode;
-  onOpenPlan?: () => void;
 }
 
 export function SafeToSpendCard({
@@ -48,7 +47,6 @@ export function SafeToSpendCard({
   avgDailyVariable,
   remainingBills,
   currency,
-  onOpenPlan,
 }: SafeToSpendCardProps) {
   const t = useT();
   const [open, setOpen] = useState(false);
@@ -118,20 +116,6 @@ export function SafeToSpendCard({
           <Row label={t('forecast.remainingBills')} value={formatMoney(remainingBills, currency)} />
           <Text style={styles.hint}>{t('forecast.basedOn', { days: daysLeft })}</Text>
           <View style={styles.bars}><DailyBars /></View>
-          {onOpenPlan && (
-            <Pressable
-              onPress={onOpenPlan}
-              style={styles.planLink}
-              accessibilityRole="link"
-              accessibilityLabel={t('hero.openPlan')}
-              hitSlop={6}
-            >
-              <Text style={styles.planLinkText}>{t('hero.openPlan')}</Text>
-              {/* The glyph sits a touch high against the text's font metrics
-                  on both platforms; nudge it onto the baseline. */}
-              <MaterialCommunityIcons name={dirIcon('chevron-right')} size={16} color={theme.accent} style={{ marginTop: 2 }} />
-            </Pressable>
-          )}
         </View>
       )}
     </Pressable>
@@ -206,6 +190,4 @@ const styles = StyleSheet.create({
   rowValue: { fontSize: sizes.sm, fontFamily: font.bodySemi },
   hint: { color: theme.text3, fontSize: sizes.xs, lineHeight: 16, marginTop: 2 },
   bars: { marginVertical: spacing.xs },
-  planLink: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', marginTop: 2 },
-  planLinkText: { color: theme.accent, fontSize: sizes.sm, fontFamily: font.bodySemi },
 });

@@ -647,7 +647,6 @@
   "hero.verdict.negative": "本月已超支 {amount}",
   "hero.leftThisMonth": "本月剩余",
   "hero.projected": "月末预估",
-  "hero.openPlan": "打开计划",
   "home.dayOf": "第 {d} 天，共 {n} 天",
   "home.today": "今天",
   "home.yesterday": "昨天",

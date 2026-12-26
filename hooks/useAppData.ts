@@ -34,6 +34,7 @@ import {
 import { monthKey } from '@/utils/format';
 import { seedIfEmpty } from '@/utils/db/seed';
 import { onProfileChange } from '@/utils/profiles';
+import { rewriteForCurrencyChange } from '@/utils/db/currencyChange';
 import { snapshotTodayIfMissing, refreshTodaySnapshot, backfillNetWorthHistory } from '@/utils/netWorthSnapshot';
 import { ensureDemoProfile } from '@/utils/db/demoSeed';
 import { FX_TTL_MS, convert as fxConvert, convertAt as fxConvertAt, oldestFetchedAt, refreshRates } from '@/utils/fx';
@@ -1253,6 +1254,20 @@ export function backfillAmountMain(opts: { force?: boolean; accountId?: string; 
   if (!opts.accountId) kv.setBool('amountMainBackfilled_v1', true);
   if (rows.length > 0) bump();
   return rows.length;
+}
+
+/** Switch the main currency, keeping what every stored amount is worth. */
+export function changeMainCurrency(next: string): void {
+  const prev = kv.get('currency') ?? 'USD';
+  if (prev === next) return;
+  const raw = getRawDB();
+  const rate = fxConvert(1, prev, next);
+  raw.withTransactionSync(() => rewriteForCurrencyChange(raw, prev, rate));
+  kv.set('currency', next);
+  // Every stored main-currency amount is in the old unit.
+  backfillAmountMain({ force: true });
+  try { refreshTodaySnapshot(); } catch { /* snapshot is best-effort */ }
+  bump();
 }
 
 /** Loans must be ≤ 0 and receivables ≥ 0 in storage. Fixes rows written

@@ -647,7 +647,6 @@
   "hero.verdict.negative": "이번 달 {amount} 초과",
   "hero.leftThisMonth": "이번 달 남음",
   "hero.projected": "월말 예측",
-  "hero.openPlan": "계획 열기",
   "home.dayOf": "{n}일 중 {d}일째",
   "home.today": "오늘",
   "home.yesterday": "어제",

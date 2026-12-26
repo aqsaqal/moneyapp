@@ -65,7 +65,7 @@ import { exportData, importData } from '@/utils/dataExport';
 import { exportMonthlyPdf, exportYearlyPdf } from '@/utils/pdfReport';
 import { monthKey as monthKeyOf, formatMonthYear } from '@/utils/format';
 import { useFxRates } from '@/hooks/useFxRates';
-import { useCategoriesWithMeta, useTags, setCategoryMeta, useRecurring, bumpVersion, backfillAmountMain } from '@/hooks/useAppData';
+import { useCategoriesWithMeta, useTags, setCategoryMeta, useRecurring, bumpVersion, changeMainCurrency } from '@/hooks/useAppData';
 import { DEFAULT_LEAD_DAYS } from '@/utils/notifications';
 import { convert } from '@/utils/fx';
 import { getRawDB } from '@/utils/db/client';
@@ -294,11 +294,8 @@ function CurrencyRow() {
         selected={currency}
         onPick={(c) => {
           const prev = currency;
-          kv.set('currency', c);
+          changeMainCurrency(c);
           setCurrency(c);
-          // Every stored main-currency amount is in the old unit.
-          if (prev !== c) backfillAmountMain({ force: true });
-          bumpVersion();
           if (prev !== c) maybeOfferBudgetConversion(prev, c);
         }}
         onClose={() => setOpen(false)}
