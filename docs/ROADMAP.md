@@ -5,10 +5,12 @@ Last updated 2026-12-26.
 
 ## Status — 1.6.1
 
-- Flow 1.6.1 (iOS build 12, Android version code 10): new builds on
-  2026-12-26. The first submission (iOS 11, Android 9) was withdrawn from
-  both reviews the same evening so the "Convert budgets?" question could
-  ship translated. Version code 9 is live on Play's internal track.
+- Flow 1.6.1 (iOS build 12, Android version code 10) was submitted to both
+  stores on 2026-12-26: waiting for review at Apple, Google's quick checks
+  running before its review. It goes live by itself on approval. It is live
+  on Play's internal track. A first submission (iOS 11, Android 9) was
+  withdrawn the same evening to ship the "Convert budgets?" question
+  translated; neither build reached users in production.
 - Flow 1.6 (Android version code 8) is live on Google Play. On the App
   Store it was never released: on 2026-12-26 App Store Connect showed it
   waiting for review, and Saken withdrew it for 1.6.1. The App Store goes
@@ -535,7 +537,7 @@ Release work, started on Saken's word on 2026-12-25:
   - Not checked: build 9 itself on an iPhone; the Quick add and Lock Screen
     widgets in Arabic on iOS.
 
-## Next build — 1.6.1
+## In review — 1.6.1 (submitted 2026-12-26)
 
 Asked for by Saken on 2026-12-26 (as "1.5.1"; the stores need a number
 above 1.6).
