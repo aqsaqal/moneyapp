@@ -3,12 +3,15 @@
 Living document. Dates are when a decision was made, not promises.
 Last updated 2026-12-26.
 
-## Status — 1.6.0
+## Status — 1.6.1
 
-- Flow 1.6 (iOS build 9, Android version code 8) is approved on both
-  stores and live on Google Play, as reported by Saken (2026-12-26). The
-  live listings were not opened to confirm. On the App Store it follows 1.4 directly; 1.5 was never
-  released there. Details at the end of the 1.6 section.
+- Flow 1.6.1 (iOS build 10, Android version code 9) is on its way to both
+  stores (2026-12-26): in review for production on Google Play, live on
+  Play's internal track; the iOS build is uploaded.
+- Flow 1.6 (Android version code 8) is live on Google Play. On the App
+  Store it was never released: on 2026-12-26 App Store Connect showed it
+  waiting for review, and Saken withdrew it for 1.6.1. The App Store goes
+  from 1.4 straight to 1.6.1; What's New there covers 1.5, 1.6 and 1.6.1.
 - Flow 1.4 (iOS build 6, Android version code 6) went live on both stores,
   as reported by Saken on 2026-12-10. The live builds were not opened to
   confirm, at their request.
@@ -564,7 +567,15 @@ above 1.6).
 - The Open Plan link in the opened Safe to spend card is gone; Plan is in
   the bottom bar.
 - Still English in every language: the "Convert budgets?" question.
-- Release work, last, when Saken says so.
+- Seen working on the iOS simulator (iPhone 17 Pro Max, development build),
+  2026-12-26: dollars to tenge and back through Settings; Home, Accounts,
+  Plan bills, income, goals, debts and events; budgets in tenge.
+- Open, small: on iOS an account in another currency says "Usd" under its
+  name instead of "USD".
+- Release work, started 2026-12-26: version 1.6.1, iOS build 10, Android
+  version code 9; notes in 14 languages (machine translated). Demo switches
+  checked off in both store builds. Not checked: the store builds
+  themselves on a phone.
 
 ## Later
 
