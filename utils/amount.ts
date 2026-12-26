@@ -81,3 +81,27 @@ export function evalAmount(raw: string): number {
   // 5/0 on the way to typing 5/0.5 is not an amount.
   return typeof result === 'number' && Number.isFinite(result) ? result : NaN;
 }
+
+/** How a summary card shows an amount, so that large ones stay readable:
+ *  below 100 with decimals, from 100 without, from 10 000 in thousands
+ *  (63.6k), from 100 000 in whole thousands (634k, 1234k). */
+export function compactAmount(amount: number, decimals: number): { value: number; digits: number; thousands: boolean } {
+  const abs = Math.abs(amount);
+  // Rounded before choosing: 99.996 is 100 and 9 999.7 is 10k.
+  if (roundTo(abs, decimals) < 100) return { value: abs, digits: decimals, thousands: false };
+  if (roundTo(abs, 0) < 10_000) return { value: abs, digits: 0, thousands: false };
+  const k = abs / 1000;
+  const tenths = roundTo(k, 1);
+  if (tenths < 100) return { value: tenths, digits: Number.isInteger(tenths) ? 0 : 1, thousands: true };
+  return { value: roundTo(k, 0), digits: 0, thousands: true };
+}
+
+/** The phone's formatter writes "KZT 240" where it has no sign for the
+ *  currency in that language. Put Flow's own sign there: "₸240", "240 ₸". */
+export function signForCode(formatted: string, code: string, symbol: string): string {
+  if (symbol === code || !formatted.includes(code)) return formatted;
+  if (!formatted.startsWith(code)) return formatted.replace(code, () => symbol);
+  // In front, a sign sits against the digits and letters (SR) keep a gap.
+  const gap = /[A-Za-z\u0400-\u04FF\u0600-\u06FF]$/.test(symbol) ? '\u00A0' : '';
+  return symbol + gap + formatted.slice(code.length).trimStart();
+}

@@ -531,6 +531,23 @@ Release work, started on Saken's word on 2026-12-25:
   - Not checked: build 9 itself on an iPhone; the Quick add and Lock Screen
     widgets in Arabic on iOS.
 
+## Next build — 1.6.1
+
+Asked for by Saken on 2026-12-26 (as "1.5.1"; the stores need a number
+above 1.6).
+
+- The currency sign is the same everywhere; with USD it already was. Three
+  causes, all fixed: the headline font had only $ € £ ¥, so ₸ ₽ ₺ ₹ came
+  from another font (now added to it, `scripts/merge-fonts.py`); short
+  amounts always put the sign in front, whatever the language or the chosen
+  format; with no format chosen the iPhone wrote "KZT" for ₸.
+- Safe to spend on Home and the month summary on Home and Activity: no
+  decimals from 100, thousands from 10 000 (63.6k), whole thousands from
+  100 000 (634k, 1234k).
+  - Seen working on the iOS simulator in tenge: Home, Activity and Accounts
+    in Russian, English, and with a format chosen; Home in Urdu in dollars.
+- Release work, last, when Saken says so.
+
 ## Later
 
 - Sync and household sharing, end-to-end encrypted. The subscription anchor;

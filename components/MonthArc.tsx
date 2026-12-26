@@ -11,7 +11,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { theme, font, sizes, spacing } from '@/constants/theme';
 import { useT } from '@/hooks/useT';
-import { formatMoney, formatMoneyShort, type CurrencyCode } from '@/constants/currency';
+import { formatMoney, formatMoneyCompact, type CurrencyCode } from '@/constants/currency';
 import { mirrored, sgn, tracking } from '@/utils/direction';
 
 const R = 104;
@@ -49,7 +49,7 @@ export function MonthArc({
     `${t('analytics.expense')} ${formatMoney(expense, currency)}`,
     `${incomeLabel} ${formatMoney(base, currency)}`,
     ...(left == null ? [] : [`${t('activity.stat.left')} ${leftText}`]),
-    `${t('activity.stat.avgDay')} ${formatMoneyShort(perDay, currency)}`,
+    `${t('activity.stat.avgDay')} ${formatMoney(perDay, currency)}`,
   ].join(', ');
   const filled = Math.min(spent ?? 0, 1) * LENGTH;
 
@@ -74,14 +74,14 @@ export function MonthArc({
             {t('analytics.expense').toUpperCase()}
           </Text>
           <Text style={styles.total} adjustsFontSizeToFit numberOfLines={1} maxFontSizeMultiplier={1.2}>
-            {formatMoney(expense, currency)}
+            {formatMoneyCompact(expense, currency)}
           </Text>
         </View>
       </View>
       <View style={styles.stats}>
         <Stat
           label={incomeLabel}
-          value={formatMoney(base, currency)}
+          value={formatMoneyCompact(base, currency)}
           color={theme.income}
         />
         <View style={styles.divider} />
@@ -91,7 +91,7 @@ export function MonthArc({
           color={color}
         />
         <View style={styles.divider} />
-        <Stat label={t('activity.stat.avgDay')} value={formatMoneyShort(perDay, currency)} color={theme.text1} />
+        <Stat label={t('activity.stat.avgDay')} value={formatMoneyCompact(perDay, currency)} color={theme.text1} />
       </View>
     </View>
   );
@@ -102,7 +102,7 @@ export function MonthCompareLine({ vsPrev, projected, currency }: { vsPrev: numb
   const t = useT();
   const parts = [
     vsPrev != null ? `${vsPrev >= 0 ? sgn('+') : sgn('−')}${Math.abs(Math.round(vsPrev))}% ${t('activity.vsLastMonth')}` : null,
-    projected != null ? t('activity.projectedShort', { amount: formatMoneyShort(projected, currency) }) : null,
+    projected != null ? t('activity.projectedShort', { amount: formatMoneyCompact(projected, currency) }) : null,
   ].filter(Boolean);
   if (parts.length === 0) return null;
   return <Text style={styles.compareLine} numberOfLines={2}>{parts.join(' · ')}</Text>;

@@ -7,7 +7,7 @@
 //   SAFE TO SPEND
 //   ₸67 040  a day                      ← the number you use at a shop
 //   [━━━━━━━━━●──────]  Day 20 of 31 · 12 days left
-//   ● On track · ₸804 000 left after bills      ← ONE verdict, one color
+//   ● On track · ₸804k left after bills      ← ONE verdict, one color
 //   ▸ Breakdown (tap)  projected · avg daily · remaining bills · left,
 //                      then this month's daily bars and Open Plan
 //
@@ -20,7 +20,7 @@ import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { theme, font, sizes, radii, spacing, activeThemeIsLight } from '@/constants/theme';
-import { formatMoney, type CurrencyCode } from '@/constants/currency';
+import { formatMoneyCompact, type CurrencyCode } from '@/constants/currency';
 import { DailyBars } from '@/components/DailyBars';
 import { useT } from '@/hooks/useT';
 import { dirIcon, sgn, tracking } from '@/utils/direction';
@@ -65,12 +65,12 @@ export function SafeToSpendCard({
 
   const verdict =
     disposable < 0
-      ? t('hero.verdict.negative', { amount: formatMoney(Math.abs(disposable), currency) })
+      ? t('hero.verdict.negative', { amount: formatMoneyCompact(Math.abs(disposable), currency) })
       : tone === 'bad'
-        ? t('hero.verdict.overshoot', { amount: formatMoney(Math.abs(forecast ?? 0), currency) })
+        ? t('hero.verdict.overshoot', { amount: formatMoneyCompact(Math.abs(forecast ?? 0), currency) })
         : tone === 'warn'
-          ? t('hero.verdict.close', { amount: formatMoney(forecast ?? 0, currency) })
-          : t('hero.verdict.onTrack', { amount: formatMoney(disposable, currency) });
+          ? t('hero.verdict.close', { amount: formatMoneyCompact(forecast ?? 0, currency) })
+          : t('hero.verdict.onTrack', { amount: formatMoneyCompact(disposable, currency) });
 
   const progress = Math.min(1, Math.max(0, daysElapsed / Math.max(1, daysInMonth)));
 
@@ -80,12 +80,12 @@ export function SafeToSpendCard({
       style={styles.card}
       accessibilityRole="button"
       accessibilityState={{ expanded: open }}
-      accessibilityLabel={`${t('hero.safeToSpend')} ${formatMoney(perDay, currency)} ${t('hero.aDay')}. ${verdict}`}
+      accessibilityLabel={`${t('hero.safeToSpend')} ${formatMoneyCompact(perDay, currency)} ${t('hero.aDay')}. ${verdict}`}
     >
       <Text style={styles.label}>{t('hero.safeToSpend')}</Text>
       <View style={styles.amountRow}>
         <Text style={styles.amount} adjustsFontSizeToFit numberOfLines={1}>
-          {formatMoney(perDay, currency)}
+          {formatMoneyCompact(perDay, currency)}
         </Text>
         <Text style={styles.aDay}>{t('hero.aDay')}</Text>
       </View>
@@ -108,12 +108,12 @@ export function SafeToSpendCard({
 
       {open && (
         <View style={styles.breakdown}>
-          <Row label={t('hero.leftThisMonth')} value={formatMoney(disposable, currency)} color={disposable < 0 ? theme.expense : theme.text1} />
+          <Row label={t('hero.leftThisMonth')} value={formatMoneyCompact(disposable, currency)} color={disposable < 0 ? theme.expense : theme.text1} />
           {forecast != null && (
-            <Row label={t('hero.projected')} value={`${forecast < 0 ? sgn('−') : ''}${formatMoney(Math.abs(forecast), currency)}`} color={toneColor} />
+            <Row label={t('hero.projected')} value={`${forecast < 0 ? sgn('−') : ''}${formatMoneyCompact(Math.abs(forecast), currency)}`} color={toneColor} />
           )}
-          <Row label={t('forecast.avgPerDay')} value={formatMoney(avgDailyVariable, currency)} />
-          <Row label={t('forecast.remainingBills')} value={formatMoney(remainingBills, currency)} />
+          <Row label={t('forecast.avgPerDay')} value={formatMoneyCompact(avgDailyVariable, currency)} />
+          <Row label={t('forecast.remainingBills')} value={formatMoneyCompact(remainingBills, currency)} />
           <Text style={styles.hint}>{t('forecast.basedOn', { days: daysLeft })}</Text>
           <View style={styles.bars}><DailyBars /></View>
           {onOpenPlan && (

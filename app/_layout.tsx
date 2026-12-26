@@ -9,7 +9,6 @@ import * as SplashScreen from 'expo-splash-screen';
 import { I18nManager, View, Text, StyleSheet, Platform, LogBox } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { Outfit_700Bold, Outfit_800ExtraBold } from '@expo-google-fonts/outfit';
 import { PlusJakartaSans_500Medium, PlusJakartaSans_600SemiBold } from '@expo-google-fonts/plus-jakarta-sans';
 import { IS_ISLAMIC } from '@/constants/flavor';
 import { theme, activeThemeIsLight } from '@/constants/theme';
@@ -195,8 +194,9 @@ export default function RootLayout() {
   }, []);
 
   const [fontsLoaded] = useFonts({
-    Outfit_700Bold,
-    Outfit_800ExtraBold,
+    // Outfit with the currency signs it lacks (₸ ₽ ₺ ₹ …), see scripts/merge-fonts.py.
+    Outfit_700Bold: require('../assets/fonts/Outfit_700Bold_Signs.ttf'),
+    Outfit_800ExtraBold: require('../assets/fonts/Outfit_800ExtraBold_Signs.ttf'),
     PlusJakartaSans_500Medium,
     PlusJakartaSans_600SemiBold,
     ...(process.env.APP_FLAVOR === 'islamic'

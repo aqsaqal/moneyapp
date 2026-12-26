@@ -1,7 +1,7 @@
 // Multi-currency formatting — plumbed in Phase 1 per decision #3.
 // Digits are 0-9 in every language (decided 2026-12-09), see utils/intlLocale.
 
-import { roundTo } from '@/utils/amount';
+import { compactAmount, roundTo, signForCode } from '@/utils/amount';
 import { kv } from '@/utils/kv';
 import { RTL, sgn } from '@/utils/direction';
 import { numberLocale } from '@/utils/intlLocale';
@@ -484,13 +484,13 @@ export function formatMoney(amount: number, code: CurrencyCode = 'USD', locale?:
   if (RTL) return `${formatNumber(amount, code, locale, digits)}\u00A0${isolate(c.symbolNative)}${RLM}`;
   const eff = effectiveLocale(locale);
   try {
-    return new Intl.NumberFormat(eff, {
+    return signForCode(new Intl.NumberFormat(eff, {
       style: 'currency',
       currency: code,
       currencyDisplay: 'narrowSymbol',
       minimumFractionDigits: digits,
       maximumFractionDigits: digits,
-    }).format(abs);
+    }).format(abs), code, c.symbol);
   } catch {
     return `${c.symbol}${abs.toFixed(digits)}`;
   }
@@ -506,22 +506,30 @@ export function amountText(amount: number | null | undefined, code: CurrencyCode
   return amount == null ? '' : String(roundMoney(amount, code));
 }
 
+/** Put the currency sign next to an already formatted number, on the same
+ *  side and with the same gap as formatMoney does. */
+function withSymbol(number: string, code: CurrencyCode, locale?: string, sign = ''): string {
+  if (RTL) {
+    const symbol = isolate(CURRENCIES[code].symbolNative);
+    const digits = `\u2066${sign}${number}\u2069`;
+    const preset = getCurrencyFormatPreset(kv.get('currencyFormat'));
+    return preset && preset.position !== 'amount-symbol' ? `${symbol} ${digits}` : `${digits}\u00A0${symbol}${RLM}`;
+  }
+  return sign + formatMoney(1, code, locale, 0).replace('1', () => number);
+}
+
 /** Short formatter for dense displays — v4's fmts(). `$1.5k` style. */
 export function formatMoneyShort(amount: number, code: CurrencyCode = 'USD', locale?: string, sign = ''): string {
   const abs = Math.abs(amount);
-  const c = CURRENCIES[code];
-  const eff = effectiveLocale(locale);
-  const fmt = (n: number, digits: number) => {
-    try {
-      return new Intl.NumberFormat(eff, {
-        minimumFractionDigits: digits,
-        maximumFractionDigits: digits,
-      }).format(n);
-    } catch {
-      return n.toFixed(digits);
-    }
-  };
-  const short = abs >= 1000 ? `${fmt(abs / 1000, 1)}k` : fmt(abs, 0);
-  if (RTL) return `\u2066${sign}${short}\u2069\u00A0${isolate(c.symbolNative)}${RLM}`;
-  return `${sign}${c.symbol}${short}`;
+  const short = abs >= 1000 ? `${formatNumber(abs / 1000, code, locale, 1)}k` : formatNumber(abs, code, locale, 0);
+  return withSymbol(short, code, locale, sign);
+}
+
+/** For the summary cards on Home and Activity: `$45.30`, `$1,267`, `$63.6k`,
+ *  `$1234k` (see compactAmount). The sign is the caller's, as in formatMoney. */
+export function formatMoneyCompact(amount: number, code: CurrencyCode = 'USD', locale?: string): string {
+  const { value, digits, thousands } = compactAmount(amount, CURRENCIES[code].decimalDigits);
+  // Thousands are not grouped: 1234k, not 1,234k.
+  const plain = thousands && value >= 1000 ? String(value) : formatNumber(value, code, locale, digits);
+  return withSymbol(thousands ? `${plain}k` : plain, code, locale);
 }

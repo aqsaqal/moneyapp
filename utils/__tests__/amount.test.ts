@@ -1,4 +1,4 @@
-import { evalAmount, evalExpr, roundTo } from '../amount';
+import { compactAmount, evalAmount, evalExpr, roundTo, signForCode } from '../amount';
 
 function eq(got: unknown, want: unknown, label: string) {
   if (!Object.is(got, want)) throw new Error(`${label}: got ${String(got)}, want ${String(want)}`);
@@ -28,4 +28,25 @@ eq(evalAmount('100+'), 100, 'mid-typing');
 eq(evalAmount('5/0'), NaN, 'on the way to 5/0.5');
 eq(evalAmount('5/0.5'), 10, 'divide by a half');
 eq(evalAmount('abc'), NaN, 'not an amount');
+const compact = (n: number, decimals = 2) => {
+  const c = compactAmount(n, decimals);
+  return c.value.toFixed(c.digits) + (c.thousands ? 'k' : '');
+};
+eq(compact(0), '0.00', 'compact zero');
+eq(compact(45.3), '45.30', 'below 100 keeps decimals');
+eq(compact(45.3, 0), '45', 'yen has none');
+eq(compact(99.996), '100', 'rounds up to 100');
+eq(compact(161.88), '162', 'from 100 without decimals');
+eq(compact(9999.4), '9999', 'just below 10k');
+eq(compact(9999.7), '10k', 'rounds up to 10k');
+eq(compact(63600), '63.6k', 'one decimal below 100k');
+eq(compact(-63640), '63.6k', 'the sign is the caller\'s');
+eq(compact(99960), '100k', 'rounds up to 100k');
+eq(compact(634400), '634k', 'whole thousands from 100k');
+eq(compact(1234000), '1234k', 'a million and more');
+eq(signForCode('KZT\u00A0240', 'KZT', '₸'), '₸240', 'sign in front');
+eq(signForCode('240\u00A0KZT', 'KZT', '₸'), '240\u00A0₸', 'sign after');
+eq(signForCode('SAR\u00A0240', 'SAR', 'SR'), 'SR\u00A0240', 'letters keep a gap');
+eq(signForCode('$240', 'USD', '$'), '$240', 'already a sign');
+eq(signForCode('CHF 240', 'CHF', 'CHF'), 'CHF 240', 'the code is the sign');
 console.log('All amount cases passed.');
