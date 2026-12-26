@@ -1,13 +1,13 @@
 # Flow roadmap
 
 Living document. Dates are when a decision was made, not promises.
-Last updated 2026-12-25.
+Last updated 2026-12-26.
 
 ## Status — 1.6.0
 
 - Flow 1.6 (iOS build 9, Android version code 8) is approved on both
-  stores, as reported by Saken. The live listings were not opened to
-  confirm. On the App Store it follows 1.4 directly; 1.5 was never
+  stores and live on Google Play, as reported by Saken (2026-12-26). The
+  live listings were not opened to confirm. On the App Store it follows 1.4 directly; 1.5 was never
   released there. Details at the end of the 1.6 section.
 - Flow 1.4 (iOS build 6, Android version code 6) went live on both stores,
   as reported by Saken on 2026-12-10. The live builds were not opened to
