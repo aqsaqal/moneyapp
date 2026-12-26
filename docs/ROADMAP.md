@@ -548,6 +548,13 @@ above 1.6).
   amounts in the breakdown.
   - Seen working on the iOS simulator in tenge: Home, Activity and Accounts
     in Russian, English, and with a format chosen; Home in Urdu in dollars.
+  - Seen working on the S26 (Flow Demo): the closed and the opened Safe to
+    spend card in dollars and tenge; Activity and Accounts in tenge.
+- Found while testing, open (older than 1.6): changing the main currency
+  leaves some amounts unconverted, because "no currency" means "whatever
+  the main currency is now". Bills left stayed 2,399.97 going from dollars
+  to tenge, so Safe to spend was far too high; the net worth history
+  keeps its old figures too.
 - Release work, last, when Saken says so.
 
 ## Later
