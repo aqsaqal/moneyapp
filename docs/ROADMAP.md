@@ -595,7 +595,9 @@ Design and pictures: `docs/superpowers/specs/2026-12-27-home-1.6.2-design.md`.
   in `utils/safeToSpend.ts`, tested, and shared by Home and the widget.
 - [x] Widget: one answer, the next or overdue bill, a + button. Android on the
   emulator: small, wide, one row high, tomorrow, January 1, and past the seven
-  days ("Open Flow to update"). iPhone on the simulator: medium with real
+  days ("Open Flow to update"). On the S26 (Flow Demo): 2x2, and full width at
+  one, two and three rows; top categories only from three rows, bigger type
+  below that (Saken, 2026-12-27). iPhone on the simulator: medium with real
   numbers, small and large in the gallery with sample numbers.
 - [x] Hide amounts: an eye button on Home and Accounts. Seen on the S26 on all
   tabs, an account's page and net worth, and after closing the app; on the

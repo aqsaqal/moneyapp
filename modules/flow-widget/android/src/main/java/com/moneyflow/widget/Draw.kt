@@ -165,7 +165,7 @@ object Draw {
     // Arabic and Urdu letters stand taller.
     val tall = if (snap.rtl) 1.5f else 1.25f
     fun lh(sp: Float) = sp * fs * tall
-    class Tier(val pad: Int, val amount: Float, val body: Float, val verdict: Float, val title: Float = 10f)
+    class Tier(val pad: Int, val amount: Float, val body: Float, val verdict: Float, val title: Float = 10f, val side: Int = pad)
     // lines: 0 the amount alone, 1 + average, 2 + days left (small) or the
     // verdict (wide), 3 + the next bill.
     class Plan(val t: Tier, val title: Boolean, val lines: Int, val top: Boolean) {
@@ -179,7 +179,10 @@ object Draw {
     val huge = if (small) Tier(16, 40f, 15f, 15f, 11f) else Tier(18, 44f, 16f, 18f, 11f)
     val big = if (small) Tier(16, 36f, 14f, 14f, 11f) else Tier(18, 38f, 14f, 16f)
     val mid = Tier(14, if (small) 28f else 32f, 13f, 14f)
-    val dense = Tier(10, 24f, 12f, 13f)
+    // One row high: little air above and below, the usual margin at the sides.
+    val row = Tier(8, 32f, 14f, 15f, 11f, if (small) 14 else 20)
+    val lowRow = Tier(8, 28f, 13f, 14f, 10f, if (small) 14 else 20)
+    val dense = Tier(10, 24f, 12f, 13f, 10f, if (small) 10 else 16)
     val most = if (small || day?.next.isNullOrEmpty()) 2 else 3
     // The categories need three rows; two rows are for the figures alone.
     val rowSpan = o.getInt("semAppWidgetRowSpan", 0)
@@ -195,15 +198,16 @@ object Draw {
     }
     fun wideEnough(t: Tier): Boolean {
       if (day == null) return true
-      val room = (wDp - 2 * t.pad).toFloat()
+      val room = wDp - 2f * t.side - (if (showPlus && hDp < 110) 48 else 0)
       return width(lineOne, t.body) <= room && width(day.perDay, t.amount) + 6 + width(snap.aDay, t.body) <= room - (if (showPlus) 50 else 0) &&
         (small || (width(day.verdict, t.verdict) + 15 <= room && width(day.next, t.body) <= room)) &&
         (!small || width(day.daysLeft, t.body) <= room)
     }
     val tiers = listOf(giant, huge, big, mid).filter { wideEnough(it) }.ifEmpty { listOf(mid) }
+    val low = listOf(row, lowRow).filter { wideEnough(it) } + dense
     val plans = ArrayList<Plan>()
     if (hasTop) for (t in tiers) plans += Plan(t, true, most, true)
-    for (lines in most downTo 1) for (t in tiers + dense) plans += Plan(t, true, lines, false)
+    for (lines in most downTo 1) for (t in tiers + low) plans += Plan(t, true, lines, false)
     plans += Plan(dense, true, 0, false)
     plans += Plan(dense, false, 0, false)
     val plan = plans.firstOrNull { it.need + 3 <= hDp } ?: plans.last()
@@ -215,8 +219,9 @@ object Draw {
     val padBottom = t.pad + (if (plan.top) max(0f, slack - 3 * 12f) else 0f)
     val pad = (t.pad * d).roundToInt()
     // In a low widget the lines sit beside the button, not under it.
-    val padEnd = if (showPlus && hDp < 110) pad + (48 * d).roundToInt() else pad
-    views.setViewPadding(R.id.fw_content, if (snap.rtl) padEnd else pad, pad, if (snap.rtl) pad else padEnd, (padBottom * d).roundToInt())
+    val side = (t.side * d).roundToInt()
+    val padEnd = if (showPlus && hDp < 110) side + (48 * d).roundToInt() else side
+    views.setViewPadding(R.id.fw_content, if (snap.rtl) padEnd else side, pad, if (snap.rtl) side else padEnd, (padBottom * d).roundToInt())
     for (idv in intArrayOf(R.id.fw_average, R.id.fw_dayline, R.id.fw_next,
                            R.id.fw_tl1, R.id.fw_tl2, R.id.fw_tl3, R.id.fw_tv1, R.id.fw_tv2, R.id.fw_tv3))
       views.setTextViewTextSize(idv, TypedValue.COMPLEX_UNIT_SP, t.body)
