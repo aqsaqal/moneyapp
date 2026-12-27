@@ -3,18 +3,19 @@
 Living document. Dates are when a decision was made, not promises.
 Last updated 2026-12-27.
 
-## Status — 1.6.1
+## Status — 1.6.2
 
-- Flow 1.6.1 (iOS build 12, Android version code 10) was submitted to both
-  stores on 2026-12-26: waiting for review at Apple, Google's quick checks
-  running before its review. It goes live by itself on approval. It is live
-  on Play's internal track. A first submission (iOS 11, Android 9) was
-  withdrawn the same evening to ship the "Convert budgets?" question
-  translated; neither build reached users in production.
+- Flow 1.6.2 (Android version code 11) was submitted to Google Play
+  production on 2026-12-27 with new pictures in 14 languages; it goes live
+  by itself on approval. It is on the internal track, and Saken checked that
+  build on the S26 with real data. iOS build 13 is uploaded; the App Store
+  page is being filled in, not submitted yet.
+- Flow 1.6.1 (iOS build 12, Android version code 10) was in review at both
+  stores when Saken withdrew it on 2026-12-27 for 1.6.2. It never reached
+  users.
 - Flow 1.6 (Android version code 8) is live on Google Play. On the App
-  Store it was never released: on 2026-12-26 App Store Connect showed it
-  waiting for review, and Saken withdrew it for 1.6.1. The App Store goes
-  from 1.4 straight to 1.6.1; What's New there covers 1.5, 1.6 and 1.6.1.
+  Store 1.5, 1.6 and 1.6.1 were never released: it goes from 1.4 straight
+  to 1.6.2, and What's New there covers them all.
 - Flow 1.4 (iOS build 6, Android version code 6) went live on both stores,
   as reported by Saken on 2026-12-10. The live builds were not opened to
   confirm, at their request.
@@ -537,7 +538,7 @@ Release work, started on Saken's word on 2026-12-25:
   - Not checked: build 9 itself on an iPhone; the Quick add and Lock Screen
     widgets in Arabic on iOS.
 
-## In review — 1.6.1 (submitted 2026-12-26)
+## Done — 1.6.1 (submitted 2026-12-26, withdrawn 2026-12-27, ships inside 1.6.2)
 
 Asked for by Saken on 2026-12-26 (as "1.5.1"; the stores need a number
 above 1.6).
@@ -585,7 +586,7 @@ above 1.6).
   checked off in both store builds. Not checked: the store builds
   themselves on a phone.
 
-## Next build — 1.6.2 (design approved and built 2026-12-27)
+## In release — 1.6.2 (design approved and built 2026-12-27)
 
 Design and pictures: `docs/superpowers/specs/2026-12-27-home-1.6.2-design.md`.
 
@@ -613,8 +614,12 @@ Design and pictures: `docs/superpowers/specs/2026-12-27-home-1.6.2-design.md`.
   last month's total.
 - Not seen on a screen: the amber and red verdicts, the first three days of a
   month (tests only), the iPhone Lock Screen widget, the other languages.
-- [ ] New store pictures of Home and the widget.
-- [ ] Release work, last, when Saken says so.
+- [x] New store pictures of Home and every other screen, 14 languages,
+  2026-12-27. Plan is the earlier picture except in Arabic and Urdu: late in a
+  month every sample bill is paid and the list is empty. There is no store
+  picture of the widget.
+- [ ] Release work, started 2026-12-27. Play: submitted. App Store: build 13
+  uploaded, submission is Saken's click. Demo switches checked off in both.
 
 ## Later
 

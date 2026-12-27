@@ -348,6 +348,17 @@ English is the source; everything else is generated from it.
 - `scripts/store/asc-texts.js` creates the App Store version and fills its
   texts. Give the Play pictures a new TAG each release: Play keeps an
   identical file under its old name.
+- Traps met with 1.6.2 (2026-12-27): (1) a simulator left at a large text
+  size spoils every capture; the script now sets `large`, the system's normal
+  size, but compare the first language with the last release anyway. (2) The
+  first right-to-left language after a left-to-right one is captured mirrored
+  the wrong way: run `ar` once more by itself. (3) After about the 25th all
+  sample bills are paid and Plan is empty: reuse the earlier Plan capture, or
+  move the insurance bill to day 30 in `demoSeed.ts` for the capture only. A
+  reused picture needs its old tag in `REUSED` in `play-shots.js`. (4) Look at
+  a contact sheet of every language before uploading. (5) An Android build
+  leaves about 3.5 GB in `android/app/build`; keep the bundle and
+  `mapping.txt`, then it can go before the iOS archive.
 - No "no ads" or "free" in Play's short description: Play treats them as
   price or promotion words and may not promote the app. The note on the
   page only goes away after saving and reloading.

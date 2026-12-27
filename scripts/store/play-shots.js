@@ -7,6 +7,8 @@
 async (page) => {
   const map = {zh:'zh-CN',fr:'fr-FR',de:'de-DE',id:'id',ja:'ja-JP',kk:'kk',ko:'ko-KR',pt:'pt-BR',ru:'ru-RU',es:'es-ES',tr:'tr-TR',en:'en-US',ar:'ar',ur:'ur'};
   const TAG = 'v162';
+  // A picture identical to one of an earlier release keeps its first tag in Play's library.
+  const REUSED = (lang, shot) => shot === 'plan' && !['ar','ur'].includes(lang) ? 'v15' : null;
   const shots = ['home','month','privacy','plan','event','breakdown','accounts','themes'];
   const todo = await (await page.request.get('http://127.0.0.1:8091/play-todo.json')).json();
   const out = {};
@@ -24,13 +26,16 @@ async (page) => {
     const vis = page.locator('input:not([type=file]):not([type=checkbox]):visible, textarea:visible');
     await vis.nth(0).fill(L.name); await vis.nth(1).fill(L.short); await vis.nth(2).fill(L.full);
     const nm = await vis.nth(0).inputValue();
-    const names = shots.map((n,i)=>l+'-phone-'+TAG+'-'+(i+1)+'-'+n+'.png');
+    const files = shots.map((n,i)=>l+'-phone-'+TAG+'-'+(i+1)+'-'+n+'.png');
+    const names = files.map((f,i)=>REUSED(l,shots[i]) ? f.replace(TAG, REUSED(l,shots[i])) : f);
     const add = page.locator('button:visible', {hasText:/Open asset library|Add assets/}).nth(2);
     await add.scrollIntoViewIfNeeded(); await add.click(); await page.waitForTimeout(2000);
     const box = n => page.locator('[role=checkbox][aria-label="'+n+'"]:visible').first();
     const clear = async () => { for (let i=0;i<20;i++) { const rm = page.locator('button:visible[aria-label^="Remove '+l+'-phone"]'); if (await rm.count()===0) break; await rm.first().click(); await page.waitForTimeout(600); } };
-    if (await box(names[0]).count() === 0) {
-      await page.locator('input[type=file]').first().setInputFiles(names.map(n=>'/Users/admin/dev/projects/moneyapp/.playwright-mcp/up/'+l+'/'+n));
+    // The library shows only the newest pictures; sending a known file again brings it up, not a copy.
+    let missing = 0; for (const n of names) missing += await box(n).count() ? 0 : 1;
+    if (missing) {
+      await page.locator('input[type=file]').first().setInputFiles(files.map(n=>'/Users/admin/dev/projects/moneyapp/.playwright-mcp/up/'+l+'/'+n));
       for (let i=0;i<40;i++) { await page.waitForTimeout(1500); let ok = 0; for (const n of names) ok += await box(n).count() ? 1 : 0; if (ok === 8) break; }
       await page.waitForTimeout(3000);
     }
