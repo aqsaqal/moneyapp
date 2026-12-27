@@ -647,7 +647,10 @@ income: no total or summary card changes. All of it is free.
   Greek (amounts hidden), Arabic; two currencies.
 - [x] Seen on the S26 (Flow Demo, 2026-12-27 phone time): chip, breakdown, account
   page, 1m, month arrow, account filter, hidden amounts, delete warning.
-- [ ] Release work, last, when Saken says so and after Apple approves 1.6.2.
+- [ ] Release work, started 2026-12-28. Saken withdrew 1.6.2 from the App Store
+  for it. Android code 12: on Play's internal track, production release
+  prepared. iOS build 14: attached to 1.6.3, every text and the 1.6.2 pictures
+  in place (the pictured screens did not change). Both wait for Saken's submit.
 
 ## Later
 
