@@ -165,26 +165,45 @@ object Draw {
     // Arabic and Urdu letters stand taller.
     val tall = if (snap.rtl) 1.5f else 1.25f
     fun lh(sp: Float) = sp * fs * tall
-    class Tier(val pad: Int, val amount: Float, val body: Float, val verdict: Float)
+    class Tier(val pad: Int, val amount: Float, val body: Float, val verdict: Float, val title: Float = 10f)
     // lines: 0 the amount alone, 1 + average, 2 + days left (small) or the
     // verdict (wide), 3 + the next bill.
     class Plan(val t: Tier, val title: Boolean, val lines: Int, val top: Boolean) {
-      val need: Float = 2 * t.pad + (if (title) lh(10f) + 2 else 0f) + lh(t.amount) +
+      val need: Float = 2 * t.pad + (if (title) lh(t.title) + 2 else 0f) + lh(t.amount) +
         (if (lines >= 1) 4 + lh(t.body) else 0f) +
         (if (lines >= 2) { if (small) 3 + lh(t.body) else 8 + lh(t.verdict) } else 0f) +
         (if (lines >= 3) 4 + lh(t.body) else 0f) +
-        (if (top) 12 + lh(10f) + 3 * (lh(t.body) + 6) else 0f)
+        (if (top) 20 + lh(t.title) + 3 * (lh(t.body) + 6) else 0f)
     }
-    val huge = Tier(18, if (small) 40f else 44f, if (small) 17f else 16f, 18f)
-    val big = Tier(18, if (small) 32f else 38f, 14f, 16f)
-    val mid = Tier(14, if (small) 27f else 32f, 13f, 14f)
+    val giant = if (small) Tier(16, 44f, 16f, 16f, 12f) else Tier(20, 54f, 18f, 20f, 12f)
+    val huge = if (small) Tier(16, 40f, 15f, 15f, 11f) else Tier(18, 44f, 16f, 18f, 11f)
+    val big = if (small) Tier(16, 36f, 14f, 14f, 11f) else Tier(18, 38f, 14f, 16f)
+    val mid = Tier(14, if (small) 28f else 32f, 13f, 14f)
     val dense = Tier(10, 24f, 12f, 13f)
     val most = if (small || day?.next.isNullOrEmpty()) 2 else 3
-    val hasTop = !small && day != null && snap.top.isNotEmpty() && snap.topIsFor(day)
+    // The categories need three rows; two rows are for the figures alone.
+    val rowSpan = o.getInt("semAppWidgetRowSpan", 0)
+    val tallEnough = if (rowSpan > 0) rowSpan >= 3 else hDp >= 280
+    val hasTop = !small && tallEnough && day != null && snap.top.isNotEmpty() && snap.topIsFor(day)
+    // Big type only as long as no line has to be cut short for it.
+    fun width(text: String, sp: Float) = Paint().apply { textSize = sp * fs * d }.measureText(text) / d
+    val lineOne = when {
+      day == null -> ""
+      small -> day.average
+      day.average.isEmpty() -> day.daysLeft
+      else -> "${day.average} · ${day.daysLeft}"
+    }
+    fun wideEnough(t: Tier): Boolean {
+      if (day == null) return true
+      val room = (wDp - 2 * t.pad).toFloat()
+      return width(lineOne, t.body) <= room && width(day.perDay, t.amount) + 6 + width(snap.aDay, t.body) <= room - (if (showPlus) 50 else 0) &&
+        (small || (width(day.verdict, t.verdict) + 15 <= room && width(day.next, t.body) <= room)) &&
+        (!small || width(day.daysLeft, t.body) <= room)
+    }
+    val tiers = listOf(giant, huge, big, mid).filter { wideEnough(it) }.ifEmpty { listOf(mid) }
     val plans = ArrayList<Plan>()
-    // The categories only where there is room to spare, never squeezed in.
-    if (hasTop) for (t in listOf(huge, big, mid)) plans += Plan(t, true, most, true)
-    for (lines in most downTo 1) for (t in listOf(huge, big, mid, dense)) plans += Plan(t, true, lines, false)
+    if (hasTop) for (t in tiers) plans += Plan(t, true, most, true)
+    for (lines in most downTo 1) for (t in tiers + dense) plans += Plan(t, true, lines, false)
     plans += Plan(dense, true, 0, false)
     plans += Plan(dense, false, 0, false)
     val plan = plans.firstOrNull { it.need + 3 <= hDp } ?: plans.last()
@@ -201,6 +220,8 @@ object Draw {
     for (idv in intArrayOf(R.id.fw_average, R.id.fw_dayline, R.id.fw_next,
                            R.id.fw_tl1, R.id.fw_tl2, R.id.fw_tl3, R.id.fw_tv1, R.id.fw_tv2, R.id.fw_tv3))
       views.setTextViewTextSize(idv, TypedValue.COMPLEX_UNIT_SP, t.body)
+    for (idv in intArrayOf(R.id.fw_title, R.id.fw_title_rtl, R.id.fw_top_title, R.id.fw_top_title_rtl))
+      views.setTextViewTextSize(idv, TypedValue.COMPLEX_UNIT_SP, t.title)
     views.setTextViewTextSize(R.id.fw_aday, TypedValue.COMPLEX_UNIT_SP, t.body)
     views.setTextViewTextSize(R.id.fw_verdict, TypedValue.COMPLEX_UNIT_SP, t.verdict)
     views.setTextViewTextSize(R.id.fw_perday, TypedValue.COMPLEX_UNIT_SP, if (day == null) t.verdict else t.amount)
