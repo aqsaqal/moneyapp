@@ -825,5 +825,11 @@
   "hero.waiting": "ابھی نہ ملنے والے {amount} شامل ہیں",
   "widget.stale": "اپ ڈیٹ کے لیے {app} کھولیں",
   "amounts.hide": "رقوم چھپائیں",
-  "amounts.show": "رقوم دکھائیں"
+  "amounts.show": "رقوم دکھائیں",
+  "activity.transfers": "منتقلیاں",
+  "account.flow.in": "اکاؤنٹ میں آئی رقم",
+  "account.flow.out": "اکاؤنٹ سے گئی رقم",
+  "analytics.transfers.note": "آپ کے اپنے اکاؤنٹس کے درمیان، خرچ میں شمار نہیں",
+  "netWorth.period.1m": "1ماہ",
+  "account.chart.subtitle.1m": "گذشتہ ایک ماہ کے دوران"
 }

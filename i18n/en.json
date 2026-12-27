@@ -832,5 +832,11 @@
   "hero.waiting": "Counts {amount} not received yet",
   "widget.stale": "Open {app} to update",
   "amounts.hide": "Hide amounts",
-  "amounts.show": "Show amounts"
+  "amounts.show": "Show amounts",
+  "activity.transfers": "Transfers",
+  "account.flow.in": "Transferred in",
+  "account.flow.out": "Transferred out",
+  "analytics.transfers.note": "Between your accounts, not counted as spending",
+  "netWorth.period.1m": "1m",
+  "account.chart.subtitle.1m": "over the last month"
 }

@@ -752,5 +752,11 @@
   "hero.waiting": "Regner med {amount} som ikke er mottatt ennå",
   "widget.stale": "Åpne {app} for å oppdatere",
   "amounts.hide": "Skjul beløp",
-  "amounts.show": "Vis beløp"
+  "amounts.show": "Vis beløp",
+  "activity.transfers": "Overføringer",
+  "account.flow.in": "Overført inn",
+  "account.flow.out": "Overført ut",
+  "analytics.transfers.note": "Mellom kontoene dine, regnes ikke som forbruk",
+  "netWorth.period.1m": "1m",
+  "account.chart.subtitle.1m": "den siste måneden"
 }

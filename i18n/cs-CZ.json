@@ -752,5 +752,11 @@
   "hero.waiting": "Počítá s {amount}, které ještě nepřišly",
   "widget.stale": "Otevřete {app} pro aktualizaci",
   "amounts.hide": "Skrýt částky",
-  "amounts.show": "Zobrazit částky"
+  "amounts.show": "Zobrazit částky",
+  "activity.transfers": "Převody",
+  "account.flow.in": "Převedeno na účet",
+  "account.flow.out": "Převedeno z účtu",
+  "analytics.transfers.note": "Mezi vašimi účty, nepočítá se jako výdaj",
+  "netWorth.period.1m": "1m",
+  "account.chart.subtitle.1m": "za poslední měsíc"
 }

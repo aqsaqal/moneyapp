@@ -752,5 +752,11 @@
   "hero.waiting": "Включва {amount}, които още не са получени",
   "widget.stale": "Отворете {app} за обновяване",
   "amounts.hide": "Скриване на сумите",
-  "amounts.show": "Показване на сумите"
+  "amounts.show": "Показване на сумите",
+  "activity.transfers": "Преводи",
+  "account.flow.in": "Преведени към сметката",
+  "account.flow.out": "Преведени от сметката",
+  "analytics.transfers.note": "Между вашите сметки, не се броят за разход",
+  "netWorth.period.1m": "1м",
+  "account.chart.subtitle.1m": "за последния месец"
 }

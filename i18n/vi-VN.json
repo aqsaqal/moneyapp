@@ -752,5 +752,11 @@
   "hero.waiting": "Tính cả {amount} chưa nhận",
   "widget.stale": "Mở {app} để cập nhật",
   "amounts.hide": "Ẩn số tiền",
-  "amounts.show": "Hiện số tiền"
+  "amounts.show": "Hiện số tiền",
+  "activity.transfers": "Chuyển khoản",
+  "account.flow.in": "Chuyển vào",
+  "account.flow.out": "Chuyển ra",
+  "analytics.transfers.note": "Giữa các tài khoản của bạn, không tính là chi tiêu",
+  "netWorth.period.1m": "1th",
+  "account.chart.subtitle.1m": "trong tháng qua"
 }

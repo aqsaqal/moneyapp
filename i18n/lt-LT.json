@@ -752,5 +752,11 @@
   "hero.waiting": "Įskaičiuota {amount}, dar negauta",
   "widget.stale": "Atidarykite {app}, kad atnaujintumėte",
   "amounts.hide": "Slėpti sumas",
-  "amounts.show": "Rodyti sumas"
+  "amounts.show": "Rodyti sumas",
+  "activity.transfers": "Pervedimai",
+  "account.flow.in": "Pervesta į sąskaitą",
+  "account.flow.out": "Pervesta iš sąskaitos",
+  "analytics.transfers.note": "Tarp jūsų sąskaitų, nelaikoma išlaidomis",
+  "netWorth.period.1m": "1m",
+  "account.chart.subtitle.1m": "per pastarąjį mėnesį"
 }

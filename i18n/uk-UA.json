@@ -752,5 +752,11 @@
   "hero.waiting": "Враховано {amount}, ще не отримано",
   "widget.stale": "Відкрийте {app}, щоб оновити",
   "amounts.hide": "Приховати суми",
-  "amounts.show": "Показати суми"
+  "amounts.show": "Показати суми",
+  "activity.transfers": "Перекази",
+  "account.flow.in": "Переказано на рахунок",
+  "account.flow.out": "Переказано з рахунку",
+  "analytics.transfers.note": "Між вашими рахунками, не вважається витратою",
+  "netWorth.period.1m": "1м",
+  "account.chart.subtitle.1m": "за останній місяць"
 }

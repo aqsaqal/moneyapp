@@ -34,6 +34,9 @@ export interface TransactionRowProps {
    *  N SQLite queries from N rows. For transfers, format the label as
    *  "From → To". */
   accountLabel?: string;
+  /** A transfer seen from one account: money in (+) or out (−). Left out
+   *  where the list covers every account. */
+  side?: 'in' | 'out';
   /** Per-side currency, only used by cross-currency transfer rows to
    *  render "100 USD" main + "50,000 KZT" sub. Same lookup-once policy
    *  as accountLabel — caller passes them so the row doesn't query. */
@@ -53,7 +56,7 @@ export interface TransactionRowProps {
   compact?: { detail: string; background: string };
 }
 
-function TransactionRowInner({ t, currency = 'USD', onPressMore, onRepeat, tag, accountLabel, fromCurrency, toCurrency, accountIcon, accountColor, tags, subcategory, compact }: TransactionRowProps) {
+function TransactionRowInner({ t, currency = 'USD', onPressMore, onRepeat, tag, accountLabel, fromCurrency, toCurrency, accountIcon, accountColor, tags, subcategory, compact, side }: TransactionRowProps) {
   const own = useOwnMoney();
   // Income is hidden along with balances; spending and transfers are not.
   const money = t.type === 'income' ? own.money : formatMoney;
@@ -81,6 +84,7 @@ function TransactionRowInner({ t, currency = 'USD', onPressMore, onRepeat, tag, 
     color = theme.transfer;
     name = i18nT('add.transfer');
     amountColor = theme.transfer;
+    sign = side === 'in' ? sgn('+') : side === 'out' ? sgn('−') : '';
   } else if (t.type === 'income') {
     const cat = catInfo(t.category, 'income');
     icon = cat.icon;
@@ -143,7 +147,7 @@ function TransactionRowInner({ t, currency = 'USD', onPressMore, onRepeat, tag, 
   const a11yLabel = [
     name,
     t.type === 'transfer'
-      ? `transfer ${money(t.amount, rowCcy)}`
+      ? `transfer ${accountLabel ?? ''} ${sign}${money(side === 'in' ? t.toAmount ?? t.amount : t.amount, side === 'in' ? toCurrency ?? rowCcy : rowCcy)}`
       : `${t.type === 'income' ? 'received' : 'spent'} ${money(t.amount, rowCcy)}`,
     dayStr(t.date),
     tags?.map((g) => g.name).join(', ') ?? '',
@@ -236,6 +240,20 @@ function TransactionRowInner({ t, currency = 'USD', onPressMore, onRepeat, tag, 
                 t.originalCurrency &&
                 t.originalCurrency !== fromCurrency &&
                 t.originalCurrency !== toCurrency;
+              // From one account's point of view its own amount comes first.
+              if (side && isCrossXfer) {
+                const mine = money(side === 'in' ? t.toAmount! : t.amount, side === 'in' ? toCurrency! : fromCurrency!);
+                const other = money(side === 'in' ? t.amount : t.toAmount!, side === 'in' ? fromCurrency! : toCurrency!);
+                return (
+                  <>
+                    <Text style={[styles.amount, { color: amountColor }]}>
+                      {sign}
+                      {mine}
+                    </Text>
+                    <Text style={styles.amountSub}>{other}</Text>
+                  </>
+                );
+              }
               if (tripleXfer) {
                 return (
                   <>

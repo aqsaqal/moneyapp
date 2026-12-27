@@ -814,5 +814,11 @@
   "hero.waiting": "Henüz gelmemiş {amount} dahil",
   "widget.stale": "Güncellemek için {app} uygulamasını aç",
   "amounts.hide": "Tutarları gizle",
-  "amounts.show": "Tutarları göster"
+  "amounts.show": "Tutarları göster",
+  "activity.transfers": "Transferler",
+  "account.flow.in": "Hesaba gelen",
+  "account.flow.out": "Hesaptan giden",
+  "analytics.transfers.note": "Kendi hesapların arasında, harcama sayılmaz",
+  "netWorth.period.1m": "1a",
+  "account.chart.subtitle.1m": "son bir ayda"
 }

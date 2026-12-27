@@ -814,5 +814,11 @@
   "hero.waiting": "Termasuk {amount} yang belum diterima",
   "widget.stale": "Buka {app} untuk memperbarui",
   "amounts.hide": "Sembunyikan jumlah",
-  "amounts.show": "Tampilkan jumlah"
+  "amounts.show": "Tampilkan jumlah",
+  "activity.transfers": "Transfer",
+  "account.flow.in": "Transfer masuk",
+  "account.flow.out": "Transfer keluar",
+  "analytics.transfers.note": "Antar akunmu sendiri, tidak dihitung sebagai pengeluaran",
+  "netWorth.period.1m": "1bl",
+  "account.chart.subtitle.1m": "selama sebulan terakhir"
 }

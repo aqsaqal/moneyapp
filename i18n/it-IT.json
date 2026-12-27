@@ -752,5 +752,11 @@
   "hero.waiting": "Include {amount} non ancora ricevuti",
   "widget.stale": "Apri {app} per aggiornare",
   "amounts.hide": "Nascondi importi",
-  "amounts.show": "Mostra importi"
+  "amounts.show": "Mostra importi",
+  "activity.transfers": "Bonifici",
+  "account.flow.in": "Trasferiti in entrata",
+  "account.flow.out": "Trasferiti in uscita",
+  "analytics.transfers.note": "Tra i tuoi conti, non contano come spesa",
+  "netWorth.period.1m": "1m",
+  "account.chart.subtitle.1m": "nell'ultimo mese"
 }

@@ -16,8 +16,9 @@ import { useAccounts } from '@/hooks/useAppData';
 import { useAccountBalanceHistory } from '@/hooks/useAccountBalanceHistory';
 import { mirrored, sgn, tracking } from '@/utils/direction';
 
-type Period = 3 | 6 | 12 | 96;
+type Period = 1 | 3 | 6 | 12 | 96;
 const PERIODS: { v: Period; k: string }[] = [
+  { v: 1, k: '1m' },
   { v: 3, k: '3m' },
   { v: 6, k: '6m' },
   { v: 12, k: '1y' },
@@ -55,8 +56,8 @@ export default function AccountBalanceDetail() {
   const maxBal = history.length > 0
     ? history.reduce((m, p) => (p.balance > m ? p.balance : m), history[0].balance)
     : 0;
-  const periodKey: '3m' | '6m' | '1y' | 'all' =
-    period === 3 ? '3m' : period === 6 ? '6m' : period === 12 ? '1y' : 'all';
+  const periodKey: '1m' | '3m' | '6m' | '1y' | 'all' =
+    period === 1 ? '1m' : period === 3 ? '3m' : period === 6 ? '6m' : period === 12 ? '1y' : 'all';
   const chartHeight = Math.round(Dimensions.get('window').height * 0.55);
 
   if (!account) {

@@ -751,5 +751,11 @@
   "hero.waiting": "Termasuk {amount} yang belum diterima",
   "widget.stale": "Buka {app} untuk kemas kini",
   "amounts.hide": "Sembunyikan jumlah",
-  "amounts.show": "Tunjukkan jumlah"
+  "amounts.show": "Tunjukkan jumlah",
+  "activity.transfers": "Pindahan",
+  "account.flow.in": "Pindahan masuk",
+  "account.flow.out": "Pindahan keluar",
+  "analytics.transfers.note": "Antara akaun anda, tidak dikira sebagai perbelanjaan",
+  "netWorth.period.1m": "1bl",
+  "account.chart.subtitle.1m": "sepanjang bulan lalu"
 }

@@ -815,5 +815,11 @@
   "hero.waiting": "未入金の {amount} を含む",
   "widget.stale": "{app}を開いて更新",
   "amounts.hide": "金額を隠す",
-  "amounts.show": "金額を表示"
+  "amounts.show": "金額を表示",
+  "activity.transfers": "振替",
+  "account.flow.in": "振替入金",
+  "account.flow.out": "振替出金",
+  "analytics.transfers.note": "自分の口座間の移動です。支出には含まれません",
+  "netWorth.period.1m": "1か月",
+  "account.chart.subtitle.1m": "過去1か月"
 }

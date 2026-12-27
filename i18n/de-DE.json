@@ -815,5 +815,11 @@
   "hero.waiting": "Enthält {amount}, noch nicht eingegangen",
   "widget.stale": "{app} öffnen zum Aktualisieren",
   "amounts.hide": "Beträge ausblenden",
-  "amounts.show": "Beträge anzeigen"
+  "amounts.show": "Beträge anzeigen",
+  "activity.transfers": "Überweisungen",
+  "account.flow.in": "Eingegangen",
+  "account.flow.out": "Abgegangen",
+  "analytics.transfers.note": "Zwischen deinen Konten, zählt nicht als Ausgabe",
+  "netWorth.period.1m": "1M",
+  "account.chart.subtitle.1m": "im letzten Monat"
 }

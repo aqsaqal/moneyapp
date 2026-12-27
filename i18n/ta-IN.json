@@ -752,5 +752,11 @@
   "hero.waiting": "இன்னும் வராத {amount} சேர்க்கப்பட்டுள்ளது",
   "widget.stale": "புதுப்பிக்க {app} திறக்கவும்",
   "amounts.hide": "தொகைகளை மறை",
-  "amounts.show": "தொகைகளைக் காட்டு"
+  "amounts.show": "தொகைகளைக் காட்டு",
+  "activity.transfers": "பரிமாற்றங்கள்",
+  "account.flow.in": "கணக்கிற்கு வந்தது",
+  "account.flow.out": "கணக்கிலிருந்து சென்றது",
+  "analytics.transfers.note": "உங்கள் கணக்குகளுக்கு இடையே, செலவாகக் கணக்கிடப்படாது",
+  "netWorth.period.1m": "1மா",
+  "account.chart.subtitle.1m": "கடந்த ஒரு மாதத்தில்"
 }

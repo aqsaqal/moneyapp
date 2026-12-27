@@ -622,6 +622,28 @@ Design and pictures: `docs/superpowers/specs/2026-12-27-home-1.6.2-design.md`.
 - [x] Release work, 2026-12-27. Play: live. App Store: submitted, in Apple's
   queue. Demo switches checked off in both builds.
 
+## Next build — 1.6.3 (design approved 2026-12-28)
+
+From Lokesh's feedback, agreed with Saken. Transfers are neither spending nor
+income: no total or summary card changes. All of it is free.
+
+- [x] Bug: an account's page, and Activity filtered by account, listed only
+  transfers going out. Both sides now, with + and −; between two currencies
+  the account's own amount comes first.
+- [x] Account page: a month card with arrows (income, expenses, transferred in
+  and out) and 1m on the balance chart (the last 30 days).
+- [x] Activity: a Transfers chip with the month's total, after search; hidden
+  in a month without transfers.
+- [x] Breakdown: a Transfers section under the categories, one line per
+  from → to pair; a tap opens those transfers.
+- [x] Account chart: scheduled entries no longer count as if they had happened;
+  their rows say "Scheduled". Hidden amounts: no + or − before the stars there.
+  Delete account: the warning counts all transactions, not the 50 loaded.
+- Sums in `utils/transfers.ts`, tested. Seen on the iPhone simulator: English,
+  Greek (amounts hidden), Arabic; two currencies.
+- [ ] Seen on the S26 (Flow Demo).
+- [ ] Release work, last, when Saken says so and after Apple approves 1.6.2.
+
 ## Later
 
 - Sync and household sharing, end-to-end encrypted. The subscription anchor;

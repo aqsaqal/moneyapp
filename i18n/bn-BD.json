@@ -752,5 +752,11 @@
   "hero.waiting": "এখনও না পাওয়া {amount} ধরা হয়েছে",
   "widget.stale": "আপডেট করতে {app} খুলুন",
   "amounts.hide": "পরিমাণ লুকান",
-  "amounts.show": "পরিমাণ দেখান"
+  "amounts.show": "পরিমাণ দেখান",
+  "activity.transfers": "স্থানান্তর",
+  "account.flow.in": "অ্যাকাউন্টে এসেছে",
+  "account.flow.out": "অ্যাকাউন্ট থেকে গেছে",
+  "analytics.transfers.note": "আপনার নিজের অ্যাকাউন্টগুলোর মধ্যে, খরচ হিসেবে ধরা হয় না",
+  "netWorth.period.1m": "১মা",
+  "account.chart.subtitle.1m": "গত এক মাসে"
 }

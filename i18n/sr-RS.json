@@ -752,5 +752,11 @@
   "hero.waiting": "Укључује {amount} који још нису примљени",
   "widget.stale": "Отворите {app} за ажурирање",
   "amounts.hide": "Сакриј износе",
-  "amounts.show": "Прикажи износе"
+  "amounts.show": "Прикажи износе",
+  "activity.transfers": "Преноси",
+  "account.flow.in": "Пренето на рачун",
+  "account.flow.out": "Пренето са рачуна",
+  "analytics.transfers.note": "Између ваших рачуна, не рачуна се као трошак",
+  "netWorth.period.1m": "1м",
+  "account.chart.subtitle.1m": "током последњег месеца"
 }

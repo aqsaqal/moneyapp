@@ -752,5 +752,11 @@
   "hero.waiting": "Include {amount} încă neîncasați",
   "widget.stale": "Deschideți {app} pentru actualizare",
   "amounts.hide": "Ascunde sumele",
-  "amounts.show": "Arată sumele"
+  "amounts.show": "Arată sumele",
+  "activity.transfers": "Transferuri",
+  "account.flow.in": "Transferat în cont",
+  "account.flow.out": "Transferat din cont",
+  "analytics.transfers.note": "Între conturile tale, nu se socotesc drept cheltuieli",
+  "netWorth.period.1m": "1l",
+  "account.chart.subtitle.1m": "în ultima lună"
 }

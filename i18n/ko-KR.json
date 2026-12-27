@@ -815,5 +815,11 @@
   "hero.waiting": "아직 받지 않은 {amount} 포함",
   "widget.stale": "{app}을 열어 업데이트하세요",
   "amounts.hide": "금액 숨기기",
-  "amounts.show": "금액 표시"
+  "amounts.show": "금액 표시",
+  "activity.transfers": "이체",
+  "account.flow.in": "들어온 이체",
+  "account.flow.out": "나간 이체",
+  "analytics.transfers.note": "내 계정 간 이동이며 지출로 세지 않아요",
+  "netWorth.period.1m": "1개월",
+  "account.chart.subtitle.1m": "지난 1개월간"
 }

@@ -824,5 +824,11 @@
   "hero.waiting": "يشمل {amount} لم تصل بعد",
   "widget.stale": "افتح {app} للتحديث",
   "amounts.hide": "إخفاء المبالغ",
-  "amounts.show": "إظهار المبالغ"
+  "amounts.show": "إظهار المبالغ",
+  "activity.transfers": "التحويلات",
+  "account.flow.in": "محوّل إلى الحساب",
+  "account.flow.out": "محوّل من الحساب",
+  "analytics.transfers.note": "بين حساباتك، لا تُحسب ضمن الإنفاق",
+  "netWorth.period.1m": "1ش",
+  "account.chart.subtitle.1m": "خلال الشهر الماضي"
 }

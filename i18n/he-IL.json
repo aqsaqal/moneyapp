@@ -752,5 +752,11 @@
   "hero.waiting": "כולל {amount} שטרם התקבלו",
   "widget.stale": "יש לפתוח את {app} לעדכון",
   "amounts.hide": "הסתרת סכומים",
-  "amounts.show": "הצגת סכומים"
+  "amounts.show": "הצגת סכומים",
+  "activity.transfers": "העברות",
+  "account.flow.in": "הועבר לחשבון",
+  "account.flow.out": "הועבר מהחשבון",
+  "analytics.transfers.note": "בין החשבונות שלך, לא נחשב כהוצאה",
+  "netWorth.period.1m": "1ח",
+  "account.chart.subtitle.1m": "בחודש האחרון"
 }

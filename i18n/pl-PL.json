@@ -752,5 +752,11 @@
   "hero.waiting": "Uwzględnia {amount}, jeszcze nieotrzymane",
   "widget.stale": "Otwórz {app}, aby zaktualizować",
   "amounts.hide": "Ukryj kwoty",
-  "amounts.show": "Pokaż kwoty"
+  "amounts.show": "Pokaż kwoty",
+  "activity.transfers": "Przelewy",
+  "account.flow.in": "Przelane na konto",
+  "account.flow.out": "Przelane z konta",
+  "analytics.transfers.note": "Między Twoimi kontami, nie liczą się jako wydatek",
+  "netWorth.period.1m": "1m",
+  "account.chart.subtitle.1m": "w ciągu ostatniego miesiąca"
 }

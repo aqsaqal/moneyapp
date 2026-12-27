@@ -203,6 +203,7 @@ export function useAppDataReady(): boolean {
 export interface UseTransactionsOpts {
   monthKey?: string;        // 'YYYY-MM'
   category?: string | null;
+  /** Either side of a transfer: money that came in belongs to it too. */
   accountId?: string | null;
   type?: 'expense' | 'income' | 'transfer' | null;
   search?: string;
@@ -248,7 +249,7 @@ export function useTransactions(opts: UseTransactionsOpts = {}): Transaction[] {
       clauses.push(and(gte(transactions.date, s), lt(transactions.date, e)));
     }
     if (opts.category) clauses.push(eq(transactions.category, opts.category));
-    if (opts.accountId) clauses.push(eq(transactions.accountId, opts.accountId));
+    if (opts.accountId) clauses.push(or(eq(transactions.accountId, opts.accountId), eq(transactions.toAccountId, opts.accountId))!);
     if (opts.type) clauses.push(eq(transactions.type, opts.type));
     if (opts.halalStatus) clauses.push(eq(transactions.halalStatus, opts.halalStatus));
     if (opts.search) {
@@ -1369,6 +1370,17 @@ export function deleteAccount(id: string): void {
   db.delete(accounts).where(eq(accounts.id, id)).run();
   try { refreshTodaySnapshot(); } catch { /* never block delete path */ }
   bump();
+}
+
+/** What deleting an account would remove and keep: all of it, not only the
+ *  rows a screen has loaded. */
+export function countAccountTransactions(id: string): { direct: number; transfers: number } {
+  const r = getRawDB().getFirstSync<{ direct: number; transfers: number }>(
+    `SELECT COALESCE(SUM(type != 'transfer'), 0) AS direct, COALESCE(SUM(type = 'transfer'), 0) AS transfers
+       FROM transactions WHERE account_id = ? OR (type = 'transfer' AND to_account_id = ?)`,
+    [id, id],
+  );
+  return r ?? { direct: 0, transfers: 0 };
 }
 
 /**

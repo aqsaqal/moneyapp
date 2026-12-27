@@ -5,6 +5,7 @@
 //   - Balance + type
 //   - Compact 6-month balance line chart (computed from txns)
 //   - "Transactions" section header + "+ Add" button
+//   - Month card: income, expenses, transfers in and out
 //   - Infinite-paginated transaction list for this account
 
 import React, { useMemo, useState } from 'react';
@@ -30,6 +31,7 @@ import {
   useAccounts,
   useTransactions,
   deleteAccountCascade,
+  countAccountTransactions,
   upsertAccount,
   useTagsByTransaction,
   useSubcategoryNames,
@@ -37,9 +39,11 @@ import {
 import { useAccountBalanceHistory } from '@/hooks/useAccountBalanceHistory';
 import { TransactionRow } from '@/components/TransactionRow';
 import { AccountSheet } from '@/components/AccountSheet';
+import { AccountMonthCard } from '@/components/AccountMonthCard';
 import { Icon } from '@/components/Icon';
 import { buildEditPrefill, encodePrefill } from '@/utils/prefill';
-import { dirIcon, mirrored, sgn, tracking } from '@/utils/direction';
+import { ARROW, bidi, dirIcon, mirrored, tracking } from '@/utils/direction';
+import { transferSide } from '@/utils/transfers';
 import { numericDate } from '@/utils/intlLocale';
 
 const PAGE = 50;
@@ -58,7 +62,7 @@ export default function AccountDetail() {
   const [limit, setLimit] = useState(PAGE);
   const [menuOpen, setMenuOpen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
-  type Period = 3 | 6 | 12 | 96;
+  type Period = 1 | 3 | 6 | 12 | 96;
   const [period, setPeriod] = useState<Period>(6);
 
   const txns = useTransactions({ accountId: id, limit });
@@ -74,6 +78,9 @@ export default function AccountDetail() {
   const ac = (account?.currency as CurrencyCode | null | undefined)
     ?? ((kv.get('currency') ?? 'USD') as CurrencyCode);
 
+  const accountById = useMemo(() => new Map(accounts.map((a) => [a.id, a])), [accounts]);
+  const ccyOf = (accountId: string | null) => (accountById.get(accountId ?? '')?.currency as CurrencyCode | null | undefined) ?? undefined;
+
   const history = useAccountBalanceHistory(id, period);
   const series = useMemo(
     () => history.map((p, i) => ({ i, bal: p.balance })),
@@ -82,8 +89,8 @@ export default function AccountDetail() {
   // Map the selected period → subtitle key. Was naively using
   // `history.length` which produced wrong "за последние N мес." text
   // whenever the data started later than the window.
-  const periodKey: '3m' | '6m' | '1y' | 'all' =
-    period === 3 ? '3m' : period === 6 ? '6m' : period === 12 ? '1y' : 'all';
+  const periodKey: '1m' | '3m' | '6m' | '1y' | 'all' =
+    period === 1 ? '1m' : period === 3 ? '3m' : period === 6 ? '6m' : period === 12 ? '1y' : 'all';
   const subtitle = useMemo(() => {
     if (history.length < 2) return null;
     const first = history[0].balance;
@@ -93,7 +100,7 @@ export default function AccountDetail() {
     return {
       up,
       text:
-        (up ? sgn('+') : sgn('−')) +
+        own.plusMinus(diff) +
         own.money(Math.abs(diff), ac) +
         ' ' +
         t(`account.chart.subtitle.${periodKey}`),
@@ -129,10 +136,7 @@ export default function AccountDetail() {
 
   const onDelete = () => {
     setMenuOpen(false);
-    // useTransactions(accountId: id) already scopes to this account, so
-    // the filter is just a partition by type.
-    const directCount = txns.filter((x) => x.type === 'expense' || x.type === 'income').length;
-    const transferCount = txns.filter((x) => x.type === 'transfer').length;
+    const { direct: directCount, transfers: transferCount } = countAccountTransactions(account.id);
 
     // Pop the screen FIRST, then delete on the next tick. The detail
     // screen reads `account` from useAccounts; after deletion that read
@@ -277,8 +281,8 @@ export default function AccountDetail() {
             <View style={styles.chartHead}>
               <Text style={styles.sectionLabel}>{t('account.chart.title')}</Text>
               <View style={styles.periodRow}>
-                {(['3m', '6m', '1y', 'all'] as const).map((k, i) => {
-                  const v: Period = [3, 6, 12, 96][i] as Period;
+                {(['1m', '3m', '6m', '1y', 'all'] as const).map((k, i) => {
+                  const v: Period = [1, 3, 6, 12, 96][i] as Period;
                   const active = v === period;
                   return (
                     <Pressable
@@ -336,6 +340,8 @@ export default function AccountDetail() {
           </Pressable>
         )}
 
+        <AccountMonthCard accountId={account.id} currency={ac} />
+
         {/* Transactions header + Add */}
         <View style={styles.txHead}>
           <Text style={styles.sectionLabel}>{t('account.transactions')}</Text>
@@ -366,6 +372,13 @@ export default function AccountDetail() {
                 key={tx.id}
                 t={tx}
                 currency={ac}
+                side={transferSide(tx, account.id)}
+                tag={tx.applied === 0 ? { text: t('activity.scheduled'), color: '#F59E0B' } : undefined}
+                accountLabel={tx.type === 'transfer'
+                  ? `${bidi(accountById.get(tx.accountId ?? '')?.name ?? '?')} ${ARROW} ${bidi(accountById.get(tx.toAccountId ?? '')?.name ?? '?')}`
+                  : undefined}
+                fromCurrency={tx.type === 'transfer' ? ccyOf(tx.accountId) : undefined}
+                toCurrency={tx.type === 'transfer' ? ccyOf(tx.toAccountId) : undefined}
                 tags={tagsByTx.get(tx.id)}
                 subcategory={subNames.get(tx.subcategoryId ?? '')}
                 onPressMore={() =>

@@ -31,9 +31,10 @@ import { useT } from '@/hooks/useT';
 import { useTransactions, useCategoriesWithMeta, useAccounts, useSubcategoryNames } from '@/hooks/useAppData';
 import { catInfo } from '@/constants/categories';
 import { formatMoney, type CurrencyCode } from '@/constants/currency';
-import { convert } from '@/utils/fx';
+import { convert, convertAt } from '@/utils/fx';
+import { transferRoutes } from '@/utils/transfers';
 import type { Transaction } from '@/utils/db/schema';
-import { dirIcon, tracking } from '@/utils/direction';
+import { ARROW, bidi, dirIcon, tracking } from '@/utils/direction';
 
 export type AnalyticsType = 'expense' | 'income';
 
@@ -56,6 +57,8 @@ export interface CategoriesAnalyticsProps {
   /** When the user taps a category row, the parent should switch back
    *  to List view with this category prefilled. */
   onSelectCategory: (categoryId: string, subcategoryId?: string) => void;
+  /** The same for transfers: all of them, or one from → to pair. */
+  onSelectTransfers: (routeKey?: string) => void;
 }
 
 interface Row {
@@ -79,6 +82,7 @@ export function CategoriesAnalytics({
   accountId,
   currency,
   onSelectCategory,
+  onSelectTransfers,
 }: CategoriesAnalyticsProps) {
   const t = useT();
   const [type, setType] = useState<AnalyticsType>('expense');
@@ -154,6 +158,17 @@ export function CategoriesAnalytics({
     return { rowsForType: rows, otherTotal: other };
   }, [txns, type, categories, currency, accountCcy, subNames]);
 
+  // Transfers stand apart from the categories: money that only changes
+  // accounts is not spent. Scheduled ones count in a future month only,
+  // like the list behind them.
+  const routes = useMemo(() => {
+    const now = Date.now();
+    const shown = rangeStart > now ? txns : txns.filter((x) => x.applied !== 0);
+    return transferRoutes(shown, (x) => convertAt(x.amount, accountCcy.get(x.accountId ?? '') ?? currency, currency, x.date));
+  }, [txns, rangeStart, accountCcy, currency]);
+  const transferTotal = routes.reduce((s, r) => s + r.total, 0);
+  const accountName = useMemo(() => new Map(allAccounts.map((a) => [a.id, a.name])), [allAccounts]);
+
   const total = rowsForType.reduce((s, r) => s + r.total, 0);
   const headlineColor = type === 'expense' ? theme.expense : theme.accent;
   // The "other side" sub line gets the opposite type's color so a
@@ -209,13 +224,13 @@ export function CategoriesAnalytics({
 
       <Text style={styles.sectionLabel}>{t('analytics.breakdown')}</Text>
 
-      {empty ? (
-        <View style={styles.empty}>
-          <MaterialCommunityIcons name="chart-bar" size={32} color={theme.text3} />
-          <Text style={styles.emptyText}>{t('analytics.empty')}</Text>
-        </View>
-      ) : (
-        <ScrollView contentContainerStyle={{ paddingBottom: spacing.xl }}>
+      <ScrollView contentContainerStyle={{ paddingBottom: spacing.xl }}>
+          {empty && (
+            <View style={styles.empty}>
+              <MaterialCommunityIcons name="chart-bar" size={32} color={theme.text3} />
+              <Text style={styles.emptyText}>{t('analytics.empty')}</Text>
+            </View>
+          )}
           {rowsForType.map((r) => {
             const pct = total > 0 ? (r.total / total) * 100 : 0;
             return (
@@ -260,8 +275,39 @@ export function CategoriesAnalytics({
               </View>
             );
           })}
-        </ScrollView>
-      )}
+          {routes.length > 0 && (
+            <View style={styles.transfers}>
+              <Pressable
+                onPress={() => onSelectTransfers()}
+                style={({ pressed }) => [pressed && { opacity: 0.7 }]}
+                accessibilityRole="button"
+                accessibilityLabel={`${t('activity.transfers')}, ${formatMoney(transferTotal, currency)}`}
+              >
+                <View style={styles.rowHead}>
+                  <MaterialCommunityIcons name="swap-horizontal" size={18} color={theme.transfer} />
+                  <Text style={styles.transfersTitle} numberOfLines={1}>{t('activity.transfers')}</Text>
+                  <Text style={styles.transfersTotal}>{formatMoney(transferTotal, currency)}</Text>
+                </View>
+                <Text style={styles.transfersNote}>{t('analytics.transfers.note')}</Text>
+              </Pressable>
+              {routes.map((r) => {
+                const name = `${bidi(accountName.get(r.from) ?? '?')} ${ARROW} ${bidi(accountName.get(r.to) ?? '?')}`;
+                return (
+                  <Pressable
+                    key={r.key}
+                    onPress={() => onSelectTransfers(r.key)}
+                    style={({ pressed }) => [styles.route, pressed && { opacity: 0.7 }]}
+                    accessibilityRole="button"
+                    accessibilityLabel={`${name}, ${formatMoney(r.total, currency)}`}
+                  >
+                    <Text style={styles.routeName} numberOfLines={2}>{name}</Text>
+                    <Text style={styles.rowAmount}>{formatMoney(r.total, currency)}</Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+          )}
+      </ScrollView>
     </View>
   );
 }
@@ -369,4 +415,21 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   barFill: { height: '100%', borderRadius: 2 },
+  transfers: {
+    marginHorizontal: spacing.md,
+    marginTop: spacing.lg,
+    padding: spacing.md,
+    borderRadius: radii.lg,
+    backgroundColor: theme.bg2,
+    borderWidth: 1,
+    borderColor: theme.border,
+  },
+  transfersTitle: { flex: 1, color: theme.transfer, fontSize: sizes.md, fontFamily: font.bodySemi },
+  transfersTotal: { color: theme.transfer, fontSize: sizes.md, fontFamily: font.bodySemi },
+  transfersNote: { color: theme.text3, fontSize: sizes.xs, marginTop: 2, marginBottom: spacing.sm },
+  route: {
+    flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44, paddingVertical: 6,
+    borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: theme.border,
+  },
+  routeName: { flex: 1, color: theme.text1, fontSize: sizes.sm, fontFamily: font.body },
 });

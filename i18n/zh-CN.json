@@ -815,5 +815,11 @@
   "hero.waiting": "含尚未到账的 {amount}",
   "widget.stale": "打开 {app} 更新",
   "amounts.hide": "隐藏金额",
-  "amounts.show": "显示金额"
+  "amounts.show": "显示金额",
+  "activity.transfers": "转账",
+  "account.flow.in": "转入",
+  "account.flow.out": "转出",
+  "analytics.transfers.note": "在您自己的账户之间，不计入支出",
+  "netWorth.period.1m": "1月",
+  "account.chart.subtitle.1m": "最近 1 个月"
 }

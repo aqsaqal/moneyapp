@@ -4,7 +4,7 @@
 //                  totals card left/right → previous / next month)
 //   Totals card    Expenses big · Income small · "−12% vs last month ·
 //                  ₸103k/day · ₸3.1M projected" · share-month button
-//   Chips          All · top categories with amounts · More… · account
+//   Chips          All · search · transfers · top categories with amounts · More… · account
 //                  · (islamic) halal · search · clear
 //   See breakdown  → modal with the full category table (CategoriesAnalytics)
 //   List           SectionList, sticky day headers with the day's net,
@@ -46,13 +46,14 @@ import {
   useSubcategoryNames,
   useSubcategories,
 } from '@/hooks/useAppData';
-import { convert as fxConvert } from '@/utils/fx';
+import { convert as fxConvert, convertAt } from '@/utils/fx';
 import { catInfo } from '@/constants/categories';
 import { dayStr, formatMoney, formatMonthYear } from '@/utils/format';
 import { formatMoneyShort, type CurrencyCode } from '@/constants/currency';
 import { kv } from '@/utils/kv';
 import type { Transaction } from '@/utils/db/schema';
 import { ARROW, bidi, dirIcon, dirX, sgn } from '@/utils/direction';
+import { routeKey, transferSide } from '@/utils/transfers';
 
 /** `earned`: the net has income in it. */
 type Section = { title: string; net: number; earned: boolean; scheduled?: boolean; data: Transaction[] };
@@ -103,6 +104,8 @@ export default function Activity() {
   const [tagPickerOpen, setTagPickerOpen] = useState(false);
   // A tag deleted or merged away in Settings stops filtering.
   const filterTag = tagsList.some((g) => g.id === tagPicked) ? tagPicked : null;
+  /** 'all', or one from → to pair chosen in the breakdown. */
+  const [filterTransfers, setFilterTransfers] = useState<string | null>(null);
   const [filterAccount, setFilterAccount] = useState<string | null>(null);
   const [search, setSearch] = useState('');
   const [searchOpen, setSearchOpen] = useState(false);
@@ -110,10 +113,12 @@ export default function Activity() {
   const [accountPickerOpen, setAccountPickerOpen] = useState(false);
   const [breakdownOpen, setBreakdownOpen] = useState(false);
   const [pageLimit, setPageLimit] = useState(200);
-  const anyFilter = !!(filterCat || filterAccount || search || halalFilter || filterEvent || filterTag);
+  const anyFilter = !!(filterCat || filterAccount || search || halalFilter || filterEvent || filterTag || filterTransfers);
   const clearFilters = () => {
-    setFilterCat(null); setFilterAccount(null); setSearch(''); setSearchOpen(false); setHalalFilter(null); setFilterEvent(null); setFilterTag(null); setFilterSub(null);
+    setFilterCat(null); setFilterAccount(null); setSearch(''); setSearchOpen(false); setHalalFilter(null); setFilterEvent(null); setFilterTag(null); setFilterSub(null); setFilterTransfers(null);
   };
+  // Transfers have no category: choosing one side lets go of the other.
+  const pickTransfers = (key: string | null) => { setFilterTransfers(key); if (key) { setFilterCat(null); setFilterSub(null); } };
 
   // Deep link: flow://activity?view=categories opens the breakdown sheet.
   const params = useLocalSearchParams<{ view?: string; event?: string; tag?: string }>();
@@ -146,7 +151,8 @@ export default function Activity() {
   // The list stops at today, except when browsing a future month: there
   // every row is a scheduled transaction (e.g. a bill paid early from the
   // Plan tab and dated to its due day), so show them grouped by day.
-  const txns = useTransactions({
+  const loadedTxns = useTransactions({
+    type: filterTransfers ? 'transfer' : undefined,
     monthKey: listMonthKey,
     category: filterCat,
     accountId: filterAccount,
@@ -158,7 +164,8 @@ export default function Activity() {
     dateLte: isFutureMonth ? undefined : endOfToday,
     limit: pageLimit,
   });
-  const upcomingTxns = useTransactions({
+  const loadedUpcoming = useTransactions({
+    type: filterTransfers ? 'transfer' : undefined,
     category: filterCat,
     accountId: filterAccount,
     search: search || undefined,
@@ -169,7 +176,19 @@ export default function Activity() {
     dateGt: endOfToday,
     limit: 100,
   });
-  const reachedLimit = txns.length >= pageLimit;
+  const reachedLimit = loadedTxns.length >= pageLimit;
+  const onRoute = useCallback(
+    (list: Transaction[]) => (filterTransfers && filterTransfers !== 'all' ? list.filter((x) => routeKey(x) === filterTransfers) : list),
+    [filterTransfers],
+  );
+  const txns = useMemo(() => onRoute(loadedTxns), [onRoute, loadedTxns]);
+  const upcomingTxns = useMemo(() => onRoute(loadedUpcoming), [onRoute, loadedUpcoming]);
+  const monthTransfers = useTransactions({
+    monthKey: listMonthKey,
+    type: 'transfer',
+    dateLte: isFutureMonth ? undefined : endOfToday,
+    limit: 10_000,
+  });
   const hasAnyTxns = useTransactions({ limit: 1 }).length > 0;
 
   const { flow, expectedIncome, vsPrev, perDay, projected } = useMonthSummary(month);
@@ -198,6 +217,10 @@ export default function Activity() {
     accounts.forEach((a) => m.set(a.id, ((a.currency ?? currency) as CurrencyCode)));
     return m;
   }, [accounts, currency]);
+  const transferTotal = useMemo(
+    () => monthTransfers.reduce((s, x) => s + convertAt(x.amount, accountCcy.get(x.accountId ?? '') ?? currency, currency, x.date), 0),
+    [monthTransfers, accountCcy, currency],
+  );
   const accountName = useMemo(() => new Map(accounts.map((a) => [a.id, a.name])), [accounts]);
   const accountMeta = useMemo(
     () => new Map(accounts.map((a) => [a.id, { icon: a.icon, color: a.color }])),
@@ -325,13 +348,23 @@ export default function Activity() {
         {/* A chosen tag moves next to All, or nothing on screen says the
             list is filtered. */}
         {filterTag && tagChip}
+        {(monthTransfers.length > 0 || filterTransfers) && (() => {
+          const [from, to] = (filterTransfers ?? '').split('>');
+          // The total covers every account, so it goes when one is chosen.
+          const label = to
+            ? `${bidi(accountName.get(from) ?? '?')} ${ARROW} ${bidi(accountName.get(to) ?? '?')}`
+            : filterAccount ? t('activity.transfers') : `${t('activity.transfers')} ${formatMoneyShort(transferTotal, currency)}`;
+          return (
+            <Chip label={label} active={!!filterTransfers} color={theme.transfer} icon="swap-horizontal" onPress={() => pickTransfers(filterTransfers ? null : 'all')} />
+          );
+        })()}
         {usedCategories.map((c) => (
           <Chip
             key={`${c.kind}-${c.id}`}
             label={`${bidi(c.name)} ${c.kind === 'income' && own.hidden ? own.short(c.total, currency) : formatMoneyShort(c.total, currency, undefined, c.kind === 'income' ? '+' : '')}`}
             active={filterCat === c.id}
             color={c.color}
-            onPress={() => { setFilterCat(filterCat === c.id ? null : c.id); setFilterSub(null); }}
+            onPress={() => { setFilterCat(filterCat === c.id ? null : c.id); setFilterSub(null); setFilterTransfers(null); }}
           />
         ))}
         {filterCat && !usedCategories.some((c) => c.id === filterCat) && (
@@ -415,6 +448,7 @@ export default function Activity() {
           <View style={{ paddingBottom: 2, opacity: section.scheduled ? 0.85 : 1 }}>
             <TransactionRow
               t={tx}
+              side={transferSide(tx, filterAccount)}
               currency={currency}
               accountLabel={labelFor(tx)}
               fromCurrency={accountCcy.get(tx.accountId ?? '')}
@@ -459,7 +493,8 @@ export default function Activity() {
             onPickPeriod={() => { setBreakdownOpen(false); setMonthPickerOpen(true); }}
             accountId={filterAccount}
             currency={currency}
-            onSelectCategory={(id, sub) => { setFilterCat(id); setFilterSub(sub ?? null); setBreakdownOpen(false); }}
+            onSelectCategory={(id, sub) => { setFilterCat(id); setFilterSub(sub ?? null); setFilterTransfers(null); setBreakdownOpen(false); }}
+            onSelectTransfers={(key) => { pickTransfers(key ?? 'all'); setBreakdownOpen(false); }}
           />
         </SafeAreaView>
       </Modal>

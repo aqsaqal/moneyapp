@@ -815,5 +815,11 @@
   "hero.waiting": "Compte {amount} pas encore reçus",
   "widget.stale": "Ouvrez {app} pour actualiser",
   "amounts.hide": "Masquer les montants",
-  "amounts.show": "Afficher les montants"
+  "amounts.show": "Afficher les montants",
+  "activity.transfers": "Virements",
+  "account.flow.in": "Viré vers le compte",
+  "account.flow.out": "Viré depuis le compte",
+  "analytics.transfers.note": "Entre tes comptes, non compté comme dépense",
+  "netWorth.period.1m": "1m",
+  "account.chart.subtitle.1m": "sur le dernier mois"
 }

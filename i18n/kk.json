@@ -814,5 +814,11 @@
   "hero.waiting": "Әлі түспеген {amount} есепке алынған",
   "widget.stale": "Жаңарту үшін {app} ашыңыз",
   "amounts.hide": "Сомаларды жасыру",
-  "amounts.show": "Сомаларды көрсету"
+  "amounts.show": "Сомаларды көрсету",
+  "activity.transfers": "Аударымдар",
+  "account.flow.in": "Шотқа аударылды",
+  "account.flow.out": "Шоттан аударылды",
+  "analytics.transfers.note": "Өз шоттарыңыз арасында, шығынға саналмайды",
+  "netWorth.period.1m": "1а",
+  "account.chart.subtitle.1m": "соңғы бір айда"
 }

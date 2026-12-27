@@ -752,5 +752,11 @@
   "hero.waiting": "ఇంకా అందని {amount} కలిపి",
   "widget.stale": "నవీకరించడానికి {app} తెరవండి",
   "amounts.hide": "మొత్తాలను దాచు",
-  "amounts.show": "మొత్తాలను చూపు"
+  "amounts.show": "మొత్తాలను చూపు",
+  "activity.transfers": "బదిలీలు",
+  "account.flow.in": "ఖాతాలోకి వచ్చినవి",
+  "account.flow.out": "ఖాతా నుండి వెళ్లినవి",
+  "analytics.transfers.note": "మీ ఖాతాల మధ్య, ఖర్చుగా లెక్కించబడదు",
+  "netWorth.period.1m": "1నె",
+  "account.chart.subtitle.1m": "గత నెల రోజుల్లో"
 }

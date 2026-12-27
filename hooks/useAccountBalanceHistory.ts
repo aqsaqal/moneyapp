@@ -33,7 +33,7 @@ function granularityForMonths(monthsBack: number): 'daily' | 'weekly' | 'biweekl
 /** Walk-back algorithm shared between the inline chart on Account
  *  Detail and the full-screen expand. `monthsBack` is the window we
  *  care about; 1 ≤ monthsBack ≤ ~96. Sample frequency auto-tunes by
- *  window: 3m → daily, 6m → weekly, 1y/2y → biweekly, all → monthly. */
+ *  window: 1m and 3m → daily, 6m → weekly, 1y/2y → biweekly, all → monthly. */
 export function useAccountBalanceHistory(
   accountId: string,
   monthsBack: number,
@@ -46,7 +46,8 @@ export function useAccountBalanceHistory(
     if (!account) return [];
 
     const relevant = txns.filter(
-      (t) => t.accountId === accountId || t.toAccountId === accountId,
+      // Scheduled entries are not in the balance yet.
+      (t) => t.applied !== 0 && (t.accountId === accountId || t.toAccountId === accountId),
     );
 
     const granularity = granularityForMonths(monthsBack);

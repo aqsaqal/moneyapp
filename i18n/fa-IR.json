@@ -752,5 +752,11 @@
   "hero.waiting": "شامل {amount} که هنوز دریافت نشده",
   "widget.stale": "برای به‌روزرسانی {app} را باز کنید",
   "amounts.hide": "پنهان کردن مبالغ",
-  "amounts.show": "نمایش مبالغ"
+  "amounts.show": "نمایش مبالغ",
+  "activity.transfers": "انتقال‌ها",
+  "account.flow.in": "انتقال به حساب",
+  "account.flow.out": "انتقال از حساب",
+  "analytics.transfers.note": "بین حساب‌های شما، جزو هزینه‌ها حساب نمی‌شود",
+  "netWorth.period.1m": "1ماه",
+  "account.chart.subtitle.1m": "در یک ماه گذشته"
 }

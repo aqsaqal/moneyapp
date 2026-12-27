@@ -814,5 +814,11 @@
   "hero.waiting": "Учтено {amount}, ещё не получено",
   "widget.stale": "Откройте {app}, чтобы обновить",
   "amounts.hide": "Скрыть суммы",
-  "amounts.show": "Показать суммы"
+  "amounts.show": "Показать суммы",
+  "activity.transfers": "Переводы",
+  "account.flow.in": "Переведено на счёт",
+  "account.flow.out": "Переведено со счёта",
+  "analytics.transfers.note": "Между вашими счетами, расходом не считается",
+  "netWorth.period.1m": "1м",
+  "account.chart.subtitle.1m": "за последний месяц"
 }

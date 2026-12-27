@@ -752,5 +752,11 @@
   "hero.waiting": "Sisältää {amount}, jota ei ole vielä saatu",
   "widget.stale": "Päivitä avaamalla {app}",
   "amounts.hide": "Piilota summat",
-  "amounts.show": "Näytä summat"
+  "amounts.show": "Näytä summat",
+  "activity.transfers": "Siirrot",
+  "account.flow.in": "Siirretty tilille",
+  "account.flow.out": "Siirretty tililtä",
+  "analytics.transfers.note": "Omien tiliesi välillä, ei lasketa kuluksi",
+  "netWorth.period.1m": "1kk",
+  "account.chart.subtitle.1m": "viimeisen kuukauden aikana"
 }

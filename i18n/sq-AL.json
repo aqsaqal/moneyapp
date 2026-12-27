@@ -752,5 +752,11 @@
   "hero.waiting": "Përfshin {amount} ende të paarkëtuara",
   "widget.stale": "Hapni {app} për përditësim",
   "amounts.hide": "Fshih shumat",
-  "amounts.show": "Shfaq shumat"
+  "amounts.show": "Shfaq shumat",
+  "activity.transfers": "Transfertat",
+  "account.flow.in": "Transferuar në llogari",
+  "account.flow.out": "Transferuar nga llogaria",
+  "analytics.transfers.note": "Mes llogarive të tua, nuk llogaritet si shpenzim",
+  "netWorth.period.1m": "1m",
+  "account.chart.subtitle.1m": "gjatë muajit të fundit"
 }

@@ -752,5 +752,11 @@
   "hero.waiting": "รวม {amount} ที่ยังไม่ได้รับ",
   "widget.stale": "เปิด {app} เพื่ออัปเดต",
   "amounts.hide": "ซ่อนจำนวนเงิน",
-  "amounts.show": "แสดงจำนวนเงิน"
+  "amounts.show": "แสดงจำนวนเงิน",
+  "activity.transfers": "การโอน",
+  "account.flow.in": "โอนเข้า",
+  "account.flow.out": "โอนออก",
+  "analytics.transfers.note": "ระหว่างบัญชีของคุณ ไม่นับเป็นรายจ่าย",
+  "netWorth.period.1m": "1ด",
+  "account.chart.subtitle.1m": "ในช่วง 1 เดือนที่ผ่านมา"
 }

@@ -752,5 +752,11 @@
   "hero.waiting": "Inajumuisha {amount} ambazo bado hazijapokelewa",
   "widget.stale": "Fungua {app} ili kusasisha",
   "amounts.hide": "Ficha kiasi",
-  "amounts.show": "Onyesha kiasi"
+  "amounts.show": "Onyesha kiasi",
+  "activity.transfers": "Uhamisho",
+  "account.flow.in": "Iliyoingia",
+  "account.flow.out": "Iliyotoka",
+  "analytics.transfers.note": "Kati ya akaunti zako, haihesabiwi kama matumizi",
+  "netWorth.period.1m": "1m",
+  "account.chart.subtitle.1m": "katika mwezi uliopita"
 }

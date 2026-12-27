@@ -752,5 +752,11 @@
   "hero.waiting": "Počíta s {amount}, ktoré ešte neprišli",
   "widget.stale": "Otvorte {app} na aktualizáciu",
   "amounts.hide": "Skryť sumy",
-  "amounts.show": "Zobraziť sumy"
+  "amounts.show": "Zobraziť sumy",
+  "activity.transfers": "Prevody",
+  "account.flow.in": "Prevedené na účet",
+  "account.flow.out": "Prevedené z účtu",
+  "analytics.transfers.note": "Medzi vašimi účtami, nepočíta sa ako výdavok",
+  "netWorth.period.1m": "1m",
+  "account.chart.subtitle.1m": "za posledný mesiac"
 }

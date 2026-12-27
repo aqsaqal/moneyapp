@@ -752,5 +752,11 @@
   "hero.waiting": "Sisaldab {amount}, mis pole veel laekunud",
   "widget.stale": "Värskendamiseks ava {app}",
   "amounts.hide": "Peida summad",
-  "amounts.show": "Näita summasid"
+  "amounts.show": "Näita summasid",
+  "activity.transfers": "Ülekanded",
+  "account.flow.in": "Kontole kantud",
+  "account.flow.out": "Kontolt kantud",
+  "analytics.transfers.note": "Sinu kontode vahel, ei lähe kulude alla",
+  "netWorth.period.1m": "1k",
+  "account.chart.subtitle.1m": "viimase kuu jooksul"
 }

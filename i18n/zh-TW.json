@@ -752,5 +752,11 @@
   "hero.waiting": "含尚未入帳的 {amount}",
   "widget.stale": "打開 {app} 更新",
   "amounts.hide": "隱藏金額",
-  "amounts.show": "顯示金額"
+  "amounts.show": "顯示金額",
+  "activity.transfers": "轉帳",
+  "account.flow.in": "轉入",
+  "account.flow.out": "轉出",
+  "analytics.transfers.note": "在您自己的帳戶之間，不計入支出",
+  "netWorth.period.1m": "1月",
+  "account.chart.subtitle.1m": "最近 1 個月"
 }

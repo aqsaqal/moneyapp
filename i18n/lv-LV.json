@@ -752,5 +752,11 @@
   "hero.waiting": "Ietver {amount}, kas vēl nav saņemti",
   "widget.stale": "Atveriet {app}, lai atjauninātu",
   "amounts.hide": "Slēpt summas",
-  "amounts.show": "Rādīt summas"
+  "amounts.show": "Rādīt summas",
+  "activity.transfers": "Pārskaitījumi",
+  "account.flow.in": "Pārskaitīts uz kontu",
+  "account.flow.out": "Pārskaitīts no konta",
+  "analytics.transfers.note": "Starp taviem kontiem, netiek skaitīts kā izdevumi",
+  "netWorth.period.1m": "1m",
+  "account.chart.subtitle.1m": "pēdējā mēnesī"
 }
