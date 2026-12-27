@@ -641,7 +641,8 @@ income: no total or summary card changes. All of it is free.
   Delete account: the warning counts all transactions, not the 50 loaded.
 - Sums in `utils/transfers.ts`, tested. Seen on the iPhone simulator: English,
   Greek (amounts hidden), Arabic; two currencies.
-- [ ] Seen on the S26 (Flow Demo).
+- [x] Seen on the S26 (Flow Demo, 2026-12-27 phone time): chip, breakdown, account
+  page, 1m, month arrow, account filter, hidden amounts, delete warning.
 - [ ] Release work, last, when Saken says so and after Apple approves 1.6.2.
 
 ## Later
