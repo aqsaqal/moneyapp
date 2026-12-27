@@ -1,22 +1,24 @@
 # Flow roadmap
 
 Living document. Dates are when a decision was made, not promises.
-Last updated 2026-12-27.
+Last updated 2026-12-28.
 
-## Status — 1.6.2
+## Status — 1.6.3
 
+- Flow 1.6.3 was submitted to both stores on 2026-12-28 (seen in both
+  consoles): Android version code 12 at full rollout, iOS build 14 waiting for
+  review. Both go live by themselves on approval. That exact iOS build was not
+  run on a device; the features were seen on the simulator.
 - Flow 1.6.2 (Android version code 11) is live on Google Play since
-  2026-12-27, full rollout, with new pictures in 14 languages (seen in Play
-  Console). Saken checked the internal-track build on the S26 with real data.
-- Flow 1.6.2 (iOS build 13) was submitted to the App Store on 2026-12-27 and
-  goes live by itself on approval. That exact build was not run on a device;
-  the features were seen on the simulator with a development build.
+  2026-12-27, with new pictures in 14 languages. On the App Store Saken
+  withdrew it (iOS build 13) on 2026-12-28 for 1.6.3; it never reached users
+  there.
 - Flow 1.6.1 (iOS build 12, Android version code 10) was in review at both
   stores when Saken withdrew it on 2026-12-27 for 1.6.2. It never reached
   users.
 - Flow 1.6 (Android version code 8) was live on Google Play before it. On the
-  App Store 1.5, 1.6 and 1.6.1 were never released: it goes from 1.4 straight
-  to 1.6.2, and What's New there covers them all.
+  App Store 1.5 to 1.6.2 were never released: it goes from 1.4 straight to
+  1.6.3, and What's New there covers them all.
 - Flow 1.4 (iOS build 6, Android version code 6) went live on both stores,
   as reported by Saken on 2026-12-10. The live builds were not opened to
   confirm, at their request.
@@ -622,7 +624,7 @@ Design and pictures: `docs/superpowers/specs/2026-12-27-home-1.6.2-design.md`.
 - [x] Release work, 2026-12-27. Play: live. App Store: submitted, in Apple's
   queue. Demo switches checked off in both builds.
 
-## Next build — 1.6.3 (design approved 2026-12-28)
+## In release — 1.6.3 (design approved and submitted 2026-12-28)
 
 From Lokesh's feedback, agreed with Saken. Transfers are neither spending nor
 income: no total or summary card changes. All of it is free.
@@ -647,10 +649,10 @@ income: no total or summary card changes. All of it is free.
   Greek (amounts hidden), Arabic; two currencies.
 - [x] Seen on the S26 (Flow Demo, 2026-12-27 phone time): chip, breakdown, account
   page, 1m, month arrow, account filter, hidden amounts, delete warning.
-- [ ] Release work, started 2026-12-28. Saken withdrew 1.6.2 from the App Store
+- [x] Release work, started 2026-12-28. Saken withdrew 1.6.2 from the App Store
   for it. Android code 12: on Play's internal track, production release
   prepared. iOS build 14: attached to 1.6.3, every text and the 1.6.2 pictures
-  in place (the pictured screens did not change). Both wait for Saken's submit.
+  in place (the pictured screens did not change). Saken submitted both.
 
 ## Later
 
