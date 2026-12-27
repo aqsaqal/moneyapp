@@ -1,7 +1,7 @@
 # Flow roadmap
 
 Living document. Dates are when a decision was made, not promises.
-Last updated 2026-12-26.
+Last updated 2026-12-27.
 
 ## Status — 1.6.1
 
@@ -584,6 +584,17 @@ above 1.6).
   version code 10; notes in 14 languages (machine translated). Demo switches
   checked off in both store builds. Not checked: the store builds
   themselves on a phone.
+
+## Next build — 1.6.2 (design proposed 2026-12-27)
+
+Design and pictures: `docs/superpowers/specs/2026-12-27-home-1.6.2-design.md`.
+Nothing is built until Saken approves it.
+
+- Safe to spend card: shorter, days include today, ends in projected savings.
+- Widget: one answer, the next bill, a + button; right on the next day too.
+- Hide amounts: an eye button on Home and Accounts.
+- New store pictures of Home and the widget.
+- Release work, last, when Saken says so.
 
 ## Later
 
