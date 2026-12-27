@@ -8,7 +8,8 @@ Last updated 2026-12-28.
 - Flow 1.6.3 was submitted to both stores on 2026-12-28 (seen in both
   consoles): Android version code 12 at full rollout, iOS build 14 waiting for
   review. Both go live by themselves on approval. That exact iOS build was not
-  run on a device; the features were seen on the simulator.
+  run on a device; its code was run on the simulator on 2026-12-28, the
+  transfer screens also in production mode (minified).
 - Flow 1.6.2 (Android version code 11) is live on Google Play since
   2026-12-27, with new pictures in 14 languages. On the App Store Saken
   withdrew it (iOS build 13) on 2026-12-28 for 1.6.3; it never reached users
