@@ -602,6 +602,15 @@ Design and pictures: `docs/superpowers/specs/2026-12-27-home-1.6.2-design.md`.
 - [x] Hide amounts: an eye button on Home and Accounts. Seen on the S26 on all
   tabs, an account's page and net worth, and after closing the app; on the
   widget on both systems.
+- [x] From feedback (Saken agreed, 2026-12-27): the month's projection counts
+  unpaid bills; Avg/day uses finished days and says "with bills"; "Counts X
+  not received yet" while income is awaited; an overdue bill also on the small
+  and one-row widgets, not on the Home card (it has its own tile); no plus or
+  minus beside hidden amounts; readable greys in every theme; "1 foreign
+  account". Seen on the S26, the emulator (light, large text, income awaited)
+  and the iPhone simulator (English, Russian, Kazakh; small and medium widget).
+  Turned down: counting only received income, comparing the projection with
+  last month's total.
 - Not seen on a screen: the amber and red verdicts, the first three days of a
   month (tests only), the iPhone Lock Screen widget, the other languages.
 - [ ] New store pictures of Home and the widget.

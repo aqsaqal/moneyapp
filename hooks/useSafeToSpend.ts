@@ -7,7 +7,7 @@ import type { CurrencyCode } from '@/constants/currency';
 import { convert } from '@/utils/fx';
 import { kv } from '@/utils/kv';
 import { monthKey } from '@/utils/format';
-import { nextBill, safeToSpend, type SafeInput } from '@/utils/safeToSpend';
+import { safeToSpend, type SafeInput } from '@/utils/safeToSpend';
 import { useMonthFlow, usePaidItemsForMonth, useRecurring, useRecurringIncome, useVariableSpend } from '@/hooks/useAppData';
 
 export function useSafeToSpend() {
@@ -56,12 +56,8 @@ export function useSafeToSpend() {
         : null,
       closeBelow: convert(20, 'USD', currency),
     };
-    const today = new Date();
-    const due = nextBill(bills, today, (id, m) => (m.getMonth() === today.getMonth() ? paidIds : paidNextIds).has(id));
     return {
       currency,
-      /** The oldest bill whose day has passed unpaid. */
-      overdue: due && due.inDays < 0 ? due.bill : null,
       input,
       result: safeToSpend(input),
       plannedIncome: Math.max(flow.income, expectedIncome),
