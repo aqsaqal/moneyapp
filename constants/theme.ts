@@ -172,6 +172,10 @@ export function activeThemeIsLight(): boolean {
   return theme === palettes.light;
 }
 
+/** Under the last row of a tab: the + button stands 16 above the tab bar and
+ *  must not cover it. */
+export const TAB_END_SPACE = 40;
+
 export const spacing = {
   xs: 4,
   sm: 8,

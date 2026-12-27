@@ -22,7 +22,7 @@ import { Modal, Pressable, ScrollView, SectionList, StyleSheet, Text, View } fro
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { theme, spacing, font, sizes, radii } from '@/constants/theme';
+import { TAB_END_SPACE, theme, spacing, font, sizes, radii } from '@/constants/theme';
 import { TransactionRow } from '@/components/TransactionRow';
 import { SearchBar } from '@/components/SearchBar';
 import { MonthArc, MonthCompareLine } from '@/components/MonthArc';
@@ -436,7 +436,6 @@ export default function Activity() {
                 <Text style={styles.loadMoreText}>{t('activity.loadMore')}</Text>
               </Pressable>
             )}
-            <View style={{ height: 100 }} />
           </View>
         }
       />
@@ -540,7 +539,7 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: theme.bg },
   top: { paddingHorizontal: spacing.lg, paddingTop: spacing.lg, paddingBottom: spacing.sm, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   title: { color: theme.text1, fontSize: sizes.xxxl, fontFamily: font.displayBold },
-  scroll: { paddingHorizontal: spacing.lg, paddingBottom: spacing.xxl },
+  scroll: { paddingHorizontal: spacing.lg, paddingBottom: TAB_END_SPACE },
   headerBlock: { gap: spacing.md, paddingBottom: spacing.sm },
   periodRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   periodMid: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm, minWidth: 0 },

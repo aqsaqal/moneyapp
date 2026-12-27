@@ -13,7 +13,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { useOncePress } from '@/hooks/useOncePress';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { theme, spacing, font, sizes, radii } from '@/constants/theme';
+import { TAB_END_SPACE, theme, spacing, font, sizes, radii } from '@/constants/theme';
 import { APP_NAME } from '@/constants/flavor';
 import { FeatureSlots } from '@/features';
 import { DisposableHeroCard } from '@/components/BalanceCard';
@@ -168,8 +168,6 @@ export default function Home() {
 
         {/* One-time nudge to put the Safe to spend widget on the home screen. */}
         {plannedIncome > 0 && <WidgetNudgeCard />}
-
-        <View style={{ height: 100 }} />
       </ScrollView>
     </SafeAreaView>
   );
@@ -177,7 +175,7 @@ export default function Home() {
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: theme.bg },
-  scroll: { paddingHorizontal: spacing.lg, paddingBottom: spacing.lg, gap: spacing.lg },
+  scroll: { paddingHorizontal: spacing.lg, paddingBottom: TAB_END_SPACE, gap: spacing.lg },
   dateLine: { color: theme.text3, fontSize: sizes.xs, marginTop: 2 },
   header: {
     flexDirection: 'row',

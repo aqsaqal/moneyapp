@@ -23,7 +23,7 @@ import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-nati
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter, useLocalSearchParams } from 'expo-router';
-import { theme, spacing, font, sizes, radii } from '@/constants/theme';
+import { TAB_END_SPACE, theme, spacing, font, sizes, radii } from '@/constants/theme';
 import { RecurringRow } from '@/components/RecurringRow';
 import { SectionHeader } from '@/components/Sections';
 import { RecurringSheet } from '@/components/RecurringSheet';
@@ -232,7 +232,6 @@ export default function PlanScreen() {
         {segment === 'debts' && <DebtsSegment />}
         {/* Islamic: Zakat + Sadaqa nav rows. Generic: renders nothing. */}
         <FeatureSlots.PlanTabExtras onNavigate={(p) => router.push(p as never)} />
-        <View style={{ height: 100 }} />
       </ScrollView>
       <PickerSheet
         visible={monthPickerOpen}
@@ -1223,7 +1222,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   segCountActive: { color: theme.accent, backgroundColor: theme.bg },
-  scroll: { paddingHorizontal: spacing.lg, paddingBottom: spacing.xxl, gap: spacing.lg },
+  scroll: { paddingHorizontal: spacing.lg, paddingBottom: TAB_END_SPACE, gap: spacing.lg },
   periodRow: {
     flexDirection: 'row',
     alignItems: 'center',

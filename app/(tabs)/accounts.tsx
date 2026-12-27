@@ -31,7 +31,7 @@ import {
   type RenderItemParams,
 } from 'react-native-draggable-flatlist';
 import { useOncePress } from '@/hooks/useOncePress';
-import { theme, spacing, font, sizes, radii } from '@/constants/theme';
+import { TAB_END_SPACE, theme, spacing, font, sizes, radii } from '@/constants/theme';
 import { SectionHeader } from '@/components/Sections';
 import { AccountSheet } from '@/components/AccountSheet';
 import { Icon } from '@/components/Icon';
@@ -405,7 +405,6 @@ function OverviewAndAccounts({ overviewHidden, face, swipe }: { overviewHidden: 
             </Text>
           </View>
         )}
-        <View style={{ height: 100 }} />
       </NestableScrollContainer>
 
       <AccountsHelpSheet visible={helpOpen} onClose={() => setHelpOpen(false)} />
@@ -692,7 +691,7 @@ const styles = StyleSheet.create({
     borderColor: theme.border,
   },
   headerBtnActive: { borderColor: theme.accentMid, backgroundColor: theme.accentDim },
-  scroll: { paddingHorizontal: spacing.lg, paddingBottom: spacing.xxl, gap: spacing.md },
+  scroll: { paddingHorizontal: spacing.lg, paddingBottom: TAB_END_SPACE, gap: spacing.md },
   foreignNote: {
     color: theme.text3,
     fontSize: sizes.xs,
