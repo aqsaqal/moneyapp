@@ -1,0 +1,26 @@
+diff --git a/node_modules/react-native-gesture-handler/lib/module/components/ReanimatedSwipeable/ReanimatedSwipeable.js b/node_modules/react-native-gesture-handler/lib/module/components/ReanimatedSwipeable/ReanimatedSwipeable.js
+index 5f2f759..ff9f2b9 100644
+--- a/node_modules/react-native-gesture-handler/lib/module/components/ReanimatedSwipeable/ReanimatedSwipeable.js
++++ b/node_modules/react-native-gesture-handler/lib/module/components/ReanimatedSwipeable/ReanimatedSwipeable.js
+@@ -340,6 +340,8 @@ const Swipeable = props => {
+     enabled: enabled ?? true,
+     enableTrackpadTwoFingerGesture: enableTrackpadTwoFingerGesture,
+     activeOffsetX: [dragOffsetFromRight, dragOffsetFromLeft],
++    // Flow: up or down movement belongs to the list, not to the row.
++    failOffsetY: [-12, 12],
+     simultaneousWith,
+     requireToFail,
+     block,
+diff --git a/node_modules/react-native-gesture-handler/src/components/ReanimatedSwipeable/ReanimatedSwipeable.tsx b/node_modules/react-native-gesture-handler/src/components/ReanimatedSwipeable/ReanimatedSwipeable.tsx
+index b62da83..fb41ab0 100644
+--- a/node_modules/react-native-gesture-handler/src/components/ReanimatedSwipeable/ReanimatedSwipeable.tsx
++++ b/node_modules/react-native-gesture-handler/src/components/ReanimatedSwipeable/ReanimatedSwipeable.tsx
+@@ -606,6 +606,8 @@ const Swipeable = (props: SwipeableProps) => {
+         typeof dragOffsetFromRight,
+         typeof dragOffsetFromLeft,
+       ],
++      // Flow: up or down movement belongs to the list, not to the row.
++      failOffsetY: [-12, 12] as [number, number],
+       simultaneousWith,
+       requireToFail,
+       block,

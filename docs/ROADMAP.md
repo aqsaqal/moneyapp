@@ -639,6 +639,10 @@ income: no total or summary card changes. All of it is free.
 - [x] Account chart: scheduled entries no longer count as if they had happened;
   their rows say "Scheduled". Hidden amounts: no + or − before the stars there.
   Delete account: the warning counts all transactions, not the 50 loaded.
+- [x] Scrolling Activity and an account's list no longer opens a row's delete or
+  repeat: 30 points sideways are needed, and up or down movement goes to the
+  list (`patches/react-native-gesture-handler`; Accounts rows too). Before and
+  after compared on the S26 with the same curved thumb movement.
 - Sums in `utils/transfers.ts`, tested. Seen on the iPhone simulator: English,
   Greek (amounts hidden), Arabic; two currencies.
 - [x] Seen on the S26 (Flow Demo, 2026-12-27 phone time): chip, breakdown, account

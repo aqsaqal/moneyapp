@@ -156,7 +156,15 @@ function TransactionRowInner({ t, currency = 'USD', onPressMore, onRepeat, tag, 
 
   return (
     <>
-      <Swipeable ref={swipeRef} renderRightActions={renderRightActions} renderLeftActions={renderLeftActions}>
+      {/* The default of 10 opens the row on a slightly slanted scroll. The row also gives up
+          on up or down movement: patches/react-native-gesture-handler. */}
+      <Swipeable
+        ref={swipeRef}
+        renderRightActions={renderRightActions}
+        renderLeftActions={renderLeftActions}
+        dragOffsetFromLeft={30}
+        dragOffsetFromRight={-30}
+      >
         <Pressable
           onLongPress={() => setSheetOpen(true)}
           // Wrap the caller's onPress so a double-tap can't trigger
