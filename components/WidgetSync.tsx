@@ -58,7 +58,8 @@ export function WidgetSync() {
       const due = nextBill(safe.bills, date, isPaid);
       let next = '';
       if (due) {
-        const name = shortName(due.bill.name);
+        // Isolated: an Arabic name in English text would pull the amount round.
+        const name = `\u2068${shortName(due.bill.name)}\u2069`;
         const amount = formatMoney(due.bill.amount, (due.bill.currency ?? currency) as CurrencyCode, undefined, 0);
         next = due.inDays < 0
           ? t('widget.overdue', { name, amount })

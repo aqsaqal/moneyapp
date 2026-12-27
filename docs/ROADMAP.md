@@ -585,16 +585,25 @@ above 1.6).
   checked off in both store builds. Not checked: the store builds
   themselves on a phone.
 
-## Next build — 1.6.2 (design proposed 2026-12-27)
+## Next build — 1.6.2 (design approved and built 2026-12-27)
 
 Design and pictures: `docs/superpowers/specs/2026-12-27-home-1.6.2-design.md`.
-Nothing is built until Saken approves it.
 
-- Safe to spend card: shorter, days include today, ends in projected savings.
-- Widget: one answer, the next bill, a + button; right on the next day too.
-- Hide amounts: an eye button on Home and Accounts.
-- New store pictures of Home and the widget.
-- Release work, last, when Saken says so.
+- [x] Safe to spend card: shorter, days include today, ends in projected
+  savings. Seen on the S26 (Flow Demo, English), the Android emulator (Urdu,
+  English) and the iPhone simulator (English, German, Russian). The sums are
+  in `utils/safeToSpend.ts`, tested, and shared by Home and the widget.
+- [x] Widget: one answer, the next or overdue bill, a + button. Android on the
+  emulator: small, wide, one row high, tomorrow, January 1, and past the seven
+  days ("Open Flow to update"). iPhone on the simulator: medium with real
+  numbers, small and large in the gallery with sample numbers.
+- [x] Hide amounts: an eye button on Home and Accounts. Seen on the S26 on all
+  tabs, an account's page and net worth, and after closing the app; on the
+  widget on both systems.
+- Not seen on a screen: the amber and red verdicts, the first three days of a
+  month (tests only), the iPhone Lock Screen widget, the other languages.
+- [ ] New store pictures of Home and the widget.
+- [ ] Release work, last, when Saken says so.
 
 ## Later
 
