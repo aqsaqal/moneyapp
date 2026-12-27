@@ -214,14 +214,14 @@ def compose(lang, shot, caption, sub, height):
         top, bottom = card_edges(im, 700, above + 10)
         p.zoom(screen, (48, top, 1272, bottom), 1290)
     elif shot == 'plan':
-        top, bottom = card_edges(im, 300, 760 if tall else 600)
+        top, bottom = card_edges(im, 300, 780 if tall else 600)
         p.zoom(screen, (48, top, 1272, bottom), 1225)
     elif shot == 'event':
-        top, bottom = card_edges(im, 700, 430 if tall else 320)
+        top, bottom = card_edges(im, 700, 360 if tall else 320)
         p.zoom(screen, (48, top, 1272, bottom), 1010)
     elif shot == 'breakdown':
         top = food_row(im, lang in RTL)
-        p.zoom(screen, (0, top, 1320, top + (600 if tall else 520)), 740 + round(top * 1040 / W) - 85)
+        p.zoom(screen, (0, top, 1320, top + 520), 740 + round(top * 1040 / W) - 85)
     elif shot == 'accounts':
         top, bottom = card_edges(im, 300, 470)
         p.zoom(screen, (48, top, 1272, bottom), 1180 if tall else 1110)
