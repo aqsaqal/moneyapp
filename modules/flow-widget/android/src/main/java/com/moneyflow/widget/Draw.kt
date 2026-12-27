@@ -160,10 +160,11 @@ object Draw {
     val showPlus = !small && day != null && snap.addUrl.isNotEmpty()
 
     // Pick the richest content that fits the height, then the biggest type
-    // that fits; estimates only decide what to show. Line height without
-    // font padding is about 1.2 x the size.
+    // that fits; estimates only decide what to show.
     val fs = ctx.resources.configuration.fontScale
-    fun lh(sp: Float) = sp * fs * 1.2f
+    // Arabic and Urdu letters stand taller.
+    val tall = if (snap.rtl) 1.5f else 1.25f
+    fun lh(sp: Float) = sp * fs * tall
     class Tier(val pad: Int, val amount: Float, val body: Float, val verdict: Float)
     // lines: 0 the amount alone, 1 + average, 2 + days left (small) or the
     // verdict (wide), 3 + the next bill.
@@ -174,28 +175,29 @@ object Draw {
         (if (lines >= 3) 4 + lh(t.body) else 0f) +
         (if (top) 12 + lh(10f) + 3 * (lh(t.body) + 6) else 0f)
     }
+    val huge = Tier(18, if (small) 40f else 44f, if (small) 17f else 16f, 18f)
     val big = Tier(18, if (small) 32f else 38f, 14f, 16f)
     val mid = Tier(14, if (small) 27f else 32f, 13f, 14f)
     val dense = Tier(10, 24f, 12f, 13f)
     val most = if (small || day?.next.isNullOrEmpty()) 2 else 3
     val hasTop = !small && day != null && snap.top.isNotEmpty() && snap.topIsFor(day)
     val plans = ArrayList<Plan>()
-    if (hasTop) for (t in listOf(big, mid, dense)) plans += Plan(t, true, most, true)
-    for (lines in most downTo 1) for (t in listOf(big, mid, dense)) plans += Plan(t, true, lines, false)
+    // The categories only where there is room to spare, never squeezed in.
+    if (hasTop) for (t in listOf(huge, big, mid)) plans += Plan(t, true, most, true)
+    for (lines in most downTo 1) for (t in listOf(huge, big, mid, dense)) plans += Plan(t, true, lines, false)
     plans += Plan(dense, true, 0, false)
     plans += Plan(dense, false, 0, false)
     val plan = plans.firstOrNull { it.need + 3 <= hDp } ?: plans.last()
     val t = plan.t
 
-    // The top rows stretch up to 8dp of air each side; past that the rest
-    // stays empty at the bottom. Without them the lines sit centred.
+    // The layout centres the lines. The top rows stretch to fill the height,
+    // up to 8dp of air each side; past that the rest stays empty below them.
     val slack = max(0f, hDp - plan.need)
-    var padTop = t.pad.toFloat()
-    var padBottom = t.pad.toFloat()
-    if (plan.top) padBottom += max(0f, slack - 3 * 12f)
-    else if (slack < 60) { padTop += slack / 2; padBottom += slack / 2 }
+    val padBottom = t.pad + (if (plan.top) max(0f, slack - 3 * 12f) else 0f)
     val pad = (t.pad * d).roundToInt()
-    views.setViewPadding(R.id.fw_content, pad, (padTop * d).roundToInt(), pad, (padBottom * d).roundToInt())
+    // In a low widget the lines sit beside the button, not under it.
+    val padEnd = if (showPlus && hDp < 110) pad + (48 * d).roundToInt() else pad
+    views.setViewPadding(R.id.fw_content, if (snap.rtl) padEnd else pad, pad, if (snap.rtl) pad else padEnd, (padBottom * d).roundToInt())
     for (idv in intArrayOf(R.id.fw_average, R.id.fw_dayline, R.id.fw_next,
                            R.id.fw_tl1, R.id.fw_tl2, R.id.fw_tl3, R.id.fw_tv1, R.id.fw_tv2, R.id.fw_tv3))
       views.setTextViewTextSize(idv, TypedValue.COMPLEX_UNIT_SP, t.body)

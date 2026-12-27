@@ -70,7 +70,7 @@ import { convert } from '@/utils/fx';
 import { type CurrencyCode } from '@/constants/currency';
 import { kv } from '@/utils/kv';
 import { canUse } from '@/utils/pro';
-import { useOwnMoney } from '@/hooks/useOwnMoney';
+import { HIDDEN_PERCENT, useOwnMoney } from '@/hooks/useOwnMoney';
 import { useT } from '@/hooks/useT';
 import { getLocale } from '@/utils/i18n';
 import { HeaderSettingsButton } from '@/components/HeaderSettingsButton';
@@ -969,7 +969,7 @@ function GoalsSegment() {
                 {own.money(current, goalCcy)} / {own.money(g.targetAmount, goalCcy)} · {acct?.name ?? '—'}
               </Text>
             </View>
-            <Text style={[styles.goalPct, { color: g.color }]}>{own.hidden ? '**' : Math.round(pct * 100)}%</Text>
+            <Text style={[styles.goalPct, { color: g.color }]}>{own.hidden ? HIDDEN_PERCENT : `${Math.round(pct * 100)}%`}</Text>
           </View>
           <View style={[styles.barBg, { marginTop: 8 }]}>
             <View style={[styles.barFill, { width: `${pct * 100}%`, backgroundColor: g.color }]} />

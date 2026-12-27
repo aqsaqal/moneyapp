@@ -10,7 +10,7 @@ import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { theme, font, sizes, spacing } from '@/constants/theme';
-import { useOwnMoney } from '@/hooks/useOwnMoney';
+import { HIDDEN_PERCENT, useOwnMoney } from '@/hooks/useOwnMoney';
 import { useT } from '@/hooks/useT';
 import { formatMoney, formatMoneyCompact, type CurrencyCode } from '@/constants/currency';
 import { mirrored, sgn, tracking } from '@/utils/direction';
@@ -47,7 +47,7 @@ export function MonthArc({
     spent == null ? theme.text3 : own.hidden ? theme.accent : spent > 1 ? theme.expense : spent > 0.8 ? theme.warning : theme.accent;
   const incomeLabel = t(waiting ? 'activity.stat.expectedIncome' : 'analytics.income');
   // The share left and the arc would give the income away.
-  const leftText = left == null ? '–' : own.hidden ? '**%' : `${left < 0 ? sgn('−') : ''}${Math.abs(left)}%`;
+  const leftText = left == null ? '–' : own.hidden ? HIDDEN_PERCENT : `${left < 0 ? sgn('−') : ''}${Math.abs(left)}%`;
   const summary = [
     `${t('analytics.expense')} ${formatMoney(expense, currency)}`,
     `${incomeLabel} ${own.money(base, currency)}`,

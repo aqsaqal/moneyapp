@@ -9,6 +9,9 @@ import { useMemo, useSyncExternalStore } from 'react';
 import { formatMoney, formatMoneyCompact, formatMoneyShort, maskedMoney, type CurrencyCode } from '@/constants/currency';
 import { kv } from '@/utils/kv';
 
+/** Kept left to right, or Arabic shows it as %**. */
+export const HIDDEN_PERCENT = '\u2066**%\u2069';
+
 const KEY = 'hideAmounts';
 const listeners = new Set<() => void>();
 const read = () => kv.get(KEY) === '1';
