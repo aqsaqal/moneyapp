@@ -21,6 +21,8 @@ locale() { case "$1" in en) echo en-US;; es) echo es-ES;; pt) echo pt-BR;; fr) e
 apple_lang() { case "$1" in pt) echo pt-BR;; zh) echo zh-Hans;; *) echo "$1";; esac; }
 
 xcrun simctl status_bar booted override --time "9:41" --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3 2>/dev/null
+# A large-text check leaves its size behind, and every picture would then have it.
+xcrun simctl ui booted content_size large
 # The settings below are lost if the app is not running to receive them.
 xcrun simctl launch booted $APP >/dev/null; sleep "${BOOT_WAIT:-8}"
 go dismiss 2; go pro:on 2
