@@ -5,16 +5,17 @@ Last updated 2026-12-27.
 
 ## Status — 1.6.2
 
-- Flow 1.6.2 (Android version code 11) was submitted to Google Play
-  production on 2026-12-27 with new pictures in 14 languages; it goes live
-  by itself on approval. It is on the internal track, and Saken checked that
-  build on the S26 with real data. iOS build 13 is uploaded; the App Store
-  page is being filled in, not submitted yet.
+- Flow 1.6.2 (Android version code 11) is live on Google Play since
+  2026-12-27, full rollout, with new pictures in 14 languages (seen in Play
+  Console). Saken checked the internal-track build on the S26 with real data.
+- Flow 1.6.2 (iOS build 13) was submitted to the App Store on 2026-12-27 and
+  goes live by itself on approval. That exact build was not run on a device;
+  the features were seen on the simulator with a development build.
 - Flow 1.6.1 (iOS build 12, Android version code 10) was in review at both
   stores when Saken withdrew it on 2026-12-27 for 1.6.2. It never reached
   users.
-- Flow 1.6 (Android version code 8) is live on Google Play. On the App
-  Store 1.5, 1.6 and 1.6.1 were never released: it goes from 1.4 straight
+- Flow 1.6 (Android version code 8) was live on Google Play before it. On the
+  App Store 1.5, 1.6 and 1.6.1 were never released: it goes from 1.4 straight
   to 1.6.2, and What's New there covers them all.
 - Flow 1.4 (iOS build 6, Android version code 6) went live on both stores,
   as reported by Saken on 2026-12-10. The live builds were not opened to
@@ -618,8 +619,8 @@ Design and pictures: `docs/superpowers/specs/2026-12-27-home-1.6.2-design.md`.
   2026-12-27. Plan is the earlier picture except in Arabic and Urdu: late in a
   month every sample bill is paid and the list is empty. There is no store
   picture of the widget.
-- [ ] Release work, started 2026-12-27. Play: submitted. App Store: build 13
-  uploaded, submission is Saken's click. Demo switches checked off in both.
+- [x] Release work, 2026-12-27. Play: live. App Store: submitted, in Apple's
+  queue. Demo switches checked off in both builds.
 
 ## Later
 
