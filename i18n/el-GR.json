@@ -754,8 +754,8 @@
   "amounts.hide": "Απόκρυψη ποσών",
   "amounts.show": "Εμφάνιση ποσών",
   "activity.transfers": "Μεταφορές",
-  "account.flow.in": "Μεταφορές προς τον λογαριασμό",
-  "account.flow.out": "Μεταφορές από τον λογαριασμό",
+  "account.flow.in": "Εισερχόμενες μεταφορές",
+  "account.flow.out": "Εξερχόμενες μεταφορές",
   "analytics.transfers.note": "Μεταξύ των λογαριασμών σας, δεν μετρούν ως έξοδα",
   "netWorth.period.1m": "1μ",
   "account.chart.subtitle.1m": "τον τελευταίο μήνα"

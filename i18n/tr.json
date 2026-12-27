@@ -816,8 +816,8 @@
   "amounts.hide": "Tutarları gizle",
   "amounts.show": "Tutarları göster",
   "activity.transfers": "Transferler",
-  "account.flow.in": "Hesaba gelen",
-  "account.flow.out": "Hesaptan giden",
+  "account.flow.in": "Gelen transfer",
+  "account.flow.out": "Giden transfer",
   "analytics.transfers.note": "Kendi hesapların arasında, harcama sayılmaz",
   "netWorth.period.1m": "1a",
   "account.chart.subtitle.1m": "son bir ayda"

@@ -754,8 +754,8 @@
   "amounts.hide": "रकमा लपवा",
   "amounts.show": "रकमा दाखवा",
   "activity.transfers": "हस्तांतरणे",
-  "account.flow.in": "खात्यात आले",
-  "account.flow.out": "खात्यातून गेले",
+  "account.flow.in": "हस्तांतरणाने आले",
+  "account.flow.out": "हस्तांतरणाने गेले",
   "analytics.transfers.note": "तुमच्याच खात्यांमधील, खर्चात मोजले जात नाही",
   "netWorth.period.1m": "1म",
   "account.chart.subtitle.1m": "गेल्या एका महिन्यात"

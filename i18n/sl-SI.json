@@ -756,7 +756,7 @@
   "activity.transfers": "Prenosi",
   "account.flow.in": "Preneseno na račun",
   "account.flow.out": "Preneseno z računa",
-  "analytics.transfers.note": "Med vašimi računi, ne šteje kot strošek",
+  "analytics.transfers.note": "Med lastnimi računi, ne šteje kot strošek",
   "netWorth.period.1m": "1m",
   "account.chart.subtitle.1m": "v zadnjem mesecu"
 }

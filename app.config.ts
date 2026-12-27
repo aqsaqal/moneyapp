@@ -28,7 +28,7 @@ const config: ExpoConfig = {
   name: process.env.APP_NAME ?? 'Flow',
   slug: isIslamic ? 'amanah' : 'flow',
   scheme: process.env.APP_SCHEME ?? 'flow',
-  version: '1.6.2',
+  version: '1.6.3',
   orientation: 'portrait',
   userInterfaceStyle: 'dark',
   icon: ICON,
@@ -42,7 +42,7 @@ const config: ExpoConfig = {
     // Increment monotonically per upload to App Store Connect — see the
     // checklist in v2-features.md §1.1. version stays the marketing
     // string ('1.0.0'); buildNumber is what Apple uniques on.
-    buildNumber: '13',
+    buildNumber: '14',
     supportsTablet: false,
     icon: ICON,
     requireFullScreen: true,
@@ -85,7 +85,7 @@ const config: ExpoConfig = {
     // Increment monotonically per submitted APK / AAB. Once a higher
     // versionCode lands in Play Console you can never re-upload a
     // lower one for that track.
-    versionCode: 11,
+    versionCode: 12,
     adaptiveIcon: {
       foregroundImage: ADAPTIVE_ICON,
       backgroundColor: SPLASH_BG,

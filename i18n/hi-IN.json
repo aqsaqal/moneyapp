@@ -754,8 +754,8 @@
   "amounts.hide": "राशि छिपाएँ",
   "amounts.show": "राशि दिखाएँ",
   "activity.transfers": "ट्रांसफर",
-  "account.flow.in": "खाते में आया",
-  "account.flow.out": "खाते से गया",
+  "account.flow.in": "ट्रांसफर से आया",
+  "account.flow.out": "ट्रांसफर से गया",
   "analytics.transfers.note": "आपके अपने खातों के बीच, खर्च में नहीं गिना जाता",
   "netWorth.period.1m": "1मा",
   "account.chart.subtitle.1m": "पिछले एक महीने में"

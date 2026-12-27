@@ -753,9 +753,9 @@
   "widget.stale": "Buksan ang {app} para mag-update",
   "amounts.hide": "Itago ang halaga",
   "amounts.show": "Ipakita ang halaga",
-  "activity.transfers": "Mga paglipat",
-  "account.flow.in": "Inilipat papasok",
-  "account.flow.out": "Inilipat palabas",
+  "activity.transfers": "Mga transfer",
+  "account.flow.in": "Transfer papasok",
+  "account.flow.out": "Transfer palabas",
   "analytics.transfers.note": "Sa pagitan ng iyong mga account, hindi binibilang na gastos",
   "netWorth.period.1m": "1b",
   "account.chart.subtitle.1m": "sa nakaraang buwan"

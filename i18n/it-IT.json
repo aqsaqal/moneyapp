@@ -754,8 +754,8 @@
   "amounts.hide": "Nascondi importi",
   "amounts.show": "Mostra importi",
   "activity.transfers": "Bonifici",
-  "account.flow.in": "Trasferiti in entrata",
-  "account.flow.out": "Trasferiti in uscita",
+  "account.flow.in": "Bonifici in entrata",
+  "account.flow.out": "Bonifici in uscita",
   "analytics.transfers.note": "Tra i tuoi conti, non contano come spesa",
   "netWorth.period.1m": "1m",
   "account.chart.subtitle.1m": "nell'ultimo mese"

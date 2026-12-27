@@ -413,7 +413,7 @@
   "insights.spending.savePerMonth": "Kwa wastani, unaweka akiba {amount}/mwezi.",
   "insights.spending.overspending": "Unatumia zaidi ya unavyochuma katika kipindi hiki.",
   "insights.period.6m": "6m",
-  "insights.period.12m": "1m",
+  "insights.period.12m": "1mwaka",
   "insights.period.24m": "2m",
   "insights.period.all": "Zote",
   "netWorth.title": "Thamani halisi",
@@ -425,7 +425,7 @@
   "netWorth.windowMonths": "Miezi {n} iliyopita",
   "netWorth.period.3m": "3m",
   "netWorth.period.6m": "6m",
-  "netWorth.period.1y": "1m",
+  "netWorth.period.1y": "1mwaka",
   "netWorth.period.all": "Zote",
   "activity.empty.period.title": "Hakuna miamala kwa kipindi hiki",
   "activity.empty.period.hint": "Tumia mishale au kichaguzi cha mwezi hapo juu kuhamia mwezi mwingine.",
@@ -754,9 +754,9 @@
   "amounts.hide": "Ficha kiasi",
   "amounts.show": "Onyesha kiasi",
   "activity.transfers": "Uhamisho",
-  "account.flow.in": "Iliyoingia",
-  "account.flow.out": "Iliyotoka",
-  "analytics.transfers.note": "Kati ya akaunti zako, haihesabiwi kama matumizi",
+  "account.flow.in": "Uhamisho ulioingia",
+  "account.flow.out": "Uhamisho uliotoka",
+  "analytics.transfers.note": "Kati ya akaunti zako, hauhesabiwi kama matumizi",
   "netWorth.period.1m": "1m",
-  "account.chart.subtitle.1m": "katika mwezi uliopita"
+  "account.chart.subtitle.1m": "kwa mwezi uliopita"
 }

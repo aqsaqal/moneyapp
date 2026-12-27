@@ -818,7 +818,7 @@
   "activity.transfers": "Аударымдар",
   "account.flow.in": "Шотқа аударылды",
   "account.flow.out": "Шоттан аударылды",
-  "analytics.transfers.note": "Өз шоттарыңыз арасында, шығынға саналмайды",
+  "analytics.transfers.note": "Өз шоттарыңыз арасында, шығыс болып саналмайды",
   "netWorth.period.1m": "1а",
   "account.chart.subtitle.1m": "соңғы бір айда"
 }

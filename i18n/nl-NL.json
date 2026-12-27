@@ -754,9 +754,9 @@
   "amounts.hide": "Bedragen verbergen",
   "amounts.show": "Bedragen tonen",
   "activity.transfers": "Overboekingen",
-  "account.flow.in": "Binnengekomen",
-  "account.flow.out": "Overgeboekt",
+  "account.flow.in": "Overgeboekt naar rekening",
+  "account.flow.out": "Overgeboekt van rekening",
   "analytics.transfers.note": "Tussen je eigen rekeningen, telt niet als uitgave",
   "netWorth.period.1m": "1m",
-  "account.chart.subtitle.1m": "in de afgelopen maand"
+  "account.chart.subtitle.1m": "over de afgelopen maand"
 }

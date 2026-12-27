@@ -756,7 +756,7 @@
   "activity.transfers": "轉帳",
   "account.flow.in": "轉入",
   "account.flow.out": "轉出",
-  "analytics.transfers.note": "在您自己的帳戶之間，不計入支出",
+  "analytics.transfers.note": "在你自己的帳戶之間，不計入支出",
   "netWorth.period.1m": "1月",
-  "account.chart.subtitle.1m": "最近 1 個月"
+  "account.chart.subtitle.1m": "近 1 個月"
 }

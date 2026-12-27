@@ -819,7 +819,7 @@
   "activity.transfers": "이체",
   "account.flow.in": "들어온 이체",
   "account.flow.out": "나간 이체",
-  "analytics.transfers.note": "내 계정 간 이동이며 지출로 세지 않아요",
+  "analytics.transfers.note": "내 계정 간 이체이며 지출에 포함되지 않습니다",
   "netWorth.period.1m": "1개월",
   "account.chart.subtitle.1m": "지난 1개월간"
 }

@@ -754,8 +754,8 @@
   "amounts.hide": "Összegek elrejtése",
   "amounts.show": "Összegek megjelenítése",
   "activity.transfers": "Átutalások",
-  "account.flow.in": "Számlára érkezett",
-  "account.flow.out": "Számláról elment",
+  "account.flow.in": "Átutalva a számlára",
+  "account.flow.out": "Átutalva a számláról",
   "analytics.transfers.note": "A saját számláid között, nem számít kiadásnak",
   "netWorth.period.1m": "1h",
   "account.chart.subtitle.1m": "az elmúlt hónapban"

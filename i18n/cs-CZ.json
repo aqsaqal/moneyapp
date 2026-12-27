@@ -756,7 +756,7 @@
   "activity.transfers": "Převody",
   "account.flow.in": "Převedeno na účet",
   "account.flow.out": "Převedeno z účtu",
-  "analytics.transfers.note": "Mezi vašimi účty, nepočítá se jako výdaj",
+  "analytics.transfers.note": "Mezi vlastními účty, nepočítá se jako výdaj",
   "netWorth.period.1m": "1m",
   "account.chart.subtitle.1m": "za poslední měsíc"
 }
