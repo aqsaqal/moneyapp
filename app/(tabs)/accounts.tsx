@@ -50,7 +50,7 @@ import { useFxRates } from '@/hooks/useFxRates';
 import { useOwnMoney } from '@/hooks/useOwnMoney';
 import { useT } from '@/hooks/useT';
 import { encodePrefill } from '@/utils/prefill';
-import { sgn, tracking } from '@/utils/direction';
+import { tracking } from '@/utils/direction';
 
 type GroupKey = 'spending' | 'saving' | 'owed';
 const GROUP_OF: Record<string, GroupKey> = {
@@ -305,7 +305,7 @@ function OverviewAndAccounts({ overviewHidden, face, swipe }: { overviewHidden: 
         <MeNetWorthCard initialFace={face} />
         {foreignCount > 0 && (
           <Text style={styles.foreignNote}>
-            {t('accounts.foreignNote', { n: foreignCount })}
+            {t(foreignCount === 1 ? 'accounts.foreignNote.one' : 'accounts.foreignNote', { n: foreignCount })}
             {approx ? ' · ≈' : ''}
           </Text>
         )}
@@ -523,7 +523,7 @@ function AccountCard({
   const deltaText =
     delta === 0
       ? t('accounts.noChange')
-      : `${delta > 0 ? sgn('+') : sgn('−')}${own.money(Math.abs(delta), accountCcy)} ${t('accounts.thisMonth')}`;
+      : `${own.plusMinus(delta)}${own.money(Math.abs(delta), accountCcy)} ${t('accounts.thisMonth')}`;
   const balColor = balance > 0 ? theme.accent : balance < 0 ? theme.expense : theme.text1;
 
   // Credit: what's left to spend matters more than % used.

@@ -7,6 +7,7 @@
 
 import { useMemo, useSyncExternalStore } from 'react';
 import { formatMoney, formatMoneyCompact, formatMoneyShort, maskedMoney, type CurrencyCode } from '@/constants/currency';
+import { sgn } from '@/utils/direction';
 import { kv } from '@/utils/kv';
 
 /** Kept left to right, or Arabic shows it as %**. */
@@ -32,6 +33,9 @@ export function useOwnMoney() {
   const hidden = useHideAmounts();
   return useMemo(() => ({
     hidden,
+    /** The sign in front: a minus beside the stars would give a debt away. */
+    minus: (amount: number) => (!hidden && amount < 0 ? sgn('−') : ''),
+    plusMinus: (amount: number) => (hidden ? '' : amount >= 0 ? sgn('+') : sgn('−')),
     money: (amount: number, code: CurrencyCode, digits?: number) =>
       hidden ? maskedMoney(code) : formatMoney(amount, code, undefined, digits),
     short: (amount: number, code: CurrencyCode) => (hidden ? maskedMoney(code) : formatMoneyShort(amount, code)),

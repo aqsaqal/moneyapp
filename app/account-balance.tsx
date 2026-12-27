@@ -27,7 +27,7 @@ const PERIODS: { v: Period; k: string }[] = [
 export default function AccountBalanceDetail() {
   const own = useOwnMoney();
   /** formatMoney leaves the sign to the caller; a balance needs its minus. */
-  const signed = (n: number, c: CurrencyCode) => `${n < 0 ? sgn('−') : ''}${own.money(n, c)}`;
+  const signed = (n: number, c: CurrencyCode) => `${own.minus(n)}${own.money(n, c)}`;
   const t = useT();
   const router = useRouter();
   const params = useLocalSearchParams<{ id: string }>();
@@ -105,7 +105,7 @@ export default function AccountBalanceDetail() {
               color={up ? theme.accent : theme.expense}
             />
             <Text style={[styles.delta, { color: up ? theme.accent : theme.expense }]}>
-              {up ? sgn('+') : sgn('−')}{own.money(Math.abs(delta), ac)}{' '}
+              {own.plusMinus(up ? 1 : -1)}{own.money(Math.abs(delta), ac)}{' '}
               ({up ? '↑' : '↓'}{Math.abs(pct).toFixed(1)}%)
             </Text>
             <Text style={styles.deltaTail}>

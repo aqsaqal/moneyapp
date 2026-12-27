@@ -57,10 +57,12 @@ export function WidgetSync() {
       const r = safeToSpend(safeAhead(safe.input, i, safe.next));
       const due = nextBill(safe.bills, date, isPaid);
       let next = '';
+      let alert = '';
       if (due) {
         // Isolated: an Arabic name in English text would pull the amount round.
         const name = `\u2068${shortName(due.bill.name)}\u2069`;
         const amount = formatMoney(due.bill.amount, (due.bill.currency ?? currency) as CurrencyCode, undefined, 0);
+        if (due.inDays < 0) alert = t('widget.overdueShort', { amount });
         next = due.inDays < 0
           ? t('widget.overdue', { name, amount })
           : t('widget.nextBill', {
@@ -83,6 +85,7 @@ export function WidgetSync() {
           : verdictText(r, t, (n) => (Math.abs(n) < 100 ? own.money(n, currency, 0) : own.compact(n, currency))),
         tone: toneColor(r.tone),
         next,
+        alert,
         nextColor: due && due.inDays < 0 ? theme.expense : theme.text2,
       });
     }

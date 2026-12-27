@@ -1,4 +1,4 @@
-import { nextBill, safeAhead, safeToSpend, type SafeInput } from './safeToSpend';
+import { averageWithBills, nextBill, safeAhead, safeToSpend, type SafeInput } from './safeToSpend';
 
 let failed = 0;
 function eq(name: string, got: unknown, want: unknown) {
@@ -42,7 +42,14 @@ eq('day 1, new user', [r.averageOf, r.average, r.lastSaved], ['this', 500, null]
 
 // Salary still to come.
 r = safeToSpend({ ...base, income: 100, expectedIncome: 3000, expense: 50, bills: 0 });
-eq('waiting for income', [r.waiting, r.available], [true, 2950]);
+eq('waiting for income', [r.waiting, r.available, r.waitingFor], [true, 2950, 2900]);
+eq('nothing awaited', safeToSpend(base).waitingFor, 0);
+
+// The month's spending: spent + unpaid bills + the usual days that are left.
+r = safeToSpend({ ...base, expense: 967, bills: 2400, variableBefore: 25 * 38.7 });
+eq('projected spending', [r.expected, r.projectedSpend], [232, 3599]);
+eq('average with bills', averageWithBills(1000, 77, 26), 40);
+eq('average with bills, day 1', averageWithBills(0, 77, 1), 77);
 
 // Tones.
 eq('close', safeToSpend({ ...base, expense: base.income - 51_496 - 292_000 }).tone, 'close');

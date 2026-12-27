@@ -1,5 +1,7 @@
 // The figures around the month arc, for Home and Activity alike.
 
+import { useSafeToSpend } from '@/hooks/useSafeToSpend';
+import { averageWithBills } from '@/utils/safeToSpend';
 import { useMonthFlow, useRecurringIncome } from '@/hooks/useAppData';
 import { monthKey } from '@/utils/format';
 
@@ -31,6 +33,11 @@ export function useMonthSummary(month: Date) {
     prevFlow.expense > 0 && !(isFuture && flow.expense === 0)
       ? ((flow.expense - prevFlow.expense) / prevFlow.expense) * 100
       : null;
-  const perDay = flow.expense / elapsedDays;
-  return { flow, expectedIncome, vsPrev, perDay, projected: isCurrent ? perDay * dim : null };
+  // The current month: finished days only, and the same month's end as Safe to
+  // spend, so the two cards on Home agree.
+  const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  const before = useMonthFlow(nowKey, midnight - 1).expense;
+  const { result } = useSafeToSpend();
+  const perDay = isCurrent ? averageWithBills(before, flow.expense - before, now.getDate()) : flow.expense / elapsedDays;
+  return { flow, expectedIncome, vsPrev, perDay, projected: isCurrent ? result.projectedSpend : null };
 }

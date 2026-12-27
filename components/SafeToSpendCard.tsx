@@ -4,7 +4,9 @@
 //   ₸ 104k a day                        ← the number you use at a shop
 //   You average ₸ 48k, excluding bills
 //   6 days left, including today
+//   Counts ₸ 2.3M not received yet      ← only while income is awaited
 //   ● On track to save ~₸ 334k      ⌄   ← ONE verdict, one color
+//     Overdue: Rent ₸ 90k               ← only when a bill is late
 //     Last month: ₸ 340k
 //
 // A tap opens the sum behind the verdict (its rows add up to it) and the
@@ -38,7 +40,11 @@ export function verdictText(r: SafeResult, t: T, savings: (amount: number) => st
   }
 }
 
-export function SafeToSpendCard({ result: r, currency }: { result: SafeResult; currency: CurrencyCode }) {
+export function SafeToSpendCard({ result: r, currency, overdue }: {
+  result: SafeResult;
+  currency: CurrencyCode;
+  overdue: { name: string; amount: number; currency?: string | null } | null;
+}) {
   const t = useT();
   const own = useOwnMoney();
   const [open, setOpen] = useState(false);
@@ -50,13 +56,20 @@ export function SafeToSpendCard({ result: r, currency }: { result: SafeResult; c
   const verdict = verdictText(r, t, whole);
   const lastSaved = r.lastSaved == null
     ? null
-    : t('hero.save.last', { amount: `${r.lastSaved < 0 && !own.hidden ? sgn('−') : ''}${whole(r.lastSaved)}` });
+    : t('hero.save.last', { amount: `${own.minus(r.lastSaved)}${whole(r.lastSaved)}` });
   const average = r.average > 0
     ? t(r.averageOf === 'last' ? 'hero.average.last' : 'hero.average.bills', { amount: formatMoneyCompact(r.average, currency) })
     : null;
   const days = r.daysLeft === 1 ? t('hero.daysLeft.last') : t('hero.daysLeft.today', { n: r.daysLeft });
+  const waiting = r.waitingFor > 0 ? t('hero.waiting', { amount: whole(r.waitingFor) }) : null;
+  const late = overdue
+    ? t('widget.overdue', {
+        name: `\u2068${overdue.name}\u2069`,
+        amount: formatMoney(overdue.amount, (overdue.currency ?? currency) as CurrencyCode, undefined, 0),
+      })
+    : null;
   const minus = (n: number) => `${n > 0 ? sgn('−') : ''}${formatMoney(n, currency, undefined, 0)}`;
-  const signed = (n: number) => `${n < 0 && !own.hidden ? sgn('−') : ''}${own.money(n, currency, 0)}`;
+  const signed = (n: number) => `${own.minus(n)}${own.money(n, currency, 0)}`;
 
   return (
     <Pressable
@@ -66,7 +79,7 @@ export function SafeToSpendCard({ result: r, currency }: { result: SafeResult; c
       accessibilityState={{ expanded: open }}
       accessibilityLabel={[
         `${t('hero.safeToSpend')} ${formatMoneyCompact(r.perDay, currency, true)} ${t('hero.aDay')}`,
-        average, days, verdict, lastSaved,
+        average, days, waiting, verdict, late, lastSaved,
       ].filter(Boolean).join('. ')}
     >
       <Text style={styles.label}>{t('hero.safeToSpend')}</Text>
@@ -79,6 +92,7 @@ export function SafeToSpendCard({ result: r, currency }: { result: SafeResult; c
       <View style={styles.lines}>
         {average != null && <Text style={styles.average}>{average}</Text>}
         <Text style={styles.days}>{days}</Text>
+        {waiting != null && <Text style={styles.days}>{waiting}</Text>}
       </View>
 
       <View style={styles.verdictBlock}>
@@ -87,6 +101,7 @@ export function SafeToSpendCard({ result: r, currency }: { result: SafeResult; c
           <Text style={[styles.verdict, { color }]} numberOfLines={2}>{verdict}</Text>
           <MaterialCommunityIcons name={open ? 'chevron-up' : 'chevron-down'} size={18} color={theme.text3} />
         </View>
+        {late != null && <Text style={styles.late} numberOfLines={2}>{late}</Text>}
         {lastSaved != null && <Text style={styles.last}>{lastSaved}</Text>}
       </View>
 
@@ -146,6 +161,7 @@ const styles = StyleSheet.create({
   verdictRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   dot: { width: 8, height: 8, borderRadius: 4 },
   verdict: { flex: 1, fontSize: sizes.md, fontFamily: font.bodySemi },
+  late: { color: theme.expense, fontSize: sizes.sm, fontFamily: font.body, marginStart: 16 },
   last: { color: theme.text3, fontSize: sizes.xs, marginStart: 16 },
   breakdown: {
     marginTop: spacing.md,

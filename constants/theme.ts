@@ -26,6 +26,7 @@ export type Palette = {
   transfer: string;
   text1: string;
   text2: string;
+  /** The faintest text: still 4.5:1 on bg2 in every theme. */
   text3: string;
   border: string;
   gold: string;
@@ -47,7 +48,7 @@ const dark: Palette = {
   transfer: '#60A5FA',
   text1: '#EAEAF2',
   text2: '#8888AA',
-  text3: '#55556A',
+  text3: '#7E7E9D',
   border: '#252538',
   gold: '#D4AF37',
 };
@@ -76,7 +77,7 @@ const light: Palette = {
   transfer: '#2563EB',
   text1: '#111827',
   text2: '#4B5563',
-  text3: '#9CA3AF',
+  text3: '#646D7B',
   border: '#E5E7EB',
   gold: '#B7831A',
 };
@@ -101,36 +102,36 @@ function derive(base: Palette, ov: Overrides): Palette {
 const graphiteDark = derive(dark, {
   bg: '#0E0E0C', bg1: '#141412', bg2: '#1B1B18', bg3: '#24241F', bg4: '#30302A',
   accent: '#C8F135', income: '#5FD38D', expense: '#F06A6A', warning: '#F2B134',
-  text1: '#F2F0EA', text2: '#9C9A93', text3: '#63615B', border: '#2A2A26',
+  text1: '#F2F0EA', text2: '#9C9A93', text3: '#85837D', border: '#2A2A26',
 });
 const graphiteLight = derive(light, {
   bg: '#F7F7F3', bg1: '#FFFFFF', bg2: '#F0F0EA', bg3: '#E6E6DE', bg4: '#DADACF',
   accent: '#6F8F00', income: '#2E9E5B', expense: '#D7443E', warning: '#C97F0A',
-  text1: '#1A1A17', text2: '#5C5B55', text3: '#9A9890', border: '#E3E3DB',
+  text1: '#1A1A17', text2: '#5C5B55', text3: '#6D6C66', border: '#E3E3DB',
 });
 
 // Navy-ink surfaces, saffron accent, green income, true red expenses.
 const inkDark = derive(dark, {
   bg: '#0A0E14', bg1: '#0F141B', bg2: '#151C25', bg3: '#1C2531', bg4: '#26323F',
   accent: '#F2A93B', income: '#4CC38A', expense: '#E5484D', warning: '#E07A3C',
-  text1: '#EAF0F5', text2: '#8C9AA8', text3: '#596673', border: '#223040',
+  text1: '#EAF0F5', text2: '#8C9AA8', text3: '#788593', border: '#223040',
 });
 const inkLight = derive(light, {
   bg: '#F5F7FA', bg1: '#FFFFFF', bg2: '#EDF1F5', bg3: '#E1E7EE', bg4: '#D3DBE5',
   accent: '#B9700A', income: '#1F8F5F', expense: '#D32F36', warning: '#C2561F',
-  text1: '#101820', text2: '#4E5D6C', text3: '#8C9AA8', border: '#DCE3EB',
+  text1: '#101820', text2: '#4E5D6C', text3: '#5F6E7D', border: '#DCE3EB',
 });
 
 // Espresso-brown surfaces, sage accent.
 const espressoDark = derive(dark, {
   bg: '#0E0C0A', bg1: '#15120F', bg2: '#1C1814', bg3: '#262019', bg4: '#322A22',
   accent: '#9CC08C', income: '#7DBF79', expense: '#E06C6C', warning: '#D9A441',
-  text1: '#F3EDE4', text2: '#A89F93', text3: '#6B635A', border: '#2B241E',
+  text1: '#F3EDE4', text2: '#A89F93', text3: '#8A8176', border: '#2B241E',
 });
 const espressoLight = derive(light, {
   bg: '#F8F5F0', bg1: '#FFFFFF', bg2: '#F1ECE4', bg3: '#E7DFD4', bg4: '#DBD0C2',
   accent: '#4F7D45', income: '#3E8A3B', expense: '#C9463F', warning: '#B5841A',
-  text1: '#1E1813', text2: '#5E554C', text3: '#9A9085', border: '#E4DCD1',
+  text1: '#1E1813', text2: '#5E554C', text3: '#72695F', border: '#E4DCD1',
 });
 
 export const THEMES: Record<ThemeId, { dark: Palette; light: Palette }> = {

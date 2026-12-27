@@ -19,6 +19,8 @@ class Snapshot(private val o: JSONObject) {
     val tone: Int? = parse(o.optString("tone"))
     val next: String = o.optString("next")
     val nextColor: Int? = parse(o.optString("nextColor"))
+    /** A late bill in few words; empty when none is. */
+    val alert: String = o.optString("alert")
   }
   class Quick(val label: String, val color: Int, val url: String)
   class Top(val label: String, val color: Int, val value: String)

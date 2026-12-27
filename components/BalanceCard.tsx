@@ -14,7 +14,7 @@ import { useOwnMoney } from '@/hooks/useOwnMoney';
 import { theme, radii, font, sizes, spacing } from '@/constants/theme';
 import { formatMoney, type CurrencyCode } from '@/constants/currency';
 import { t } from '@/utils/i18n';
-import { dirIcon, sgn, tracking } from '@/utils/direction';
+import { dirIcon, tracking } from '@/utils/direction';
 
 // =============================================================================
 // v2 — DisposableHeroCard (Home)
@@ -249,7 +249,7 @@ export function ForecastCard({
           <View style={styles.forecastProjectedRow}>
             <Text style={styles.forecastLine}>{t('forecast.projected')}</Text>
             <Text style={[styles.forecastProjected, { color: toneColor }]}>
-              {forecast < 0 ? sgn('−') : ''}{own.money(forecast, currency)}
+              {own.minus(forecast)}{own.money(forecast, currency)}
             </Text>
           </View>
 

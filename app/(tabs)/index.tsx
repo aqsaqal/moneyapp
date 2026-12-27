@@ -57,7 +57,7 @@ export default function Home() {
   // Income still to come counts as planned: without it a new user who had
   // just added a salary saw "Set your income", and everyone saw it again at
   // the start of each month until payday.
-  const { currency, result, plannedIncome, input } = useSafeToSpend();
+  const { currency, result, plannedIncome, input, overdue } = useSafeToSpend();
   // Entries up to now; the rating prompt waits for a few.
   const entries = useTransactions({ monthKey: thisMonth, dateLte: Date.now() }).length;
 
@@ -128,7 +128,7 @@ export default function Home() {
             }}
           />
         ) : (
-          <SafeToSpendCard result={result} currency={currency} />
+          <SafeToSpendCard result={result} currency={currency} overdue={overdue} />
         )}
 
         {/* Second-step card: only shown while accounts are still missing.

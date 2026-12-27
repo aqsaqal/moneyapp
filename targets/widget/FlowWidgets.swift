@@ -21,6 +21,7 @@ struct FwColors: Decodable {
 struct FwDay: Decodable {
   let date: String; let perDay: String; let average: String; let daysLeft: String
   let verdict: String; let tone: String; let next: String; let nextColor: String
+  var alert: String? = nil
 }
 struct FwSnapshot: Decodable {
   let pro: Bool
@@ -73,12 +74,12 @@ enum FwData {
   static let sample = FwSnapshot(
     pro: true, homeUrl: "flow://", lockedText: "Unlock Flow Pro for this widget", lockedUrl: "flow://paywall",
     emptyText: "Open Flow to set up",
-    colors: FwColors(bg: "#0E0E18", bg2: "#1E1E2E", accent: "#00E09E", text1: "#EAEAF2", text2: "#8888AA", text3: "#55556A", border: "#252538", onAccent: "#06060C"),
+    colors: FwColors(bg: "#0E0E18", bg2: "#1E1E2E", accent: "#00E09E", text1: "#EAEAF2", text2: "#8888AA", text3: "#7E7E9D", border: "#252538", onAccent: "#06060C"),
     title: "Safe to spend", aDay: "a day", topTitle: "Top this month",
     top: [FwTop(label: "Food", color: "#FF6B8A", value: "$541"), FwTop(label: "Shopping", color: "#FFBE44", value: "$412"), FwTop(label: "Transport", color: "#60A5FA", value: "$333")],
     quickTitle: "Quick add",
     quick: [FwQuick(label: "Food", color: "#FF6B8A", url: "flow://add"), FwQuick(label: "Transport", color: "#60A5FA", url: "flow://add"),
-            FwQuick(label: "Shopping", color: "#FFBE44", url: "flow://add"), FwQuick(label: "More", color: "#55556A", url: "flow://category-grid")],
+            FwQuick(label: "Shopping", color: "#FFBE44", url: "flow://add"), FwQuick(label: "More", color: "#7E7E9D", url: "flow://category-grid")],
     addUrl: "flow://add", staleText: "Open Flow to update",
     days: [FwDay(date: key(Date()), perDay: "$47", average: "You average $38", daysLeft: "12 days left", verdict: "On track to save ~$312",
                  tone: "#00E09E", next: "Next bill: Phone $25 · Mon", nextColor: "#8888AA")])
@@ -179,6 +180,9 @@ struct SafeToSpendView: View {
             Text(d.average).font(.system(size: 13)).foregroundColor(fwColor(c.text2)).lineLimit(2).minimumScaleFactor(0.8).padding(.top, 4)
           }
           Text(d.daysLeft).font(.system(size: 13)).foregroundColor(fwColor(c.text3)).lineLimit(2).minimumScaleFactor(0.8).padding(.top, 2)
+          if let late = d.alert, !late.isEmpty {
+            Text(late).font(.system(size: 13)).foregroundColor(fwColor(d.nextColor)).lineLimit(1).minimumScaleFactor(0.75).padding(.top, 4)
+          }
         } else {
           (Text(d.average.isEmpty ? "" : d.average + " · ").foregroundColor(fwColor(c.text2)) + Text(d.daysLeft).foregroundColor(fwColor(c.text3)))
             .font(.system(size: 13)).lineLimit(1).minimumScaleFactor(0.75).padding(.top, 2)
@@ -230,7 +234,7 @@ struct SafeToSpendAccessory: View {
         Text(snap.title).font(.system(size: 11, weight: .medium))
         if let d = d {
           Text("\(d.perDay) \(snap.aDay)").font(.system(size: 16, weight: .bold)).minimumScaleFactor(0.7).lineLimit(1)
-          Text(d.daysLeft).font(.system(size: 10)).lineLimit(1)
+          Text(d.alert.flatMap { $0.isEmpty ? nil : $0 } ?? d.daysLeft).font(.system(size: 10)).lineLimit(1)
         } else {
           Text(snap.staleText ?? snap.emptyText).font(.system(size: 12)).lineLimit(2)
         }

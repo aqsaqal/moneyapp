@@ -18,7 +18,6 @@ import { useT } from '@/hooks/useT';
 import { kv } from '@/utils/kv';
 import { formatMoney, type CurrencyCode } from '@/constants/currency';
 import { useMonthlyNetWorth } from '@/hooks/useMonthlyNetWorth';
-import { sgn } from '@/utils/direction';
 
 type Period = 3 | 6 | 12 | 96;
 
@@ -103,7 +102,7 @@ export default function NetWorthDetail() {
           <>
             <View style={styles.heroRow}>
               <Text style={styles.heroValue}>
-                {last!.net < 0 ? sgn('−') : ''}{own.money(last!.net, currency)}
+                {own.minus(last!.net)}{own.money(last!.net, currency)}
               </Text>
             </View>
 
@@ -116,12 +115,12 @@ export default function NetWorthDetail() {
               <Summary
                 colorDot={theme.expense}
                 label={t('netWorth.debts')}
-                value={`${sgn('−')}${own.money(last!.debt, currency)}`}
+                value={`${own.minus(-1)}${own.money(last!.debt, currency)}`}
               />
               <Summary
                 colorDot="transparent"
                 label={t('netWorth.change')}
-                value={`${trendUp ? sgn('+') : sgn('−')}${own.money(Math.abs(deltaNet), currency)}`}
+                value={`${own.plusMinus(trendUp ? 1 : -1)}${own.money(Math.abs(deltaNet), currency)}`}
                 trail={`${trendUp ? '↑' : '↓'}${Math.abs(pctNet).toFixed(1)}%`}
                 trailColor={trendUp ? theme.accent : theme.expense}
               />

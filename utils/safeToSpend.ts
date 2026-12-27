@@ -55,6 +55,10 @@ export interface SafeResult {
   overBy: number;
   /** The available sum counts income that has not come in yet. */
   waiting: boolean;
+  /** How much of it has not come in; 0 when nothing is awaited. */
+  waitingFor: number;
+  /** What the month's spending ends at, bills included. */
+  projectedSpend: number;
   /** Last month's income − expenses. */
   lastSaved: number | null;
 }
@@ -100,8 +104,16 @@ export function safeToSpend(i: SafeInput): SafeResult {
     projected,
     overBy: free < 0 ? -free : 0,
     waiting,
+    waitingFor: waiting ? i.expectedIncome - i.income : 0,
+    projectedSpend: Math.round(i.expense) + bills + expected,
     lastSaved: i.lastMonth ? i.lastMonth.income - i.lastMonth.expense : null,
   };
+}
+
+/** Spending a day, bills included, over the same finished days as `average`.
+ *  On day 1 there are none, so today stands in. */
+export function averageWithBills(spentBeforeToday: number, spentToday: number, day: number): number {
+  return day > 1 ? spentBeforeToday / (day - 1) : spentToday;
 }
 
 /** The same sums for a later day on which Flow has not been opened, so with

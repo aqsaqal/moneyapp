@@ -406,7 +406,7 @@ export default function Activity() {
             <Text style={[styles.dayLabel, section.scheduled && styles.scheduledLabel]}>{section.title}</Text>
             {section.net !== 0 && (
               <Text style={[styles.dayTotal, { color: section.net > 0 ? theme.accent : theme.text2 }]}>
-                {section.net > 0 ? sgn('+') : sgn('−')}{section.earned ? own.money(section.net, currency) : formatMoney(Math.abs(section.net), currency)}
+                {section.earned && own.hidden ? '' : section.net > 0 ? sgn('+') : sgn('−')}{section.earned ? own.money(section.net, currency) : formatMoney(Math.abs(section.net), currency)}
               </Text>
             )}
           </View>

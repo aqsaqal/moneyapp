@@ -25,7 +25,7 @@ import { formatMoney, type CurrencyCode } from '@/constants/currency';
 import { useMonthlyNetWorth } from '@/hooks/useMonthlyNetWorth';
 import { useMonthlyIncomeSpending } from '@/hooks/useMonthlyIncomeSpending';
 import { IncomeVsSpendingChart } from '@/components/IncomeVsSpendingChart';
-import { mirrored, sgn, tracking } from '@/utils/direction';
+import { mirrored, tracking } from '@/utils/direction';
 
 type Face = 'net' | 'flow';
 
@@ -89,7 +89,7 @@ export function MeNetWorthCard({ initialFace }: { initialFace?: Face } = {}) {
           <View>
             <Text style={styles.label}>{t('insights.spending.title')}</Text>
             <Text style={[styles.value, { color: avgSaved >= 0 ? theme.accent : theme.expense }]}>
-              {avgSaved >= 0 ? sgn('+') : sgn('−')}{own.money(Math.abs(avgSaved), currency)}
+              {own.plusMinus(avgSaved)}{own.money(Math.abs(avgSaved), currency)}
             </Text>
           </View>
           <View style={styles.periodRow}>
@@ -162,7 +162,7 @@ export function MeNetWorthCard({ initialFace }: { initialFace?: Face } = {}) {
       <View style={styles.headRow}>
         <View>
           <Text style={styles.label}>{t('netWorth.title')}</Text>
-          <Text style={styles.value}>{last < 0 ? sgn('−') : ''}{own.money(last, currency)}</Text>
+          <Text style={styles.value}>{own.minus(last)}{own.money(last, currency)}</Text>
         </View>
         <View style={styles.periodRow}>
           {PERIOD_OPTIONS.map((p) => {
@@ -195,7 +195,7 @@ export function MeNetWorthCard({ initialFace }: { initialFace?: Face } = {}) {
           color={trendUp ? theme.accent : theme.expense}
         />
         <Text style={[styles.delta, { color: trendUp ? theme.accent : theme.expense }]}>
-          {trendUp ? sgn('+') : sgn('−')}
+          {own.plusMinus(trendUp ? 1 : -1)}
           {own.money(Math.abs(delta), currency)}{' '}
           ({trendUp ? '↑' : '↓'}{Math.abs(pct).toFixed(1)}%)
         </Text>

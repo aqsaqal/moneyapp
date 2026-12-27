@@ -27,6 +27,8 @@ export type WidgetDay = {
   /** The next or overdue bill; empty when nothing is due. */
   next: string;
   nextColor: string;
+  /** A late bill in few words, for the small sizes; empty when none is. */
+  alert: string;
 };
 export type WidgetSnapshot = {
   v: 2;

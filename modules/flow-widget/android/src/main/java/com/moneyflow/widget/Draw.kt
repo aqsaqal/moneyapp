@@ -183,7 +183,8 @@ object Draw {
     val row = Tier(8, 32f, 14f, 15f, 11f, if (small) 14 else 20)
     val lowRow = Tier(8, 28f, 13f, 14f, 10f, if (small) 14 else 20)
     val dense = Tier(10, 24f, 12f, 13f, 10f, if (small) 10 else 16)
-    val most = if (small || day?.next.isNullOrEmpty()) 2 else 3
+    val late = !day?.alert.isNullOrEmpty()
+    val most = if (if (small) late else !day?.next.isNullOrEmpty()) 3 else 2
     // The categories need three rows; two rows are for the figures alone.
     val rowSpan = o.getInt("semAppWidgetRowSpan", 0)
     val tallEnough = if (rowSpan > 0) rowSpan >= 3 else hDp >= 280
@@ -201,7 +202,7 @@ object Draw {
       val room = wDp - 2f * t.side - (if (showPlus && hDp < 110) 48 else 0)
       return width(lineOne, t.body) <= room && width(day.perDay, t.amount) + 6 + width(snap.aDay, t.body) <= room - (if (showPlus) 50 else 0) &&
         (small || (width(day.verdict, t.verdict) + 15 <= room && width(day.next, t.body) <= room)) &&
-        (!small || width(day.daysLeft, t.body) <= room)
+        (!small || (width(day.daysLeft, t.body) <= room && width(day.alert, t.body) <= room))
     }
     val tiers = listOf(giant, huge, big, mid).filter { wideEnough(it) }.ifEmpty { listOf(mid) }
     val low = listOf(row, lowRow).filter { wideEnough(it) } + dense
@@ -242,7 +243,15 @@ object Draw {
     line(R.id.fw_aday, day != null, snap.aDay, text2)
     val average = day?.average ?: ""
     val daysLeft = day?.daysLeft ?: ""
-    if (small) {
+    // Without room for its own line, a late bill takes the place of another.
+    val squeezed = late && plan.lines < 3
+    if (small && squeezed) {
+      line(R.id.fw_average, plan.lines >= 2, average, text2)
+      line(R.id.fw_dayline, plan.lines >= 1, day?.alert ?: "", day?.nextColor ?: text2)
+    } else if (squeezed) {
+      line(R.id.fw_average, plan.lines >= 1, day?.next ?: "", day?.nextColor ?: text2)
+      line(R.id.fw_dayline, false, "", text3)
+    } else if (small) {
       line(R.id.fw_average, plan.lines >= 1, average, text2)
       line(R.id.fw_dayline, plan.lines >= 2 || (plan.lines == 1 && average.isEmpty()), daysLeft, text3)
     } else {
@@ -257,7 +266,7 @@ object Draw {
     views.setViewVisibility(R.id.fw_verdict_row, if (!small && day != null && plan.lines >= 2) View.VISIBLE else View.GONE)
     views.setImageViewBitmap(R.id.fw_verdict_dot, solid((8 * d).roundToInt(), tone))
     line(R.id.fw_verdict, true, day?.verdict ?: "", tone)
-    line(R.id.fw_next, plan.lines >= 3, day?.next ?: "", day?.nextColor ?: text2)
+    line(R.id.fw_next, plan.lines >= 3, (if (small) day?.alert else day?.next) ?: "", day?.nextColor ?: text2)
 
     // The button keeps a 48dp touch area; the circle is as big as fits.
     views.setViewVisibility(R.id.fw_plus, if (showPlus) View.VISIBLE else View.GONE)
