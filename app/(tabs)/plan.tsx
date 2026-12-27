@@ -70,6 +70,7 @@ import { convert } from '@/utils/fx';
 import { type CurrencyCode } from '@/constants/currency';
 import { kv } from '@/utils/kv';
 import { canUse } from '@/utils/pro';
+import { useOwnMoney } from '@/hooks/useOwnMoney';
 import { useT } from '@/hooks/useT';
 import { getLocale } from '@/utils/i18n';
 import { HeaderSettingsButton } from '@/components/HeaderSettingsButton';
@@ -267,6 +268,7 @@ function buildRecurringMenuOptions(args: {
 }
 
 function BillsSegment({ month }: { month: Date }) {
+  const own = useOwnMoney();
   const t = useT();
   const router = useRouter();
   const recurring = useRecurring();
@@ -443,7 +445,7 @@ function BillsSegment({ month }: { month: Date }) {
         )}
         <Text style={styles.heroFoot}>
           {t('plan.fixedOut')} {formatMoney(totalFixedExp, currency)} · {t('plan.fixedIn')}{' '}
-          {formatMoney(totalFixedInc, currency)}
+          {own.money(totalFixedInc, currency)}
           {audit.annualBurn > 0 ? ` · ${formatMoney(audit.annualBurn, currency)}${t('plan.audit.annual.suffix')}` : ''}
         </Text>
       </View>
@@ -892,6 +894,7 @@ function buildGoalMenuOptions(args: {
 }
 
 function GoalsSegment() {
+  const own = useOwnMoney();
   const t = useT();
   const router = useRouter();
   const goals = useGoals();
@@ -939,7 +942,7 @@ function GoalsSegment() {
         <View style={styles.hero}>
           <Text style={styles.heroLabel}>{t('plan.goals.title')}</Text>
           <Text style={[styles.heroValue, { color: theme.text1 }]} adjustsFontSizeToFit numberOfLines={1}>
-            {t('plan.goals.heroToGo', { amount: formatMoney(totalToGo, currency), n: rows.length })}
+            {t('plan.goals.heroToGo', { amount: own.money(totalToGo, currency), n: rows.length })}
           </Text>
           {reached > 0 && <Text style={styles.heroSub}>{t('plan.goals.reachedCount', { n: reached })}</Text>}
         </View>
@@ -954,7 +957,7 @@ function GoalsSegment() {
           delayLongPress={300}
           style={[styles.goalCard, { borderColor: `${g.color}55` }]}
           accessibilityRole="button"
-          accessibilityLabel={`${g.name}, ${Math.round(pct * 100)}% of target, tap to edit`}
+          accessibilityLabel={`${g.name}, ${own.hidden ? '' : `${Math.round(pct * 100)}% of target, `}tap to edit`}
         >
           <View style={styles.goalHead}>
             <View style={[styles.goalIcon, { backgroundColor: `${g.color}22` }]}>
@@ -963,10 +966,10 @@ function GoalsSegment() {
             <View style={{ flex: 1 }}>
               <Text style={styles.goalName}>{g.name}</Text>
               <Text style={styles.goalSub}>
-                {formatMoney(current, goalCcy)} / {formatMoney(g.targetAmount, goalCcy)} · {acct?.name ?? '—'}
+                {own.money(current, goalCcy)} / {own.money(g.targetAmount, goalCcy)} · {acct?.name ?? '—'}
               </Text>
             </View>
-            <Text style={[styles.goalPct, { color: g.color }]}>{Math.round(pct * 100)}%</Text>
+            <Text style={[styles.goalPct, { color: g.color }]}>{own.hidden ? '**' : Math.round(pct * 100)}%</Text>
           </View>
           <View style={[styles.barBg, { marginTop: 8 }]}>
             <View style={[styles.barFill, { width: `${pct * 100}%`, backgroundColor: g.color }]} />
@@ -977,12 +980,12 @@ function GoalsSegment() {
                 ? t('plan.goals.reached')
                 : perMonth != null && g.targetDate
                   ? t('plan.goals.perMonth', {
-                      amount: formatMoney(perMonth, goalCcy),
+                      amount: own.money(perMonth, goalCcy),
                       date: dateText(new Date(g.targetDate), getLocale(), { month: 'short', year: 'numeric' }),
                     })
                   : daysLeft != null
-                    ? t('plan.goals.remainingByDate', { amount: formatMoney(remaining, goalCcy), days: daysLeft })
-                    : t('plan.goals.remaining', { amount: formatMoney(remaining, goalCcy) })}
+                    ? t('plan.goals.remainingByDate', { amount: own.money(remaining, goalCcy), days: daysLeft })
+                    : t('plan.goals.remaining', { amount: own.money(remaining, goalCcy) })}
             </Text>
             {pct < 1 && (
               <Pressable
@@ -1020,6 +1023,7 @@ function GoalsSegment() {
 // accountId. Paying = a transfer INTO the account (balance → 0).
 
 function DebtsSegment() {
+  const own = useOwnMoney();
   const t = useT();
   const router = useRouter();
   const accounts = useAccounts();
@@ -1078,7 +1082,7 @@ function DebtsSegment() {
         <View style={styles.hero}>
           <Text style={styles.heroLabel}>{t('plan.debts.totalOwed')}</Text>
           <Text style={[styles.heroValue, { color: theme.expense }]} adjustsFontSizeToFit numberOfLines={1}>
-            {formatMoney(totalOwed, currency)}
+            {own.money(totalOwed, currency)}
           </Text>
           {withTerms.length > 0 && (
             <Text style={styles.heroSub}>
@@ -1107,7 +1111,7 @@ function DebtsSegment() {
                   ? t('plan.debts.tooSlow')
                   : t('plan.debts.payoffIn', {
                       months: projection.months,
-                      interest: formatMoney(projection.totalInterest, currency),
+                      interest: own.money(projection.totalInterest, currency),
                     })}
               </Text>
             </>
@@ -1128,7 +1132,7 @@ function DebtsSegment() {
           onPress={() => setEditingFor(a)}
           style={[styles.debtCard, { borderColor: `${a.color}55` }]}
           accessibilityRole="button"
-          accessibilityLabel={`${a.name}, ${formatMoney(owed, accountCcy(a))}${terms ? `, ${terms.apr}% APR` : ''}, tap to edit payoff terms`}
+          accessibilityLabel={`${a.name}, ${own.money(owed, accountCcy(a))}${terms ? `, ${terms.apr}% APR` : ''}, tap to edit payoff terms`}
         >
           <View style={[styles.goalIcon, { backgroundColor: `${a.color}22` }]}>
             <Icon name={a.icon} size={20} color={a.color} />
@@ -1136,7 +1140,7 @@ function DebtsSegment() {
           <View style={{ flex: 1, minWidth: 0 }}>
             <Text style={styles.goalName} numberOfLines={1}>{a.name}</Text>
             <Text style={styles.goalSub}>
-              {formatMoney(owed, accountCcy(a))}
+              {own.money(owed, accountCcy(a))}
               {terms
                 ? ` · ${t('plan.debts.terms', { apr: terms.apr.toFixed(2), min: formatMoney(terms.minPayment, accountCcy(a)) })}`
                 : ''}

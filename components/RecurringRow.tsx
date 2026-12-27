@@ -7,6 +7,7 @@ import { Icon } from './Icon';
 import { theme, radii, font, sizes } from '@/constants/theme';
 import { formatMoney, type CurrencyCode } from '@/constants/currency';
 import type { Recurring } from '@/utils/db/schema';
+import { useOwnMoney } from '@/hooks/useOwnMoney';
 import { useT } from '@/hooks/useT';
 
 export interface RecurringRowProps {
@@ -36,6 +37,8 @@ export interface RecurringRowProps {
 }
 
 export function RecurringRow({ rec, paid, onTapCheckbox, onUnmark, onUnskip, onEdit, onLongPress, skipped, currency = 'USD' }: RecurringRowProps) {
+  const own = useOwnMoney();
+  const money = rec.type === 'income' ? own.money : formatMoney;
   const t = useT();
   const checkIcon = skipped ? 'minus-circle-outline' : paid ? 'check-circle' : 'circle-outline';
   const checkColor = skipped ? theme.text2 : paid ? theme.accent : theme.text3;
@@ -67,7 +70,7 @@ export function RecurringRow({ rec, paid, onTapCheckbox, onUnmark, onUnskip, onE
         onLongPress={onLongPress}
         delayLongPress={300}
         accessibilityRole="button"
-        accessibilityLabel={`${rec.name}, ${formatMoney(rec.amount, currency)}, due day ${rec.dayOfMonth}, tap to edit, long-press for more`}
+        accessibilityLabel={`${rec.name}, ${money(rec.amount, currency)}, due day ${rec.dayOfMonth}, tap to edit, long-press for more`}
       >
         <View style={[styles.iconBox, { backgroundColor: `${rec.color}22` }]}>
           <Icon name={rec.icon} size={16} color={rec.color} />
@@ -79,7 +82,7 @@ export function RecurringRow({ rec, paid, onTapCheckbox, onUnmark, onUnskip, onE
           <Text style={styles.sub}>{subText}</Text>
         </View>
         <Text style={[styles.amount, { color: rec.type === 'income' ? theme.accent : theme.text1 }]}>
-          {formatMoney(rec.amount, currency)}
+          {money(rec.amount, currency)}
         </Text>
       </Pressable>
     </View>

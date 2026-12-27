@@ -31,6 +31,7 @@ import { HeaderSettingsButton } from '@/components/HeaderSettingsButton';
 import { CategoriesAnalytics } from '@/components/CategoriesAnalytics';
 import { PickerSheet, type PickerOption } from '@/components/PickerSheet';
 import { FeatureSlots } from '@/features';
+import { useOwnMoney } from '@/hooks/useOwnMoney';
 import { useT } from '@/hooks/useT';
 import { useHaptics } from '@/hooks/useHaptics';
 import { buildEditPrefill, encodePrefill } from '@/utils/prefill';
@@ -53,9 +54,11 @@ import { kv } from '@/utils/kv';
 import type { Transaction } from '@/utils/db/schema';
 import { ARROW, bidi, dirIcon, dirX, sgn } from '@/utils/direction';
 
-type Section = { title: string; net: number; scheduled?: boolean; data: Transaction[] };
+/** `earned`: the net has income in it. */
+type Section = { title: string; net: number; earned: boolean; scheduled?: boolean; data: Transaction[] };
 
 export default function Activity() {
+  const own = useOwnMoney();
   const t = useT();
   const router = useRouter();
   const haptics = useHaptics();
@@ -227,10 +230,10 @@ export default function Activity() {
       // Days after today only occur when browsing a future month; tag
       // them so rows carry the amber "scheduled" marker.
       const scheduled = ts.some((tx) => tx.date > endOfToday);
-      return { title: day, net, data: ts, scheduled };
+      return { title: day, net, earned: ts.some((tx) => tx.type === 'income'), data: ts, scheduled };
     });
     if (isCurrentMonth && upcomingTxns.length > 0) {
-      out.push({ title: t('activity.scheduledSection'), net: 0, scheduled: true, data: upcomingTxns });
+      out.push({ title: t('activity.scheduledSection'), net: 0, earned: false, scheduled: true, data: upcomingTxns });
     }
     return out;
   }, [txns, upcomingTxns, isCurrentMonth, endOfToday, accountCcy, currency, t]);
@@ -325,7 +328,7 @@ export default function Activity() {
         {usedCategories.map((c) => (
           <Chip
             key={`${c.kind}-${c.id}`}
-            label={`${bidi(c.name)} ${formatMoneyShort(c.total, currency, undefined, c.kind === 'income' ? '+' : '')}`}
+            label={`${bidi(c.name)} ${c.kind === 'income' && own.hidden ? own.short(c.total, currency) : formatMoneyShort(c.total, currency, undefined, c.kind === 'income' ? '+' : '')}`}
             active={filterCat === c.id}
             color={c.color}
             onPress={() => { setFilterCat(filterCat === c.id ? null : c.id); setFilterSub(null); }}
@@ -403,7 +406,7 @@ export default function Activity() {
             <Text style={[styles.dayLabel, section.scheduled && styles.scheduledLabel]}>{section.title}</Text>
             {section.net !== 0 && (
               <Text style={[styles.dayTotal, { color: section.net > 0 ? theme.accent : theme.text2 }]}>
-                {section.net > 0 ? sgn('+') : sgn('−')}{formatMoney(Math.abs(section.net), currency)}
+                {section.net > 0 ? sgn('+') : sgn('−')}{section.earned ? own.money(section.net, currency) : formatMoney(Math.abs(section.net), currency)}
               </Text>
             )}
           </View>

@@ -7,7 +7,7 @@
 //   5. HomeActionStrip: tiles for bills due and other warnings, if any
 //   6. RecentCard: the last three entries
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
@@ -25,22 +25,15 @@ import { WidgetNudgeCard } from '@/components/WidgetNudgeCard';
 import { StartGuideCard, startGuideOn } from '@/components/StartGuideCard';
 import { askForRating, ratingDue, stampFirstRun } from '@/utils/rating';
 import { findDemoProfile } from '@/utils/db/demoSeed';
-import {
-  useTransactions,
-  useRecurring as useRecurringList,
-  useAccounts,
-  usePaidItemsForMonth,
-  useRecurringIncome,
-  useMonthFlow,
-} from '@/hooks/useAppData';
+import { useAccounts, useTransactions } from '@/hooks/useAppData';
+import { useSafeToSpend } from '@/hooks/useSafeToSpend';
 import { useT } from '@/hooks/useT';
 import { getLocale } from '@/utils/i18n';
 import { useActiveProfile, useProfiles } from '@/hooks/useProfile';
 import { ProfileSheet } from '@/components/ProfileSheet';
 import { HeaderSettingsButton } from '@/components/HeaderSettingsButton';
+import { HideAmountsButton } from '@/components/HideAmountsButton';
 import { monthKey } from '@/utils/format';
-import { convert as fxConvert } from '@/utils/fx';
-import { type CurrencyCode } from '@/constants/currency';
 import { kv } from '@/utils/kv';
 import { tracking } from '@/utils/direction';
 import { dateText } from '@/utils/intlLocale';
@@ -59,119 +52,17 @@ export default function Home() {
   const [profileSheetOpen, setProfileSheetOpen] = useState(false);
   const now = new Date();
   const thisMonth = monthKey(now);
-  const currency = (kv.get('currency') ?? 'USD') as CurrencyCode;
 
-  // Future-dated transactions are real-but-pending (the user scheduled
-  // a future bill). They shouldn't shrink today's Disposable until
-  // they actually fire — clamp the rollup to right-now.
-  const thisMoTxns = useTransactions({ monthKey: thisMonth, dateLte: Date.now() });
-  const recurring = useRecurringList();
   const accounts = useAccounts();
-  // Archived accounts included: their entries still count this month.
-  const allAccounts = useAccounts({ includeArchived: true });
-  const accountCcyMap = useMemo(
-    () => new Map(allAccounts.map((a) => [a.id, (a.currency ?? currency) as CurrencyCode])),
-    [allAccounts, currency],
-  );
-  // Income / expense for this month — SQL-aggregated so a busy month
-  // (≥ DEFAULT_TX_LIMIT entries) doesn't silently drop older rows
-  // like a day-1 salary. 'adjustment' category + scheduled-but-not-
-  // applied txns are excluded inside the hook itself.
-  const { income, expense } = useMonthFlow(thisMonth);
-  // `fixedExp` is the projection of recurring bills still on the books
-  // this month. When a recurring item is marked paid, the resulting
-  // transaction already shows up in `expense` — so including the
-  // recurring amount in `fixedExp` too would double-count it. Filter
-  // by paid_items so only UNPAID recurring contributes.
-  const paidThisMonth = usePaidItemsForMonth(thisMonth);
-  const paidRecurringIds = useMemo(
-    () => new Set(paidThisMonth.map((p) => p.recurringId)),
-    [paidThisMonth],
-  );
-  // Every number on the hero is in the display currency. Recurring items
-  // carry their own currency (null = default); transactions are stored
-  // in their account's currency. Fold both before adding anything up.
-  const recurringToDisplay = (r: { amount: number; currency: string | null }) =>
-    r.currency && r.currency !== currency ? fxConvert(r.amount, r.currency, currency) : r.amount;
-  const fixedExp = useMemo(
-    () =>
-      recurring
-        .filter((r) => r.type === 'expense' && !paidRecurringIds.has(r.id))
-        .reduce((s, r) => s + recurringToDisplay(r), 0),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [recurring, paidRecurringIds, currency],
-  );
-  // The month's plan includes recurring income that has not arrived yet,
-  // the way it includes unpaid bills. Without it a new user who had just
-  // added a salary still saw "Set your income", and everyone saw it again
-  // at the start of each month until payday.
-  const recurringIncome = useRecurringIncome(thisMonth);
-  const plannedIncome = Math.max(income, recurringIncome);
-  const disposable = plannedIncome - fixedExp - expense;
-
-  const monthLabel = now.toLocaleString('en', { month: 'long' });
-  const dim = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
-  const daysElapsed = now.getDate();
-  const daysLeft = Math.max(0, dim - daysElapsed);
-
-  // Variable expense = this-month expenses that AREN'T linked to a
-  // recurring item. Used as the basis for avg-daily-variable so a
-  // rent / subscription that posted on day 1 doesn't inflate the
-  // per-day rate. Recurring-linked expenses are accounted for via
-  // `fixedExp` and `remainingBills` separately.
-  const variableExpense = useMemo(
-    () => thisMoTxns
-      .filter((t) => t.type === 'expense' && !t.recurringId)
-      .reduce(
-        (s, t) => s + (t.amountMain ?? fxConvert(t.amount, accountCcyMap.get(t.accountId ?? '') ?? currency, currency)),
-        0,
-      ),
-    [thisMoTxns, accountCcyMap, currency],
-  );
-
-  // Phase 10u — cashflow forecast. Project end-of-month disposable based
-  // on:
-  //   - what's already been spent + earned this month (committed)
-  //   - average daily *variable* (non-recurring) spend × days left
-  //   - remaining recurring expenses not yet paid (forecast bills)
-  // Returns null when there's not enough data (first day of the month).
-  // On the last day `daysLeft === 0` is allowed through — the card reads
-  // as a final-state confirmation (projectedVar drops to 0, so
-  // forecast = disposable − remainingBills).
-  const forecastBundle = useMemo(() => {
-    if (daysElapsed < 1) return null;
-    const avgDailyVar = variableExpense / daysElapsed;
-    const projectedVar = avgDailyVar * daysLeft;
-    // Upcoming UNPAID bills — surfaced in the breakdown UI for the
-    // user, but NOT subtracted from the forecast number here: the
-    // disposable above already includes every unpaid recurring (the
-    // post-fix definition of fixedExp), so subtracting them again
-    // would double-count. Only future variable spend remains.
-    // Any unpaid recurring expense — future-dated OR past-due. The
-    // previous filter only counted bills whose dayOfMonth was strictly
-    // after today, which silently dropped any bill the user hadn't
-    // ticked off from earlier in the month. Hero-card's disposable
-    // includes them, so this subtotal needs to match.
-    const remainingBills = recurring
-      .filter(
-        (r) =>
-          r.type === 'expense' &&
-          !paidRecurringIds.has(r.id),
-      )
-      .reduce((s, r) => s + recurringToDisplay(r), 0);
-    return {
-      forecast: disposable - projectedVar,
-      avgDailyVariable: avgDailyVar,
-      remainingBills,
-      daysOfData: daysElapsed,
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [variableExpense, daysElapsed, daysLeft, disposable, recurring, paidRecurringIds, currency]);
-  const forecast = forecastBundle?.forecast ?? null;
+  // Income still to come counts as planned: without it a new user who had
+  // just added a salary saw "Set your income", and everyone saw it again at
+  // the start of each month until payday.
+  const { currency, result, plannedIncome, input } = useSafeToSpend();
+  // Entries up to now; the rating prompt waits for a few.
+  const entries = useTransactions({ monthKey: thisMonth, dateLte: Date.now() }).length;
 
   // Rating prompt: once, a couple of seconds after Home shows "On track".
-  const onTrack = accounts.length > 0 && plannedIncome > 0 && disposable > 0 && (forecast == null || forecast >= 0);
-  const entries = thisMoTxns.length;
+  const onTrack = accounts.length > 0 && plannedIncome > 0 && (result.tone === 'good' || result.tone === 'close');
   useEffect(() => {
     stampFirstRun();
     const inDemo = findDemoProfile()?.id === activeProfile.id;
@@ -188,11 +79,8 @@ export default function Home() {
       <View style={styles.header}>
         <View style={{ flex: 1 }}>
           <Text style={styles.brand}>{APP_NAME}</Text>
-          {/* Context for every per-day number on the screen. */}
           <Text style={styles.dateLine} numberOfLines={1}>
             {dateText(now, getLocale(), { weekday: 'long', day: 'numeric', month: 'long' })}
-            {' · '}
-            {t('home.dayOf', { d: daysElapsed, n: dim })}
           </Text>
           {/* Hijri-first hero (islamic only). Generic: nothing. */}
           <FeatureSlots.HomeHeroExtras />
@@ -211,6 +99,7 @@ export default function Home() {
             </Text>
           </Pressable>
         )}
+        <HideAmountsButton />
         <HeaderSettingsButton />
       </View>
       <ProfileSheet
@@ -226,11 +115,11 @@ export default function Home() {
             so this path is the actual new-user landing experience. */}
         {(accounts.length === 0 || plannedIncome <= 0) ? (
           <DisposableHeroCard
-            disposable={disposable}
+            disposable={plannedIncome - input.bills - input.expense}
             income={plannedIncome}
-            expense={expense}
-            daysLeft={daysLeft}
-            monthLabel={monthLabel}
+            expense={input.expense}
+            daysLeft={result.daysLeft}
+            monthLabel={now.toLocaleString('en', { month: 'long' })}
             currency={currency}
             emptyKind={accounts.length === 0 ? 'no-accounts' : 'no-income'}
             onSetUp={() => {
@@ -239,16 +128,7 @@ export default function Home() {
             }}
           />
         ) : (
-          <SafeToSpendCard
-            disposable={disposable}
-            daysLeft={daysLeft}
-            daysElapsed={daysElapsed}
-            daysInMonth={dim}
-            forecast={forecastBundle?.forecast ?? null}
-            avgDailyVariable={forecastBundle?.avgDailyVariable ?? 0}
-            remainingBills={forecastBundle?.remainingBills ?? fixedExp}
-            currency={currency}
-          />
+          <SafeToSpendCard result={result} currency={currency} />
         )}
 
         {/* Second-step card: only shown while accounts are still missing.

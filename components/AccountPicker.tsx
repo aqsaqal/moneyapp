@@ -19,6 +19,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { Icon } from '@/components/Icon';
+import { useOwnMoney } from '@/hooks/useOwnMoney';
 import { theme, spacing, font, sizes, radii } from '@/constants/theme';
 import { formatMoney, type CurrencyCode } from '@/constants/currency';
 import { convert } from '@/utils/fx';
@@ -57,6 +58,7 @@ export function AccountPicker({
   onSelect,
   onClose,
 }: AccountPickerProps) {
+  const own = useOwnMoney();
   const defaultCurrency = (kv.get('currency') ?? 'USD') as CurrencyCode;
   // Strip archived accounts as a defensive safety net, but keep the
   // currently-selected one even if archived — needed when editing an
@@ -113,7 +115,7 @@ export function AccountPicker({
                 ]}
                 accessibilityRole="button"
                 accessibilityState={{ selected: isSelected }}
-                accessibilityLabel={`${a.name}, ${labelForType(a.type)}, ${formatMoney(a.balance, ac)}`}
+                accessibilityLabel={`${a.name}, ${labelForType(a.type)}, ${own.money(a.balance, ac)}`}
               >
                 <View style={[styles.iconBox, { backgroundColor: `${a.color}22` }]}>
                   <Icon name={a.icon} size={20} color={a.color} />
@@ -141,12 +143,12 @@ export function AccountPicker({
                 <View style={styles.amtCol}>
                   {isCredit && available !== null ? (
                     <>
-                      <Text style={styles.amt}>{formatMoney(available, ac)}</Text>
+                      <Text style={styles.amt}>{own.money(available, ac)}</Text>
                       <Text style={styles.amtCaption}>{i18nT('picker.available')}</Text>
                     </>
                   ) : (
                     <Text style={[styles.amt, a.balance < 0 && { color: theme.expense }]}>
-                      {formatMoney(a.balance, ac)}
+                      {own.money(a.balance, ac)}
                     </Text>
                   )}
                 </View>

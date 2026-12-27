@@ -18,6 +18,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
+import { useOwnMoney } from '@/hooks/useOwnMoney';
 import { theme, spacing, font, sizes, radii } from '@/constants/theme';
 import { useCategoriesWithMeta, useMonthTotalsByCategory, type CategoryWithMeta } from '@/hooks/useAppData';
 import { encodePrefill } from '@/utils/prefill';
@@ -183,6 +184,7 @@ function Pane({ width,
   // pane width minus horizontal padding (spacing.md ×2) and the two
   // 10px inter-tile gaps. Percent widths drifted because 30% × 3 +
   // 20px gap doesn't quite equal 100% minus the padding.
+  const own = useOwnMoney();
   const HORIZONTAL_PADDING = spacing.md;
   const GAP = 10;
   const tileWidth = Math.floor((width - HORIZONTAL_PADDING * 2 - GAP * 2) / 3);
@@ -229,7 +231,7 @@ function Pane({ width,
         // Round to whole units on the tile — decimals make the dense
         // 3-column grid noisy and don't add information for "this month
         // so far" totals.
-        const caption = formatMoney(s, captionCcy, undefined, 0);
+        const caption = (c.type === 'income' ? own.money(s, captionCcy, 0) : formatMoney(s, captionCcy, undefined, 0));
         return (
           <Pressable
             key={c.id}

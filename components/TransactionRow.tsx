@@ -6,6 +6,7 @@ import Swipeable, { type SwipeableMethods } from 'react-native-gesture-handler/R
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { Icon } from './Icon';
 import { useOncePress } from '@/hooks/useOncePress';
+import { useOwnMoney } from '@/hooks/useOwnMoney';
 import { theme, radii, font, sizes } from '@/constants/theme';
 import { catInfo } from '@/constants/categories';
 import { FeatureSlots } from '@/features';
@@ -53,6 +54,9 @@ export interface TransactionRowProps {
 }
 
 function TransactionRowInner({ t, currency = 'USD', onPressMore, onRepeat, tag, accountLabel, fromCurrency, toCurrency, accountIcon, accountColor, tags, subcategory, compact }: TransactionRowProps) {
+  const own = useOwnMoney();
+  // Income is hidden along with balances; spending and transfers are not.
+  const money = t.type === 'income' ? own.money : formatMoney;
   const [sheetOpen, setSheetOpen] = useState(false);
   const swipeRef = useRef<SwipeableMethods>(null);
   const closeSwipe = () => swipeRef.current?.close();
@@ -139,8 +143,8 @@ function TransactionRowInner({ t, currency = 'USD', onPressMore, onRepeat, tag, 
   const a11yLabel = [
     name,
     t.type === 'transfer'
-      ? `transfer ${formatMoney(t.amount, rowCcy)}`
-      : `${t.type === 'income' ? 'received' : 'spent'} ${formatMoney(t.amount, rowCcy)}`,
+      ? `transfer ${money(t.amount, rowCcy)}`
+      : `${t.type === 'income' ? 'received' : 'spent'} ${money(t.amount, rowCcy)}`,
     dayStr(t.date),
     tags?.map((g) => g.name).join(', ') ?? '',
     t.halalStatus && t.halalStatus !== 'unspecified' ? `marked ${t.halalStatus}` : '',
@@ -237,10 +241,10 @@ function TransactionRowInner({ t, currency = 'USD', onPressMore, onRepeat, tag, 
                   <>
                     <Text style={[styles.amount, { color: amountColor }]}>
                       {sign}
-                      {formatMoney(t.originalAmount!, t.originalCurrency as CurrencyCode)}
+                      {money(t.originalAmount!, t.originalCurrency as CurrencyCode)}
                     </Text>
                     <Text style={styles.amountSub}>
-                      {formatMoney(t.amount, fromCurrency!)} · {formatMoney(t.toAmount!, toCurrency!)}
+                      {money(t.amount, fromCurrency!)} · {money(t.toAmount!, toCurrency!)}
                     </Text>
                   </>
                 );
@@ -250,10 +254,10 @@ function TransactionRowInner({ t, currency = 'USD', onPressMore, onRepeat, tag, 
                   <>
                     <Text style={[styles.amount, { color: amountColor }]}>
                       {sign}
-                      {formatMoney(t.amount, fromCurrency!)}
+                      {money(t.amount, fromCurrency!)}
                     </Text>
                     <Text style={styles.amountSub}>
-                      {formatMoney(t.toAmount!, toCurrency!)}
+                      {money(t.toAmount!, toCurrency!)}
                     </Text>
                   </>
                 );
@@ -263,10 +267,10 @@ function TransactionRowInner({ t, currency = 'USD', onPressMore, onRepeat, tag, 
                   <>
                     <Text style={[styles.amount, { color: amountColor }]}>
                       {sign}
-                      {formatMoney(t.originalAmount, t.originalCurrency as CurrencyCode)}
+                      {money(t.originalAmount, t.originalCurrency as CurrencyCode)}
                     </Text>
                     <Text style={styles.amountSub}>
-                      {formatMoney(t.amount, rowCcy)}
+                      {money(t.amount, rowCcy)}
                     </Text>
                   </>
                 );
@@ -276,10 +280,10 @@ function TransactionRowInner({ t, currency = 'USD', onPressMore, onRepeat, tag, 
                   <>
                     <Text style={[styles.amount, { color: amountColor }]}>
                       {sign}
-                      {formatMoney(t.amount, rowCcy)}
+                      {money(t.amount, rowCcy)}
                     </Text>
                     <Text style={styles.amountSub}>
-                      ≈ {formatMoney(t.amountMain ?? convert(t.amount, rowCcy, currency), currency)}
+                      ≈ {money(t.amountMain ?? convert(t.amount, rowCcy, currency), currency)}
                     </Text>
                   </>
                 );
@@ -287,7 +291,7 @@ function TransactionRowInner({ t, currency = 'USD', onPressMore, onRepeat, tag, 
               return (
                 <Text style={[styles.amount, { color: amountColor }]}>
                   {sign}
-                  {formatMoney(t.amount, rowCcy)}
+                  {money(t.amount, rowCcy)}
                 </Text>
               );
             })()}

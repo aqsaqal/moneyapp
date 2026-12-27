@@ -21,6 +21,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { CartesianChart, Line, Area } from 'victory-native';
 import { theme, spacing, font, sizes, radii } from '@/constants/theme';
+import { useOwnMoney } from '@/hooks/useOwnMoney';
 import { useT } from '@/hooks/useT';
 import { useOncePress } from '@/hooks/useOncePress';
 import { kv } from '@/utils/kv';
@@ -44,6 +45,7 @@ import { numericDate } from '@/utils/intlLocale';
 const PAGE = 50;
 
 export default function AccountDetail() {
+  const own = useOwnMoney();
   const t = useT();
   const router = useRouter();
   const tagsByTx = useTagsByTransaction();
@@ -92,11 +94,11 @@ export default function AccountDetail() {
       up,
       text:
         (up ? sgn('+') : sgn('−')) +
-        formatMoney(Math.abs(diff), ac) +
+        own.money(Math.abs(diff), ac) +
         ' ' +
         t(`account.chart.subtitle.${periodKey}`),
     };
-  }, [history, ac, t, periodKey]);
+  }, [history, ac, t, periodKey, own]);
 
   if (!account) {
     return (
@@ -228,7 +230,7 @@ export default function AccountDetail() {
               adjustsFontSizeToFit
               numberOfLines={1}
             >
-              {formatMoney(account.balance, ac)}
+              {own.money(account.balance, ac)}
             </Text>
             <Pressable
               onPress={() => setEditOpen(true)}

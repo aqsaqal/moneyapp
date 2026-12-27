@@ -25,6 +25,7 @@ import {
   View,
 } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { useOwnMoney } from '@/hooks/useOwnMoney';
 import { theme, spacing, font, sizes, radii } from '@/constants/theme';
 import { useT } from '@/hooks/useT';
 import { useTransactions, useCategoriesWithMeta, useAccounts, useSubcategoryNames } from '@/hooks/useAppData';
@@ -81,6 +82,8 @@ export function CategoriesAnalytics({
 }: CategoriesAnalyticsProps) {
   const t = useT();
   const [type, setType] = useState<AnalyticsType>('expense');
+  const own = useOwnMoney();
+  const money = type === 'income' ? own.money : formatMoney;
 
   // Pull every tx in the window in one shot — bounded by useTransactions'
   // safety limit of 200, so we pass an explicit larger cap for analytics.
@@ -195,12 +198,12 @@ export function CategoriesAnalytics({
           {t(type === 'expense' ? 'analytics.expense' : 'analytics.income').toUpperCase()}
         </Text>
         <Text style={[styles.headlineAmount, { color: headlineColor }]}>
-          {formatMoney(total, currency)}
+          {money(total, currency)}
         </Text>
         <Text style={[styles.headlineSub, { color: otherColor }]}>
           {t(type === 'expense' ? 'analytics.income' : 'analytics.expense')}
           {' · '}
-          {formatMoney(otherTotal, currency)}
+          {(type === 'income' ? formatMoney : own.money)(otherTotal, currency)}
         </Text>
       </Pressable>
 
@@ -221,14 +224,14 @@ export function CategoriesAnalytics({
                 onPress={() => onSelectCategory(r.categoryId)}
                 style={({ pressed }) => [styles.row, pressed && { opacity: 0.7 }]}
                 accessibilityRole="button"
-                accessibilityLabel={`${r.name}, ${formatMoney(r.total, currency)}, ${pct.toFixed(0)}%`}
+                accessibilityLabel={`${r.name}, ${money(r.total, currency)}, ${pct.toFixed(0)}%`}
               >
                 <View style={styles.rowHead}>
                   <View style={[styles.iconBox, { backgroundColor: `${r.color}22` }]}>
                     <MaterialCommunityIcons name={r.icon as never} size={16} color={r.color} />
                   </View>
                   <Text style={styles.rowName} numberOfLines={1}>{r.name}</Text>
-                  <Text style={styles.rowAmount}>{formatMoney(r.total, currency)}</Text>
+                  <Text style={styles.rowAmount}>{money(r.total, currency)}</Text>
                   <Text style={styles.rowPct}>{pct.toFixed(0)}%</Text>
                 </View>
                 {/* Horizontal bar — width proportional to share of total */}
@@ -247,10 +250,10 @@ export function CategoriesAnalytics({
                   onPress={() => onSelectCategory(r.categoryId, s.id)}
                   style={({ pressed }) => [styles.subRow, pressed && { opacity: 0.7 }]}
                   accessibilityRole="button"
-                  accessibilityLabel={`${r.name}, ${s.name}, ${formatMoney(s.total, currency)}`}
+                  accessibilityLabel={`${r.name}, ${s.name}, ${money(s.total, currency)}`}
                 >
                   <Text style={styles.subName} numberOfLines={1}>{s.name}</Text>
-                  <Text style={styles.subAmount}>{formatMoney(s.total, currency)}</Text>
+                  <Text style={styles.subAmount}>{money(s.total, currency)}</Text>
                   <Text style={styles.rowPct}>{r.total > 0 ? ((s.total / r.total) * 100).toFixed(0) : 0}%</Text>
                 </Pressable>
               ))}

@@ -534,3 +534,8 @@ export function formatMoneyCompact(amount: number, code: CurrencyCode = 'USD', d
   const plain = thousands && value >= 1000 ? String(value) : formatNumber(value, code, undefined, digits);
   return withSymbol(thousands ? `${plain}k` : plain, code);
 }
+
+/** A hidden amount: always four stars, so its length gives nothing away. */
+export function maskedMoney(code: CurrencyCode = 'USD'): string {
+  return withSymbol('****', code);
+}

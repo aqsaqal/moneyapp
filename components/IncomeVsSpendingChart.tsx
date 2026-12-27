@@ -10,6 +10,7 @@
 import React, { useEffect, useRef } from 'react';
 import { Dimensions, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { theme, font, sizes, radii, spacing } from '@/constants/theme';
+import { useOwnMoney } from '@/hooks/useOwnMoney';
 import { useT } from '@/hooks/useT';
 import { formatMoneyShort, type CurrencyCode } from '@/constants/currency';
 import type { MonthlyFlow } from '@/hooks/useMonthlyIncomeSpending';
@@ -47,6 +48,7 @@ const CHART_INNER_W =
   SCREEN_W - 2 * spacing.lg - 2 * spacing.md - Y_AXIS_W;
 
 export function IncomeVsSpendingChart({ data, currency, onPressMonth, width }: Props) {
+  const own = useOwnMoney();
   const t = useT();
   const max = Math.max(1, ...data.flatMap((d) => [d.income, d.spending]));
 
@@ -91,7 +93,7 @@ export function IncomeVsSpendingChart({ data, currency, onPressMonth, width }: P
   const narrative =
     avgSaved >= 0
       ? t('insights.spending.savePerMonth', {
-          amount: formatMoneyShort(avgSaved, currency),
+          amount: own.short(avgSaved, currency),
         })
       : t('insights.spending.overspending');
 
@@ -127,7 +129,7 @@ export function IncomeVsSpendingChart({ data, currency, onPressMonth, width }: P
               style={[styles.col, { width: colW }]}
               onPress={onPressMonth ? () => onPressMonth(d.monthKey) : undefined}
               accessibilityRole="button"
-              accessibilityLabel={`${monthLabel(d.monthKey)}: ${t('insights.spending.income')} ${formatMoneyShort(d.income, currency)}, ${t('insights.spending.spending')} ${formatMoneyShort(d.spending, currency)}`}
+              accessibilityLabel={`${monthLabel(d.monthKey)}: ${t('insights.spending.income')} ${own.short(d.income, currency)}, ${t('insights.spending.spending')} ${own.short(d.spending, currency)}`}
             >
               {/* Bars zone: flex:1 so it always fills the column down
                   to just above the axis label. Bars themselves anchor
@@ -166,15 +168,15 @@ export function IncomeVsSpendingChart({ data, currency, onPressMonth, width }: P
         <View style={styles.yAxis}>
           <View style={styles.yTickRow}>
             <View style={styles.yTick} />
-            <Text style={styles.yLabel} numberOfLines={1}>{formatMoneyShort(max, currency)}</Text>
+            <Text style={styles.yLabel} numberOfLines={1}>{own.short(max, currency)}</Text>
           </View>
           <View style={styles.yTickRow}>
             <View style={[styles.yTick, styles.yTickDashed]} />
-            <Text style={styles.yLabel}>{formatMoneyShort(max / 2, currency)}</Text>
+            <Text style={styles.yLabel}>{own.short(max / 2, currency)}</Text>
           </View>
           <View style={styles.yTickRow}>
             <View style={styles.yTick} />
-            <Text style={styles.yLabel}>{formatMoneyShort(0, currency)}</Text>
+            <Text style={styles.yLabel}>{own.short(0, currency)}</Text>
           </View>
         </View>
       </View>

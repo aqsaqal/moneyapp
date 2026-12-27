@@ -10,6 +10,7 @@ import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { theme, font, sizes, spacing } from '@/constants/theme';
+import { useOwnMoney } from '@/hooks/useOwnMoney';
 import { useT } from '@/hooks/useT';
 import { formatMoney, formatMoneyCompact, type CurrencyCode } from '@/constants/currency';
 import { mirrored, sgn, tracking } from '@/utils/direction';
@@ -37,21 +38,23 @@ export function MonthArc({
   currency: CurrencyCode;
 }) {
   const t = useT();
+  const own = useOwnMoney();
   const waiting = expectedIncome > income;
   const base = waiting ? expectedIncome : income;
   const spent = base > 0 ? expense / base : null;
   const left = spent == null ? null : Math.round((1 - spent) * 100);
   const color =
-    spent == null ? theme.text3 : spent > 1 ? theme.expense : spent > 0.8 ? theme.warning : theme.accent;
+    spent == null ? theme.text3 : own.hidden ? theme.accent : spent > 1 ? theme.expense : spent > 0.8 ? theme.warning : theme.accent;
   const incomeLabel = t(waiting ? 'activity.stat.expectedIncome' : 'analytics.income');
-  const leftText = left == null ? '–' : `${left < 0 ? sgn('−') : ''}${Math.abs(left)}%`;
+  // The share left and the arc would give the income away.
+  const leftText = left == null ? '–' : own.hidden ? '**%' : `${left < 0 ? sgn('−') : ''}${Math.abs(left)}%`;
   const summary = [
     `${t('analytics.expense')} ${formatMoney(expense, currency)}`,
-    `${incomeLabel} ${formatMoney(base, currency)}`,
+    `${incomeLabel} ${own.money(base, currency)}`,
     ...(left == null ? [] : [`${t('activity.stat.left')} ${leftText}`]),
     `${t('activity.stat.avgDay')} ${formatMoney(perDay, currency)}`,
   ].join(', ');
-  const filled = Math.min(spent ?? 0, 1) * LENGTH;
+  const filled = own.hidden ? 0 : Math.min(spent ?? 0, 1) * LENGTH;
 
   return (
     <View style={styles.wrap} accessible accessibilityLabel={summary}>
@@ -81,7 +84,7 @@ export function MonthArc({
       <View style={styles.stats}>
         <Stat
           label={incomeLabel}
-          value={formatMoneyCompact(base, currency)}
+          value={own.compact(base, currency)}
           color={theme.income}
         />
         <View style={styles.divider} />

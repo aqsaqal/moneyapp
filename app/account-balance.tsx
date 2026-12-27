@@ -8,15 +8,13 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { CartesianChart, Line, Area } from 'victory-native';
 import { theme, spacing, font, sizes, radii } from '@/constants/theme';
+import { useOwnMoney } from '@/hooks/useOwnMoney';
 import { useT } from '@/hooks/useT';
 import { kv } from '@/utils/kv';
 import { formatMoney, type CurrencyCode } from '@/constants/currency';
 import { useAccounts } from '@/hooks/useAppData';
 import { useAccountBalanceHistory } from '@/hooks/useAccountBalanceHistory';
 import { mirrored, sgn, tracking } from '@/utils/direction';
-
-/** formatMoney leaves the sign to the caller; a balance needs its minus. */
-const signed = (n: number, c: CurrencyCode) => `${n < 0 ? sgn('−') : ''}${formatMoney(n, c)}`;
 
 type Period = 3 | 6 | 12 | 96;
 const PERIODS: { v: Period; k: string }[] = [
@@ -27,6 +25,9 @@ const PERIODS: { v: Period; k: string }[] = [
 ];
 
 export default function AccountBalanceDetail() {
+  const own = useOwnMoney();
+  /** formatMoney leaves the sign to the caller; a balance needs its minus. */
+  const signed = (n: number, c: CurrencyCode) => `${n < 0 ? sgn('−') : ''}${own.money(n, c)}`;
   const t = useT();
   const router = useRouter();
   const params = useLocalSearchParams<{ id: string }>();
@@ -104,7 +105,7 @@ export default function AccountBalanceDetail() {
               color={up ? theme.accent : theme.expense}
             />
             <Text style={[styles.delta, { color: up ? theme.accent : theme.expense }]}>
-              {up ? sgn('+') : sgn('−')}{formatMoney(Math.abs(delta), ac)}{' '}
+              {up ? sgn('+') : sgn('−')}{own.money(Math.abs(delta), ac)}{' '}
               ({up ? '↑' : '↓'}{Math.abs(pct).toFixed(1)}%)
             </Text>
             <Text style={styles.deltaTail}>

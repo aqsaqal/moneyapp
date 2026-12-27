@@ -10,6 +10,7 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { useOwnMoney } from '@/hooks/useOwnMoney';
 import { theme, radii, font, sizes, spacing } from '@/constants/theme';
 import { formatMoney, type CurrencyCode } from '@/constants/currency';
 import { t } from '@/utils/i18n';
@@ -70,6 +71,7 @@ export function DisposableHeroCard({
   onSetUp,
   unpaidBills,
 }: DisposableHeroCardProps) {
+  const own = useOwnMoney();
   void expense; void monthLabel; void income; // retained on the prop API for callers
 
   // Empty state: depends on what's missing. 'no-accounts' is the
@@ -123,21 +125,21 @@ export function DisposableHeroCard({
     <View
       style={styles.heroCard}
       accessible
-      accessibilityLabel={`${formatMoney(disposable, currency)} ${t('hero.left')}, ${t('hero.perDay', { amount: formatMoney(perDay, currency), days })}`}
+      accessibilityLabel={`${own.money(disposable, currency)} ${t('hero.left')}, ${t('hero.perDay', { amount: own.money(perDay, currency), days })}`}
     >
       <Text
         style={[styles.heroAmount, { color: trajColor }]}
         adjustsFontSizeToFit
         numberOfLines={1}
       >
-        {formatMoney(disposable, currency)} {t('hero.left')}
+        {own.money(disposable, currency)} {t('hero.left')}
       </Text>
       <Text style={styles.heroSubline}>
-        {t('hero.perDay', { amount: formatMoney(perDay, currency), days })}
+        {t('hero.perDay', { amount: own.money(perDay, currency), days })}
       </Text>
       {unpaidBills != null && unpaidBills > 0 && (
         <Text style={styles.heroHint}>
-          {t('hero.afterBills', { amount: formatMoney(unpaidBills, currency) })}
+          {t('hero.afterBills', { amount: own.money(unpaidBills, currency) })}
         </Text>
       )}
     </View>
@@ -179,6 +181,7 @@ export function ForecastCard({
   currency = 'USD',
   onSeeBreakdown,
 }: ForecastCardProps) {
+  const own = useOwnMoney();
   // Combined absolute + relative threshold for the yellow tier — fixes
   // the case where disposable is tiny and a $4 cushion still reads as
   // 8% buffer (warning), or where disposable is huge and a $50 cushion
@@ -246,7 +249,7 @@ export function ForecastCard({
           <View style={styles.forecastProjectedRow}>
             <Text style={styles.forecastLine}>{t('forecast.projected')}</Text>
             <Text style={[styles.forecastProjected, { color: toneColor }]}>
-              {forecast < 0 ? sgn('−') : ''}{formatMoney(forecast, currency)}
+              {forecast < 0 ? sgn('−') : ''}{own.money(forecast, currency)}
             </Text>
           </View>
 
@@ -258,7 +261,7 @@ export function ForecastCard({
                 {t('forecast.avgPerDay')}
               </Text>
               <Text style={styles.forecastNumberValue}>
-                {formatMoney(avgDailyVariable, currency)}
+                {own.money(avgDailyVariable, currency)}
               </Text>
             </View>
             <View style={styles.forecastNumberCell}>
@@ -266,7 +269,7 @@ export function ForecastCard({
                 {t('forecast.remainingBills')}
               </Text>
               <Text style={styles.forecastNumberValue}>
-                {formatMoney(remainingBills, currency)}
+                {own.money(remainingBills, currency)}
               </Text>
             </View>
           </View>
@@ -312,10 +315,11 @@ export function BalanceCard({
   monthLabel,
   currency = 'USD',
 }: BalanceCardProps) {
+  const own = useOwnMoney();
   return (
     <View style={styles.card}>
       <Text style={styles.label}>{t('me.netBalance')}{monthLabel ? ` · ${monthLabel}` : ''}</Text>
-      <Text style={styles.net}>{formatMoney(net, currency)}</Text>
+      <Text style={styles.net}>{own.money(net, currency)}</Text>
       <View style={styles.row}>
         <Pill label={t('analytics.income')} value={income} color={theme.accent} icon="arrow-top-right" currency={currency} />
         <Pill label={t('balance.spent')} value={expense} color={theme.expense} icon="arrow-bottom-left" currency={currency} />
@@ -329,7 +333,7 @@ export function BalanceCard({
               { color: disposable >= 0 ? theme.accent : theme.expense },
             ]}
           >
-            {formatMoney(disposable, currency)}
+            {own.money(disposable, currency)}
           </Text>
         </View>
       )}
@@ -350,12 +354,13 @@ function Pill({
   icon: React.ComponentProps<typeof MaterialCommunityIcons>['name'];
   currency: CurrencyCode;
 }) {
+  const own = useOwnMoney();
   return (
     <View style={[styles.pill, { borderColor: theme.border }]}>
       <MaterialCommunityIcons name={icon} size={14} color={color} />
       <View>
         <Text style={styles.pillLabel}>{label}</Text>
-        <Text style={[styles.pillValue, { color }]}>{formatMoney(value, currency)}</Text>
+        <Text style={[styles.pillValue, { color }]}>{own.money(value, currency)}</Text>
       </View>
     </View>
   );

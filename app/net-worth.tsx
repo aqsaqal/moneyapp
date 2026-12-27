@@ -13,6 +13,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { theme, spacing, font, sizes, radii } from '@/constants/theme';
+import { useOwnMoney } from '@/hooks/useOwnMoney';
 import { useT } from '@/hooks/useT';
 import { kv } from '@/utils/kv';
 import { formatMoney, type CurrencyCode } from '@/constants/currency';
@@ -31,6 +32,7 @@ const PERIOD_OPTIONS: { value: Period; labelKey: string }[] = [
 const CHART_HEIGHT = 240;
 
 export default function NetWorthDetail() {
+  const own = useOwnMoney();
   const t = useT();
   const router = useRouter();
   const currency = (kv.get('currency') ?? 'USD') as CurrencyCode;
@@ -101,7 +103,7 @@ export default function NetWorthDetail() {
           <>
             <View style={styles.heroRow}>
               <Text style={styles.heroValue}>
-                {last!.net < 0 ? sgn('−') : ''}{formatMoney(last!.net, currency)}
+                {last!.net < 0 ? sgn('−') : ''}{own.money(last!.net, currency)}
               </Text>
             </View>
 
@@ -109,17 +111,17 @@ export default function NetWorthDetail() {
               <Summary
                 colorDot={theme.indigo}
                 label={t('netWorth.assets')}
-                value={formatMoney(last!.assets, currency)}
+                value={own.money(last!.assets, currency)}
               />
               <Summary
                 colorDot={theme.expense}
                 label={t('netWorth.debts')}
-                value={`${sgn('−')}${formatMoney(last!.debt, currency)}`}
+                value={`${sgn('−')}${own.money(last!.debt, currency)}`}
               />
               <Summary
                 colorDot="transparent"
                 label={t('netWorth.change')}
-                value={`${trendUp ? sgn('+') : sgn('−')}${formatMoney(Math.abs(deltaNet), currency)}`}
+                value={`${trendUp ? sgn('+') : sgn('−')}${own.money(Math.abs(deltaNet), currency)}`}
                 trail={`${trendUp ? '↑' : '↓'}${Math.abs(pctNet).toFixed(1)}%`}
                 trailColor={trendUp ? theme.accent : theme.expense}
               />

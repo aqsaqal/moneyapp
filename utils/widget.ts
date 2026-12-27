@@ -13,27 +13,37 @@ import { Platform } from 'react-native';
 import Constants from 'expo-constants';
 import { requireOptionalNativeModule } from 'expo-modules-core';
 
-export type WidgetRow = { label: string; value: string };
 export type WidgetQuick = { label: string; color: string; url: string };
 export type WidgetTop = { label: string; color: string; value: string };
+/** What the widget says on one day. The app sends today and the days after. */
+export type WidgetDay = {
+  /** Local date, 2026-12-26. */
+  date: string;
+  perDay: string;
+  average: string;
+  daysLeft: string;
+  verdict: string;
+  tone: string;
+  /** The next or overdue bill; empty when nothing is due. */
+  next: string;
+  nextColor: string;
+};
 export type WidgetSnapshot = {
-  v: 1;
-  asOf: string;
+  v: 2;
   /** Flow's own language decides the widget's direction, not the phone's. */
   rtl: boolean;
   pro: boolean;
   homeUrl: string;
+  addUrl: string;
   lockedText: string;
   lockedUrl: string;
   emptyText: string;
-  colors: { bg: string; bg2: string; accent: string; text1: string; text2: string; text3: string; tone: string; border: string };
+  /** Shown in place of the figures once the days sent have run out. */
+  staleText: string;
+  colors: { bg: string; bg2: string; accent: string; onAccent: string; text1: string; text2: string; text3: string; border: string };
   title: string;
-  perDay: string;
   aDay: string;
-  progress: number;
-  dayLine: string;
-  verdict: string;
-  rows: WidgetRow[];
+  days: WidgetDay[];
   topTitle: string;
   top: WidgetTop[];
   quickTitle: string;

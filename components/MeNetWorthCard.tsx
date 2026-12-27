@@ -18,6 +18,7 @@ import { CartesianChart, Line, Area } from 'victory-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { theme, font, sizes, radii, spacing } from '@/constants/theme';
+import { useOwnMoney } from '@/hooks/useOwnMoney';
 import { useT } from '@/hooks/useT';
 import { kv } from '@/utils/kv';
 import { formatMoney, type CurrencyCode } from '@/constants/currency';
@@ -38,6 +39,7 @@ const PERIOD_OPTIONS: { value: Period; labelKey: string }[] = [
 ];
 
 export function MeNetWorthCard({ initialFace }: { initialFace?: Face } = {}) {
+  const own = useOwnMoney();
   const t = useT();
   const router = useRouter();
   const currency = (kv.get('currency') ?? 'USD') as CurrencyCode;
@@ -87,7 +89,7 @@ export function MeNetWorthCard({ initialFace }: { initialFace?: Face } = {}) {
           <View>
             <Text style={styles.label}>{t('insights.spending.title')}</Text>
             <Text style={[styles.value, { color: avgSaved >= 0 ? theme.accent : theme.expense }]}>
-              {avgSaved >= 0 ? sgn('+') : sgn('−')}{formatMoney(Math.abs(avgSaved), currency)}
+              {avgSaved >= 0 ? sgn('+') : sgn('−')}{own.money(Math.abs(avgSaved), currency)}
             </Text>
           </View>
           <View style={styles.periodRow}>
@@ -110,7 +112,7 @@ export function MeNetWorthCard({ initialFace }: { initialFace?: Face } = {}) {
         </View>
         <Text style={styles.subTail}>
           {avgSaved >= 0
-            ? t('insights.spending.savePerMonth', { amount: formatMoney(avgSaved, currency) })
+            ? t('insights.spending.savePerMonth', { amount: own.money(avgSaved, currency) })
             : t('insights.spending.overspending')}
         </Text>
         {months.length === 0 ? (
@@ -160,7 +162,7 @@ export function MeNetWorthCard({ initialFace }: { initialFace?: Face } = {}) {
       <View style={styles.headRow}>
         <View>
           <Text style={styles.label}>{t('netWorth.title')}</Text>
-          <Text style={styles.value}>{last < 0 ? sgn('−') : ''}{formatMoney(last, currency)}</Text>
+          <Text style={styles.value}>{last < 0 ? sgn('−') : ''}{own.money(last, currency)}</Text>
         </View>
         <View style={styles.periodRow}>
           {PERIOD_OPTIONS.map((p) => {
@@ -194,7 +196,7 @@ export function MeNetWorthCard({ initialFace }: { initialFace?: Face } = {}) {
         />
         <Text style={[styles.delta, { color: trendUp ? theme.accent : theme.expense }]}>
           {trendUp ? sgn('+') : sgn('−')}
-          {formatMoney(Math.abs(delta), currency)}{' '}
+          {own.money(Math.abs(delta), currency)}{' '}
           ({trendUp ? '↑' : '↓'}{Math.abs(pct).toFixed(1)}%)
         </Text>
         <Text style={styles.subTail}>
@@ -206,7 +208,7 @@ export function MeNetWorthCard({ initialFace }: { initialFace?: Face } = {}) {
         <Text style={styles.splitLabel}>
           {t('netWorth.assets')}{' '}
           <Text style={[styles.splitValue, { color: theme.accent }]}>
-            {formatMoney(lastAssets, currency)}
+            {own.money(lastAssets, currency)}
           </Text>
         </Text>
         <Text style={styles.splitDot}> · </Text>
@@ -218,7 +220,7 @@ export function MeNetWorthCard({ initialFace }: { initialFace?: Face } = {}) {
               { color: lastDebt > 0 ? theme.expense : theme.text2 },
             ]}
           >
-            {formatMoney(lastDebt, currency)}
+            {own.money(lastDebt, currency)}
           </Text>
         </Text>
       </View>

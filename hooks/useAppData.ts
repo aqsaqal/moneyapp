@@ -783,6 +783,32 @@ export function useDailySpend(key: string): DayTotal[] {
   }, [version, key]);
 }
 
+/** Spending that is not a bill (no recurring item behind it), before today
+ *  and today, up to now. For another month pass its end as `upTo`: all of it
+ *  counts as before. Summed in SQL, so a busy month is not cut short. */
+export function useVariableSpend(key: string, upTo?: number): { before: number; today: number; entries: number } {
+  useVersion();
+  const now = new Date();
+  const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  return useMemo(() => {
+    const [s, e] = monthRange(key);
+    const row = getRawDB().getFirstSync<{ before: number; today: number; entries: number }>(
+      `SELECT
+         COALESCE(SUM(CASE WHEN type = 'expense' AND recurring_id IS NULL AND date <  ? THEN COALESCE(amount_main, amount) END), 0) AS before,
+         COALESCE(SUM(CASE WHEN type = 'expense' AND recurring_id IS NULL AND date >= ? THEN COALESCE(amount_main, amount) END), 0) AS today,
+         COUNT(*) AS entries
+       FROM transactions
+       WHERE date >= ? AND date < ? AND date <= ?
+         AND type IN ('income', 'expense')
+         AND (category IS NULL OR category != 'adjustment')
+         AND (applied IS NULL OR applied = 1)`,
+      [midnight, midnight, s, e, upTo ?? Date.now()],
+    );
+    return { before: row?.before ?? 0, today: row?.today ?? 0, entries: row?.entries ?? 0 };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [version, key, midnight, upTo]);
+}
+
 export function useNetBalance(): number {
   useVersion();
   const db = getDB();

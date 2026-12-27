@@ -2,11 +2,24 @@ package com.moneyflow.widget
 
 import android.content.Context
 import android.graphics.Color
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 import org.json.JSONObject
 
 /** The last snapshot the app saved (see utils/widget.ts): every string is already formatted. */
 class Snapshot(private val o: JSONObject) {
-  class Row(val label: String, val value: String)
+  /** What the widget says on one day. */
+  class Day(o: JSONObject) {
+    val date: String = o.optString("date")
+    val perDay: String = o.optString("perDay")
+    val average: String = o.optString("average")
+    val daysLeft: String = o.optString("daysLeft")
+    val verdict: String = o.optString("verdict")
+    val tone: Int? = parse(o.optString("tone"))
+    val next: String = o.optString("next")
+    val nextColor: Int? = parse(o.optString("nextColor"))
+  }
   class Quick(val label: String, val color: Int, val url: String)
   class Top(val label: String, val color: Int, val value: String)
 
@@ -16,12 +29,10 @@ class Snapshot(private val o: JSONObject) {
   val lockedText get() = o.optString("lockedText", "")
   val lockedUrl get() = o.optString("lockedUrl", "")
   val emptyText get() = o.optString("emptyText", "")
+  val addUrl get() = o.optString("addUrl", "")
+  val staleText get() = o.optString("staleText", "").ifEmpty { emptyText }
   val title get() = o.optString("title", "")
-  val perDay get() = o.optString("perDay", "")
   val aDay get() = o.optString("aDay", "")
-  val progress get() = o.optDouble("progress", 0.0).toFloat()
-  val dayLine get() = o.optString("dayLine", "")
-  val verdict get() = o.optString("verdict", "")
   val quickTitle get() = o.optString("quickTitle", "")
   val topTitle get() = o.optString("topTitle", "")
 
@@ -38,11 +49,17 @@ class Snapshot(private val o: JSONObject) {
     return parse(hex) ?: fallback
   }
 
-  val rows: List<Row>
-    get() {
-      val a = o.optJSONArray("rows") ?: return emptyList()
-      return (0 until a.length()).mapNotNull { i -> a.optJSONObject(i)?.let { Row(it.optString("label"), it.optString("value")) } }
-    }
+  private fun dayAt(i: Int): Day? = o.optJSONArray("days")?.optJSONObject(i)?.let { Day(it) }
+
+  /** Today's figures; null once the days the app sent have run out. */
+  fun today(): Day? {
+    val key = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
+    val n = o.optJSONArray("days")?.length() ?: 0
+    return (0 until n).firstNotNullOfOrNull { i -> dayAt(i)?.takeIf { it.date == key } }
+  }
+
+  /** Whether a day is in the month the top categories are for. */
+  fun topIsFor(day: Day) = dayAt(0)?.date?.take(7) == day.date.take(7)
 
   val quick: List<Quick>
     get() {

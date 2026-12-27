@@ -38,6 +38,7 @@ import { Icon } from '@/components/Icon';
 import { Sparkline } from '@/components/Sparkline';
 import { MeNetWorthCard } from '@/components/MeNetWorthCard';
 import { HeaderSettingsButton } from '@/components/HeaderSettingsButton';
+import { HideAmountsButton } from '@/components/HideAmountsButton';
 import { useAccounts, useRecurring, useTransactions, reorderAccounts } from '@/hooks/useAppData';
 import { balanceAt, balanceSeriesDaily } from '@/hooks/useAccountBalanceHistory';
 import type { Account } from '@/utils/db/schema';
@@ -46,6 +47,7 @@ import { kv } from '@/utils/kv';
 import { formatMoney } from '@/utils/format';
 import { convert, isApproximate, oldestFetchedAt } from '@/utils/fx';
 import { useFxRates } from '@/hooks/useFxRates';
+import { useOwnMoney } from '@/hooks/useOwnMoney';
 import { useT } from '@/hooks/useT';
 import { encodePrefill } from '@/utils/prefill';
 import { sgn, tracking } from '@/utils/direction';
@@ -122,6 +124,7 @@ export default function AccountsScreen() {
       <View style={styles.top}>
         <Text style={styles.title}>{t('me.title')}</Text>
         <View style={styles.headerBtns}>
+          <HideAmountsButton />
           <Pressable
             onPress={toggleOverview}
             style={({ pressed }) => [
@@ -154,6 +157,7 @@ interface AccountStats {
 }
 
 function OverviewAndAccounts({ overviewHidden, face, swipe }: { overviewHidden: boolean; face?: 'net' | 'flow'; swipe: SwipeGuard }) {
+  const own = useOwnMoney();
   const t = useT();
   const router = useRouter();
   // Debounced row open — a quick double-tap must not push two detail
@@ -310,15 +314,15 @@ function OverviewAndAccounts({ overviewHidden, face, swipe }: { overviewHidden: 
         <View style={styles.tiles}>
           <SideTile
             label={t('netWorth.assets')}
-            value={formatMoney(assets, currency)}
-            sub={owedToMe > 0 ? t('accounts.tile.owedToYou', { amount: formatMoney(owedToMe, currency) }) : undefined}
+            value={own.money(assets, currency)}
+            sub={owedToMe > 0 ? t('accounts.tile.owedToYou', { amount: own.money(owedToMe, currency) }) : undefined}
             color={theme.accent}
             selected={filter === 'assets'}
             onPress={() => setFilter((f) => (f === 'assets' ? 'all' : 'assets'))}
           />
           <SideTile
             label={t('netWorth.debts')}
-            value={formatMoney(debt, currency)}
+            value={own.money(debt, currency)}
             color={debt > 0 ? theme.expense : theme.text2}
             selected={filter === 'debts'}
             onPress={() => setFilter((f) => (f === 'debts' ? 'all' : 'debts'))}
@@ -344,18 +348,18 @@ function OverviewAndAccounts({ overviewHidden, face, swipe }: { overviewHidden: 
                   <Text style={styles.groupTotal}>
                     <Text style={styles.owedLabel}>{t('accounts.group.owedBy')} </Text>
                     <Text style={{ color: g.owedBy > 0 ? theme.expense : theme.text2 }}>
-                      {formatMoney(g.owedBy, currency)}
+                      {own.money(g.owedBy, currency)}
                     </Text>
                   </Text>
                   <Text style={styles.groupTotal}>
                     <Text style={styles.owedLabel}>{t('accounts.group.owedTo')} </Text>
                     <Text style={{ color: g.owedTo > 0 ? theme.accent : theme.text2 }}>
-                      {formatMoney(g.owedTo, currency)}
+                      {own.money(g.owedTo, currency)}
                     </Text>
                   </Text>
                 </View>
               ) : (
-                <Text style={styles.groupTotal}>{formatMoney(g.subtotal, currency)}</Text>
+                <Text style={styles.groupTotal}>{own.money(g.subtotal, currency)}</Text>
               )}
             </View>
             <NestableDraggableFlatList
@@ -506,6 +510,7 @@ function AccountCard({
   onTransfer: () => void;
   onAdjust: () => void;
 }) {
+  const own = useOwnMoney();
   const t = useT();
   const swipeRef = useRef<SwipeableMethods>(null);
   const isExcluded = a.includeInTotal === 0;
@@ -518,7 +523,7 @@ function AccountCard({
   const deltaText =
     delta === 0
       ? t('accounts.noChange')
-      : `${delta > 0 ? sgn('+') : sgn('−')}${formatMoney(Math.abs(delta), accountCcy)} ${t('accounts.thisMonth')}`;
+      : `${delta > 0 ? sgn('+') : sgn('−')}${own.money(Math.abs(delta), accountCcy)} ${t('accounts.thisMonth')}`;
   const balColor = balance > 0 ? theme.accent : balance < 0 ? theme.expense : theme.text1;
 
   // Credit: what's left to spend matters more than % used.
@@ -580,7 +585,7 @@ function AccountCard({
         onLongPress={drag}
         delayLongPress={300}
         accessibilityRole="button"
-        accessibilityLabel={t('accounts.a11y.open', { name: a.name, balance: formatMoney(a.balance, accountCcy) })}
+        accessibilityLabel={t('accounts.a11y.open', { name: a.name, balance: own.money(a.balance, accountCcy) })}
       >
         <View style={styles.cardTop}>
           <View style={[styles.iconBox, { backgroundColor: `${a.color}22` }]}>
@@ -598,11 +603,11 @@ function AccountCard({
           </View>
           <View style={styles.balCol}>
             <Text style={[styles.acctBal, { color: balColor }]} adjustsFontSizeToFit numberOfLines={1}>
-              {formatMoney(a.balance, accountCcy)}
+              {own.money(a.balance, accountCcy)}
             </Text>
             {foreign && (
               <Text style={styles.balApprox} numberOfLines={1}>
-                ≈ {formatMoney(convert(a.balance, accountCcy, displayCcy), displayCcy)}
+                ≈ {own.money(convert(a.balance, accountCcy, displayCcy), displayCcy)}
               </Text>
             )}
           </View>
@@ -638,8 +643,8 @@ function AccountCard({
             <View style={styles.creditRow}>
               <Text style={[styles.creditText, { color: utilColor }]} numberOfLines={1}>
                 {t('accounts.available', {
-                  available: formatMoney(Math.max(limit - used, 0), accountCcy),
-                  limit: formatMoney(limit, accountCcy),
+                  available: own.money(Math.max(limit - used, 0), accountCcy),
+                  limit: own.money(limit, accountCcy),
                 })}
               </Text>
               {dueDay != null && (

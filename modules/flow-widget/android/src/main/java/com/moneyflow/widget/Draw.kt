@@ -12,6 +12,9 @@ import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.RectF
 import android.net.Uri
+import android.text.SpannableStringBuilder
+import android.text.Spanned
+import android.text.style.ForegroundColorSpan
 import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
@@ -69,16 +72,19 @@ object Draw {
   private fun direct(views: RemoteViews, rtl: Boolean) =
     views.setInt(R.id.fw_root, "setLayoutDirection", if (rtl) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR)
 
-  private fun bar(w: Int, h: Int, progress: Float, track: Int, fill: Int, rtl: Boolean): Bitmap {
-    val bmp = Bitmap.createBitmap(max(1, w), max(1, h), Bitmap.Config.ARGB_8888)
+  private fun plus(sizePx: Int, fill: Int, ink: Int): Bitmap {
+    val bmp = Bitmap.createBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888)
     val c = Canvas(bmp)
     val p = Paint(Paint.ANTI_ALIAS_FLAG)
-    val r = h / 2f
-    p.color = track
-    c.drawRoundRect(RectF(0f, 0f, w.toFloat(), h.toFloat()), r, r, p)
+    val m = sizePx / 2f
     p.color = fill
-    val len = w * min(1f, max(0f, progress))
-    c.drawRoundRect(if (rtl) RectF(w - len, 0f, w.toFloat(), h.toFloat()) else RectF(0f, 0f, len, h.toFloat()), r, r, p)
+    c.drawCircle(m, m, m, p)
+    p.color = ink
+    p.strokeWidth = sizePx * 0.06f
+    p.strokeCap = Paint.Cap.ROUND
+    val arm = sizePx * 0.19f
+    c.drawLine(m - arm, m, m + arm, m, p)
+    c.drawLine(m, m - arm, m, m + arm, p)
     return bmp
   }
 
@@ -89,6 +95,14 @@ object Draw {
     views.setViewVisibility(on, if (show) View.VISIBLE else View.GONE)
     views.setTextViewText(on, text)
     views.setTextColor(on, color)
+  }
+
+  private fun solid(sizePx: Int, color: Int): Bitmap {
+    val bmp = Bitmap.createBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888)
+    val p = Paint(Paint.ANTI_ALIAS_FLAG)
+    p.color = color
+    Canvas(bmp).drawCircle(sizePx / 2f, sizePx / 2f, sizePx / 2f, p)
+    return bmp
   }
 
   private fun dot(sizePx: Int, color: Int): Bitmap {
@@ -108,12 +122,10 @@ object Draw {
     val d = ctx.resources.displayMetrics.density
     val (wDp, hDp) = size(ctx, manager, id)
     val bg = snap?.color("bg", DARK_BG) ?: DARK_BG
-    val bg2 = snap?.color("bg2", DARK_BG2) ?: DARK_BG2
     val border = snap?.color("border", DARK_BG2) ?: DARK_BG2
     val text1 = snap?.color("text1", INK) ?: INK
     val text2 = snap?.color("text2", MUTE) ?: MUTE
     val text3 = snap?.color("text3", DIM) ?: DIM
-    val tone = snap?.color("tone", ACCENT) ?: ACCENT
     views.setImageViewBitmap(R.id.fw_bg, rounded((wDp * d).roundToInt(), (hDp * d).roundToInt(), bg, border, 22 * d))
 
     if (snap == null) {
@@ -144,89 +156,90 @@ object Draw {
     views.setViewVisibility(R.id.fw_locked, View.GONE)
     views.setViewVisibility(R.id.fw_content, View.VISIBLE)
 
+    val day = snap.today()
+    val showPlus = !small && day != null && snap.addUrl.isNotEmpty()
+
     // Pick the richest content that fits the height, then the biggest type
-    // that fits. Rows are weighted in the layout, so whatever is shown
-    // stretches to fill the widget exactly; estimates here only decide what
-    // to show. Line height without font padding is about 1.2 x the size.
+    // that fits; estimates only decide what to show. Line height without
+    // font padding is about 1.2 x the size.
     val fs = ctx.resources.configuration.fontScale
     fun lh(sp: Float) = sp * fs * 1.2f
-    class Tier(val pad: Int, val amount: Float, val body: Float, val day: Float, val verdict: Float)
-    class Plan(val t: Tier, val title: Boolean, val day: Boolean, val rows: Boolean, val top: Boolean) {
-      val count = (if (rows) 4 else 0) + (if (top) 3 else 0)
-      val need: Float = 2 * t.pad + (if (title) lh(10f) + 2 else 0f) + lh(t.amount) + 12 +
-        (if (day) 4 + lh(t.day) else 0f) + 2 + lh(t.verdict) +
-        (if (rows) 8 + 4 * (lh(t.body) + 4) else 0f) +
-        (if (top) 8 + lh(10f) + 3 * (lh(t.body) + 4) else 0f)
+    class Tier(val pad: Int, val amount: Float, val body: Float, val verdict: Float)
+    // lines: 0 the amount alone, 1 + average, 2 + days left (small) or the
+    // verdict (wide), 3 + the next bill.
+    class Plan(val t: Tier, val title: Boolean, val lines: Int, val top: Boolean) {
+      val need: Float = 2 * t.pad + (if (title) lh(10f) + 2 else 0f) + lh(t.amount) +
+        (if (lines >= 1) 4 + lh(t.body) else 0f) +
+        (if (lines >= 2) { if (small) 3 + lh(t.body) else 8 + lh(t.verdict) } else 0f) +
+        (if (lines >= 3) 4 + lh(t.body) else 0f) +
+        (if (top) 12 + lh(10f) + 3 * (lh(t.body) + 6) else 0f)
     }
-    val big = Tier(18, 34f, 14f, 12f, 14f)
-    val mid = Tier(14, if (small) 22f else 26f, 12f, 11f, 12f)
-    val dense = Tier(10, if (small) 22f else 24f, 12f, 11f, 12f)
-    val hasRows = !small && snap.rows.isNotEmpty()
-    val hasTop = hasRows && snap.top.isNotEmpty()
+    val big = Tier(18, if (small) 32f else 38f, 14f, 16f)
+    val mid = Tier(14, if (small) 27f else 32f, 13f, 14f)
+    val dense = Tier(10, 24f, 12f, 13f)
+    val most = if (small || day?.next.isNullOrEmpty()) 2 else 3
+    val hasTop = !small && day != null && snap.top.isNotEmpty() && snap.topIsFor(day)
     val plans = ArrayList<Plan>()
-    if (hasTop) {
-      plans += Plan(big, true, true, true, true)
-      plans += Plan(mid, true, true, true, true)
-      plans += Plan(mid, true, false, true, true)
-    }
-    if (hasRows) {
-      plans += Plan(big, true, true, true, false)
-      plans += Plan(mid, true, true, true, false)
-      plans += Plan(mid, true, false, true, false)
-      plans += Plan(dense, true, false, true, false)
-    }
-    if (!small) plans += Plan(big, true, true, false, false)
-    plans += Plan(mid, true, true, false, false)
-    plans += Plan(mid, true, false, false, false)
-    plans += Plan(dense, true, false, false, false)
-    plans += Plan(dense, false, false, false, false)
+    if (hasTop) for (t in listOf(big, mid, dense)) plans += Plan(t, true, most, true)
+    for (lines in most downTo 1) for (t in listOf(big, mid, dense)) plans += Plan(t, true, lines, false)
+    plans += Plan(dense, true, 0, false)
+    plans += Plan(dense, false, 0, false)
     val plan = plans.firstOrNull { it.need + 3 <= hDp } ?: plans.last()
     val t = plan.t
 
-    // Rows stretch up to 8dp of air each side; past that the rest of the
-    // height stays empty at the bottom (four rows and taller). A hero with
-    // a little slack sits centred.
-    val slack = hDp - plan.need
+    // The top rows stretch up to 8dp of air each side; past that the rest
+    // stays empty at the bottom. Without them the lines sit centred.
+    val slack = max(0f, hDp - plan.need)
     var padTop = t.pad.toFloat()
     var padBottom = t.pad.toFloat()
-    if (plan.count > 0) padBottom += max(0f, slack - plan.count * 12f)
-    else if (slack > 0 && slack < 24) { padTop += slack / 2; padBottom += slack / 2 }
+    if (plan.top) padBottom += max(0f, slack - 3 * 12f)
+    else if (slack < 60) { padTop += slack / 2; padBottom += slack / 2 }
     val pad = (t.pad * d).roundToInt()
     views.setViewPadding(R.id.fw_content, pad, (padTop * d).roundToInt(), pad, (padBottom * d).roundToInt())
-    for (idv in intArrayOf(R.id.fw_l1, R.id.fw_l2, R.id.fw_l3, R.id.fw_l4, R.id.fw_v1, R.id.fw_v2, R.id.fw_v3, R.id.fw_v4,
+    for (idv in intArrayOf(R.id.fw_average, R.id.fw_dayline, R.id.fw_next,
                            R.id.fw_tl1, R.id.fw_tl2, R.id.fw_tl3, R.id.fw_tv1, R.id.fw_tv2, R.id.fw_tv3))
       views.setTextViewTextSize(idv, TypedValue.COMPLEX_UNIT_SP, t.body)
-    views.setTextViewTextSize(R.id.fw_aday, TypedValue.COMPLEX_UNIT_SP, t.verdict)
-    views.setTextViewTextSize(R.id.fw_dayline, TypedValue.COMPLEX_UNIT_SP, t.day)
+    views.setTextViewTextSize(R.id.fw_aday, TypedValue.COMPLEX_UNIT_SP, t.body)
     views.setTextViewTextSize(R.id.fw_verdict, TypedValue.COMPLEX_UNIT_SP, t.verdict)
+    views.setTextViewTextSize(R.id.fw_perday, TypedValue.COMPLEX_UNIT_SP, if (day == null) t.verdict else t.amount)
 
-    title(views, R.id.fw_title, R.id.fw_title_rtl, plan.title, snap.title, text2, snap.rtl)
-    views.setTextViewText(R.id.fw_perday, snap.perDay)
-    views.setTextColor(R.id.fw_perday, text1)
-    views.setTextViewTextSize(R.id.fw_perday, TypedValue.COMPLEX_UNIT_SP, t.amount)
-    views.setTextViewText(R.id.fw_aday, snap.aDay)
-    views.setTextColor(R.id.fw_aday, text2)
-    views.setImageViewBitmap(R.id.fw_bar, bar(((wDp - 2 * t.pad) * d).roundToInt(), (6 * d).roundToInt(), snap.progress, bg2, tone, snap.rtl))
-    views.setTextViewText(R.id.fw_dayline, snap.dayLine)
-    views.setTextColor(R.id.fw_dayline, text3)
-    views.setTextViewText(R.id.fw_verdict, snap.verdict)
-    views.setTextColor(R.id.fw_verdict, tone)
-    views.setViewVisibility(R.id.fw_dayline, if (plan.day) View.VISIBLE else View.GONE)
-
-    val rows = snap.rows
-    val showRows = plan.rows
-    views.setViewVisibility(R.id.fw_rows, if (showRows) View.VISIBLE else View.GONE)
-    if (showRows) {
-      val labels = intArrayOf(R.id.fw_l1, R.id.fw_l2, R.id.fw_l3, R.id.fw_l4)
-      val values = intArrayOf(R.id.fw_v1, R.id.fw_v2, R.id.fw_v3, R.id.fw_v4)
-      for (i in 0 until 4) {
-        val r = rows.getOrNull(i)
-        views.setTextViewText(labels[i], r?.label ?: "")
-        views.setTextViewText(values[i], r?.value ?: "")
-        views.setTextColor(labels[i], text2)
-        views.setTextColor(values[i], text1)
-      }
+    fun line(id: Int, show: Boolean, text: CharSequence, color: Int) {
+      views.setViewVisibility(id, if (show && text.isNotEmpty()) View.VISIBLE else View.GONE)
+      views.setTextViewText(id, text)
+      views.setTextColor(id, color)
     }
+    title(views, R.id.fw_title, R.id.fw_title_rtl, plan.title, snap.title, text2, snap.rtl)
+    // The days sent have run out (or Flow was just updated): no old figures.
+    line(R.id.fw_perday, true, day?.perDay ?: snap.staleText, text1)
+    line(R.id.fw_aday, day != null, snap.aDay, text2)
+    val average = day?.average ?: ""
+    val daysLeft = day?.daysLeft ?: ""
+    if (small) {
+      line(R.id.fw_average, plan.lines >= 1, average, text2)
+      line(R.id.fw_dayline, plan.lines >= 2 || (plan.lines == 1 && average.isEmpty()), daysLeft, text3)
+    } else {
+      val both = SpannableStringBuilder(if (average.isEmpty()) "" else "$average · ")
+      val from = both.length
+      both.append(daysLeft)
+      both.setSpan(ForegroundColorSpan(text3), from, both.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+      line(R.id.fw_average, plan.lines >= 1, both, text2)
+      line(R.id.fw_dayline, false, "", text3)
+    }
+    val tone = day?.tone ?: ACCENT
+    views.setViewVisibility(R.id.fw_verdict_row, if (!small && day != null && plan.lines >= 2) View.VISIBLE else View.GONE)
+    views.setImageViewBitmap(R.id.fw_verdict_dot, solid((8 * d).roundToInt(), tone))
+    line(R.id.fw_verdict, true, day?.verdict ?: "", tone)
+    line(R.id.fw_next, plan.lines >= 3, day?.next ?: "", day?.nextColor ?: text2)
+
+    // The button keeps a 48dp touch area; the circle is as big as fits.
+    views.setViewVisibility(R.id.fw_plus, if (showPlus) View.VISIBLE else View.GONE)
+    if (showPlus) {
+      views.setContentDescription(R.id.fw_plus, snap.quickTitle)
+      val dp = if (hDp < 90) 34 else 42
+      views.setImageViewBitmap(R.id.fw_plus_icon, plus((dp * d).roundToInt(), snap.color("accent", ACCENT), snap.color("onAccent", bg)))
+      open(ctx, snap.addUrl, id * 10 + 9)?.let { views.setOnClickPendingIntent(R.id.fw_plus, it) }
+    }
+
     val top = snap.top
     val showTop = plan.top
     views.setViewVisibility(R.id.fw_top, if (showTop) View.VISIBLE else View.GONE)

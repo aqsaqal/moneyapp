@@ -11,12 +11,16 @@ import WidgetKit
 
 // MARK: - Snapshot
 
-struct FwRow: Decodable { let label: String; let value: String }
 struct FwTop: Decodable { let label: String; let color: String; let value: String }
 struct FwQuick: Decodable { let label: String; let color: String; let url: String }
 struct FwColors: Decodable {
   let bg: String; let bg2: String; let accent: String; let text1: String; let text2: String; let text3: String
-  let tone: String; let border: String
+  let border: String
+  var onAccent: String? = nil
+}
+struct FwDay: Decodable {
+  let date: String; let perDay: String; let average: String; let daysLeft: String
+  let verdict: String; let tone: String; let next: String; let nextColor: String
 }
 struct FwSnapshot: Decodable {
   let pro: Bool
@@ -26,18 +30,23 @@ struct FwSnapshot: Decodable {
   let emptyText: String
   let colors: FwColors
   let title: String
-  let perDay: String
   let aDay: String
-  let progress: Double
-  let dayLine: String
-  let verdict: String
-  let rows: [FwRow]
   let topTitle: String
   let top: [FwTop]
   let quickTitle: String
   let quick: [FwQuick]
-  /// Flow's own language decides the direction, not the phone's. Missing in snapshots from before 1.6.
+  /// Flow's own language decides the direction, not the phone's.
   var rtl: Bool? = nil
+  // Missing in a snapshot from before 1.6.2, until Flow is opened once.
+  var addUrl: String? = nil
+  var staleText: String? = nil
+  var days: [FwDay]? = nil
+
+  /// What to say on a day; nil once the days the app sent have run out.
+  func day(_ date: Date) -> FwDay? {
+    let key = FwData.key(date)
+    return days?.first { $0.date == key }
+  }
 }
 
 enum FwData {
@@ -53,19 +62,26 @@ enum FwData {
     return try? JSONDecoder().decode(FwSnapshot.self, from: data)
   }
 
+  static func key(_ date: Date) -> String {
+    let f = DateFormatter()
+    f.calendar = Calendar(identifier: .gregorian)
+    f.locale = Locale(identifier: "en_US_POSIX")
+    f.dateFormat = "yyyy-MM-dd"
+    return f.string(from: date)
+  }
+
   static let sample = FwSnapshot(
     pro: true, homeUrl: "flow://", lockedText: "Unlock Flow Pro for this widget", lockedUrl: "flow://paywall",
     emptyText: "Open Flow to set up",
-    colors: FwColors(bg: "#0E0E18", bg2: "#1E1E2E", accent: "#00E09E", text1: "#EAEAF2", text2: "#8888AA", text3: "#55556A", tone: "#00E09E", border: "#252538"),
-    title: "Safe to spend", perDay: "$47.50", aDay: "a day", progress: 0.6, dayLine: "Day 18 of 30 · 12 days left",
-    verdict: "On track · $570 left after bills",
-    rows: [FwRow(label: "Left this month", value: "$570.00"), FwRow(label: "Projected end of month", value: "$312.00"),
-           FwRow(label: "Bills still due", value: "$240.00"), FwRow(label: "In · out", value: "+$3,200 · −$2,390")],
-    topTitle: "Top this month",
+    colors: FwColors(bg: "#0E0E18", bg2: "#1E1E2E", accent: "#00E09E", text1: "#EAEAF2", text2: "#8888AA", text3: "#55556A", border: "#252538", onAccent: "#06060C"),
+    title: "Safe to spend", aDay: "a day", topTitle: "Top this month",
     top: [FwTop(label: "Food", color: "#FF6B8A", value: "$541"), FwTop(label: "Shopping", color: "#FFBE44", value: "$412"), FwTop(label: "Transport", color: "#60A5FA", value: "$333")],
     quickTitle: "Quick add",
     quick: [FwQuick(label: "Food", color: "#FF6B8A", url: "flow://add"), FwQuick(label: "Transport", color: "#60A5FA", url: "flow://add"),
-            FwQuick(label: "Shopping", color: "#FFBE44", url: "flow://add"), FwQuick(label: "More", color: "#55556A", url: "flow://category-grid")])
+            FwQuick(label: "Shopping", color: "#FFBE44", url: "flow://add"), FwQuick(label: "More", color: "#55556A", url: "flow://category-grid")],
+    addUrl: "flow://add", staleText: "Open Flow to update",
+    days: [FwDay(date: key(Date()), perDay: "$47", average: "You average $38", daysLeft: "12 days left", verdict: "On track to save ~$312",
+                 tone: "#00E09E", next: "Next bill: Phone $25 · Mon", nextColor: "#8888AA")])
 }
 
 func fwColor(_ hex: String) -> Color {
@@ -89,8 +105,14 @@ struct FwProvider: TimelineProvider {
     completion(FwEntry(date: Date(), snap: context.isPreview && s == nil ? FwData.sample : s))
   }
   func getTimeline(in context: Context, completion: @escaping (Timeline<FwEntry>) -> Void) {
-    // The app reloads the widget itself whenever its numbers change.
-    completion(Timeline(entries: [FwEntry(date: Date(), snap: FwData.load())], policy: .never))
+    // The app reloads the widget itself whenever its numbers change. In
+    // between, a new entry at each midnight moves it on to the next day; the
+    // last one finds no day left and asks to open Flow.
+    let now = Date()
+    let snap = FwData.load()
+    let cal = Calendar.current
+    let midnights = (1...max(1, snap?.days?.count ?? 1)).compactMap { cal.date(byAdding: .day, value: $0, to: cal.startOfDay(for: now)) }
+    completion(Timeline(entries: ([now] + midnights).map { FwEntry(date: $0, snap: snap) }, policy: .never))
   }
 }
 
@@ -116,102 +138,102 @@ struct FwEmpty: View {
   }
 }
 
-struct FwBar: View {
-  let progress: Double
-  let track: Color
-  let fill: Color
-  var body: some View {
-    GeometryReader { geo in
-      ZStack(alignment: .leading) {
-        Capsule().fill(track)
-        Capsule().fill(fill).frame(width: max(0, min(1, progress)) * geo.size.width)
-      }
-    }
-    .frame(height: 6)
-  }
-}
-
 // MARK: - Safe to spend
 
 struct SafeToSpendView: View {
   let snap: FwSnapshot
+  let date: Date
   @Environment(\.widgetFamily) var family
 
   var body: some View {
-    Group {
-      if family == .systemLarge {
-        // The large widget is about 40 pt shorter on small iPhones: take the
-        // roomiest rows that fit instead of cutting off the first and last line.
-        ViewThatFits(in: .vertical) {
-          stack(rowPad: 8, topPad: 6, gap: 14)
-          stack(rowPad: 6, topPad: 4, gap: 10)
-          stack(rowPad: 4, topPad: 2, gap: 6)
-          stack(rowPad: 2, topPad: 0, gap: 4)
+    ZStack(alignment: .topTrailing) {
+      stack
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: family == .systemMedium ? .leading : .topLeading)
+      if family != .systemSmall, let url = URL(string: snap.addUrl ?? "") {
+        Link(destination: url) {
+          Image(systemName: "plus").font(.system(size: 20, weight: .semibold)).foregroundColor(fwColor(snap.colors.onAccent ?? "#FFFFFF"))
+            .frame(width: 42, height: 42)
+            .background(Circle().fill(fwColor(snap.colors.accent)))
         }
-      } else {
-        stack(rowPad: 8, topPad: 6, gap: 14)
+        .accessibilityLabel(Text(snap.quickTitle))
       }
     }
-    .padding(14)
-    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+    .padding(16)
     .widgetURL(URL(string: snap.homeUrl))
   }
 
-  private func stack(rowPad: CGFloat, topPad: CGFloat, gap: CGFloat) -> some View {
+  @ViewBuilder private var stack: some View {
     let c = snap.colors
-    return VStack(alignment: .leading, spacing: 4) {
-      Text(snap.title.uppercased()).font(.system(size: 10, weight: .semibold)).tracking(snap.rtl == true ? 0 : 0.8).foregroundColor(fwColor(c.text2))
-      HStack(alignment: .lastTextBaseline, spacing: 5) {
-        Text(snap.perDay).font(.system(size: family == .systemSmall ? 22 : family == .systemLarge ? 34 : 28, weight: .bold)).foregroundColor(fwColor(c.text1))
-          .minimumScaleFactor(0.6).lineLimit(1)
-        Text(snap.aDay).font(.system(size: 12)).foregroundColor(fwColor(c.text2))
-      }
-      FwBar(progress: snap.progress, track: fwColor(c.bg2), fill: fwColor(c.tone)).padding(.top, 2)
-      Text(snap.dayLine).font(.system(size: 11)).foregroundColor(fwColor(c.text3)).lineLimit(1)
-      Text(snap.verdict).font(.system(size: 12, weight: .medium)).foregroundColor(fwColor(c.tone))
-        .lineLimit(family == .systemSmall ? 2 : 1)
-      if family == .systemLarge {
-        VStack(spacing: 0) {
-          ForEach(Array(snap.rows.enumerated()), id: \.offset) { _, r in
-            HStack {
-              Text(r.label).font(.system(size: 14)).foregroundColor(fwColor(c.text2))
-              Spacer()
-              Text(r.value).font(.system(size: 14, weight: .semibold)).foregroundColor(fwColor(c.text1))
+    let small = family == .systemSmall
+    VStack(alignment: .leading, spacing: 0) {
+      caption(snap.title)
+      if let d = snap.day(date) {
+        HStack(alignment: .lastTextBaseline, spacing: 5) {
+          Text(d.perDay).font(.system(size: small ? 32 : 36, weight: .bold)).foregroundColor(fwColor(c.text1))
+            .minimumScaleFactor(0.5).lineLimit(1)
+          Text(snap.aDay).font(.system(size: 13)).foregroundColor(fwColor(c.text2)).lineLimit(1).layoutPriority(1)
+        }
+        .padding(.top, 2)
+        if small {
+          if !d.average.isEmpty {
+            Text(d.average).font(.system(size: 13)).foregroundColor(fwColor(c.text2)).lineLimit(2).minimumScaleFactor(0.8).padding(.top, 4)
+          }
+          Text(d.daysLeft).font(.system(size: 13)).foregroundColor(fwColor(c.text3)).lineLimit(2).minimumScaleFactor(0.8).padding(.top, 2)
+        } else {
+          (Text(d.average.isEmpty ? "" : d.average + " · ").foregroundColor(fwColor(c.text2)) + Text(d.daysLeft).foregroundColor(fwColor(c.text3)))
+            .font(.system(size: 13)).lineLimit(1).minimumScaleFactor(0.75).padding(.top, 2)
+          HStack(spacing: 7) {
+            Circle().fill(fwColor(d.tone)).frame(width: 8, height: 8)
+            Text(d.verdict).font(.system(size: 15, weight: .semibold)).foregroundColor(fwColor(d.tone)).lineLimit(1).minimumScaleFactor(0.75)
+          }
+          .padding(.top, 10)
+          if !d.next.isEmpty {
+            Text(d.next).font(.system(size: 13)).foregroundColor(fwColor(d.nextColor)).lineLimit(1).minimumScaleFactor(0.75).padding(.top, 4)
+          }
+          // Last month's categories mean nothing once a new month has begun.
+          if family == .systemLarge && !snap.top.isEmpty && d.date.prefix(7) == (snap.days?.first?.date.prefix(7) ?? "") {
+            Divider().overlay(fwColor(c.border)).padding(.vertical, 14)
+            caption(snap.topTitle).padding(.bottom, 4)
+            ForEach(Array(snap.top.enumerated()), id: \.offset) { _, r in
+              HStack(spacing: 8) {
+                Circle().fill(fwColor(r.color)).frame(width: 8, height: 8)
+                Text(r.label).font(.system(size: 15)).foregroundColor(fwColor(c.text1)).lineLimit(1)
+                Spacer()
+                Text(r.value).font(.system(size: 15, weight: .semibold)).foregroundColor(fwColor(c.text1))
+              }
+              .padding(.vertical, 6)
             }
-            .padding(.vertical, rowPad)
-            Divider().overlay(fwColor(c.border))
           }
         }
-        .padding(.top, min(10, gap))
-        if !snap.top.isEmpty {
-          Text(snap.topTitle.uppercased()).font(.system(size: 10, weight: .semibold)).tracking(snap.rtl == true ? 0 : 0.8).foregroundColor(fwColor(c.text2))
-            .padding(.top, gap)
-          ForEach(Array(snap.top.enumerated()), id: \.offset) { _, r in
-            HStack(spacing: 8) {
-              Circle().fill(fwColor(r.color)).frame(width: 8, height: 8)
-              Text(r.label).font(.system(size: 14)).foregroundColor(fwColor(c.text1))
-              Spacer()
-              Text(r.value).font(.system(size: 14, weight: .semibold)).foregroundColor(fwColor(c.text1))
-            }
-            .padding(.vertical, topPad)
-          }
-        }
+      } else {
+        Text(snap.staleText ?? snap.emptyText).font(.system(size: 15, weight: .medium)).foregroundColor(fwColor(c.text1)).padding(.top, 6)
       }
     }
+  }
+
+  private func caption(_ text: String) -> some View {
+    Text(text.uppercased()).font(.system(size: 11, weight: .semibold)).tracking(snap.rtl == true ? 0 : 0.8)
+      .foregroundColor(fwColor(snap.colors.text2)).lineLimit(1).minimumScaleFactor(0.8)
   }
 }
 
 struct SafeToSpendAccessory: View {
   let snap: FwSnapshot
+  let date: Date
   @Environment(\.widgetFamily) var family
   var body: some View {
+    let d = snap.day(date)
     if family == .accessoryInline {
-      Text("\(snap.title): \(snap.perDay) \(snap.aDay)")
+      Text(d.map { "\(snap.title): \($0.perDay) \(snap.aDay)" } ?? snap.staleText ?? snap.emptyText)
     } else {
       VStack(alignment: .leading, spacing: 1) {
         Text(snap.title).font(.system(size: 11, weight: .medium))
-        Text("\(snap.perDay) \(snap.aDay)").font(.system(size: 16, weight: .bold)).minimumScaleFactor(0.7).lineLimit(1)
-        Text(snap.dayLine).font(.system(size: 10)).lineLimit(1)
+        if let d = d {
+          Text("\(d.perDay) \(snap.aDay)").font(.system(size: 16, weight: .bold)).minimumScaleFactor(0.7).lineLimit(1)
+          Text(d.daysLeft).font(.system(size: 10)).lineLimit(1)
+        } else {
+          Text(snap.staleText ?? snap.emptyText).font(.system(size: 12)).lineLimit(2)
+        }
       }
       .widgetURL(URL(string: snap.homeUrl))
     }
@@ -223,11 +245,11 @@ struct SafeToSpendWidget: Widget {
     StaticConfiguration(kind: "FlowSafeToSpend", provider: FwProvider()) { entry in
       FwRoot(entry: entry) { snap, family in
         if family == .accessoryInline || family == .accessoryRectangular {
-          SafeToSpendAccessory(snap: snap)
+          SafeToSpendAccessory(snap: snap, date: entry.date)
         } else if family != .systemSmall && !snap.pro {
           FwLocked(snap: snap)
         } else {
-          SafeToSpendView(snap: snap)
+          SafeToSpendView(snap: snap, date: entry.date)
         }
       }
     }
