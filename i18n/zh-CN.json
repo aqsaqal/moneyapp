@@ -461,6 +461,7 @@
   "insights.spending.empty": "添加交易以查看收入和支出趋势。",
   "insights.spending.savePerMonth": "平均每月可节省 {amount}。",
   "insights.spending.overspending": "本期您的支出大于收入。",
+  "cashflow.see": "查看现金流",
   "cashflow.saved": "已存下",
   "cashflow.ofIncome": "占收入",
   "cashflow.perMonth": "每月",

@@ -412,6 +412,7 @@
   "insights.spending.empty": "تراکنش‌هایی اضافه کنید تا روند درآمد و هزینه خود را ببینید.",
   "insights.spending.savePerMonth": "به‌طور میانگین ماهانه {amount} پس‌انداز می‌کنید.",
   "insights.spending.overspending": "در این بازه بیش از درآمد خود هزینه می‌کنید.",
+  "cashflow.see": "دیدن جریان نقدی",
   "cashflow.saved": "پس‌انداز",
   "cashflow.ofIncome": "از درآمد",
   "cashflow.perMonth": "ماهانه",

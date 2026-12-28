@@ -412,6 +412,7 @@
   "insights.spending.empty": "Dodajte transakcije kako biste vidjeli trendove prihoda i potrošnje.",
   "insights.spending.savePerMonth": "U prosjeku štedite {amount}/mjesec.",
   "insights.spending.overspending": "U ovom razdoblju trošite više nego što zarađujete.",
+  "cashflow.see": "Prikaži novčani tok",
   "cashflow.saved": "Ušteđeno",
   "cashflow.ofIncome": "Od prihoda",
   "cashflow.perMonth": "Mjesečno",

@@ -412,6 +412,7 @@
   "insights.spending.empty": "Daromad va xarajat tendensiyalarini koʻrish uchun tranzaksiyalar qoʻshing.",
   "insights.spending.savePerMonth": "Oʻrtacha oyiga {amount} jamgʻarmoqdasiz.",
   "insights.spending.overspending": "Bu davrda topganingizdan koʻp xarajat qilyapsiz.",
+  "cashflow.see": "Pul oqimini koʻrish",
   "cashflow.saved": "Jamgʻarildi",
   "cashflow.ofIncome": "Daromaddan",
   "cashflow.perMonth": "Oyiga",

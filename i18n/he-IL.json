@@ -412,6 +412,7 @@
   "insights.spending.empty": "הוסף עסקאות כדי לראות מגמות הכנסה והוצאה.",
   "insights.spending.savePerMonth": "בממוצע אתה חוסך {amount} לחודש.",
   "insights.spending.overspending": "אתה מוציא יותר ממה שאתה מרוויח בתקופה זו.",
+  "cashflow.see": "הצגת תזרים המזומנים",
   "cashflow.saved": "נחסך",
   "cashflow.ofIncome": "מההכנסה",
   "cashflow.perMonth": "לחודש",

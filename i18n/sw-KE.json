@@ -412,6 +412,7 @@
   "insights.spending.empty": "Ongeza miamala ili kuona mwelekeo wa mapato na matumizi.",
   "insights.spending.savePerMonth": "Kwa wastani, unaweka akiba {amount}/mwezi.",
   "insights.spending.overspending": "Unatumia zaidi ya unavyochuma katika kipindi hiki.",
+  "cashflow.see": "Tazama mtiririko wa pesa",
   "cashflow.saved": "Akiba",
   "cashflow.ofIncome": "Ya mapato",
   "cashflow.perMonth": "Kwa mwezi",

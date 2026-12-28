@@ -412,6 +412,7 @@
   "insights.spending.empty": "Adaugă tranzacții ca să vezi tendințele veniturilor și cheltuielilor.",
   "insights.spending.savePerMonth": "În medie economisești {amount}/lună.",
   "insights.spending.overspending": "Cheltuiești mai mult decât câștigi în această perioadă.",
+  "cashflow.see": "Vezi fluxul de numerar",
   "cashflow.saved": "Economisit",
   "cashflow.ofIncome": "Din venituri",
   "cashflow.perMonth": "Pe lună",

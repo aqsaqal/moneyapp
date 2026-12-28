@@ -460,6 +460,7 @@
   "insights.spending.empty": "Tambahkan transaksi untuk melihat tren pemasukan dan pengeluaran.",
   "insights.spending.savePerMonth": "Rata-rata, Anda menabung {amount}/bulan.",
   "insights.spending.overspending": "Anda mengeluarkan lebih banyak daripada yang dihasilkan pada periode ini.",
+  "cashflow.see": "Lihat arus kas",
   "cashflow.saved": "Ditabung",
   "cashflow.ofIncome": "Dari pemasukan",
   "cashflow.perMonth": "Per bulan",

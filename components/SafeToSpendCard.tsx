@@ -10,10 +10,11 @@
 //
 // A late bill is not mentioned here: it has its own tile on Home.
 // A tap opens the sum behind the verdict (its rows add up to it) and the
-// month's daily bars. The figures come from hooks/useSafeToSpend.ts.
+// month's daily bars, with a way on to Cash flow. The figures come from hooks/useSafeToSpend.ts.
 
 import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useRouter } from 'expo-router';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { theme, font, sizes, radii, spacing, activeThemeIsLight } from '@/constants/theme';
 import { formatMoney, formatMoneyCompact, type CurrencyCode } from '@/constants/currency';
@@ -21,7 +22,7 @@ import { DailyBars } from '@/components/DailyBars';
 import { useT } from '@/hooks/useT';
 import { useOwnMoney } from '@/hooks/useOwnMoney';
 import type { SafeResult, SafeTone } from '@/utils/safeToSpend';
-import { sgn, tracking } from '@/utils/direction';
+import { dirIcon, sgn, tracking } from '@/utils/direction';
 
 type T = ReturnType<typeof useT>;
 
@@ -43,8 +44,10 @@ export function verdictText(r: SafeResult, t: T, savings: (amount: number) => st
 export function SafeToSpendCard({ result: r, currency }: { result: SafeResult; currency: CurrencyCode }) {
   const t = useT();
   const own = useOwnMoney();
+  const router = useRouter();
   const [open, setOpen] = useState(false);
   const color = toneColor(r.tone);
+  const openCashFlow = () => router.push('/insights' as never);
 
   // Whole amounts: "$45", never "$45.00", as in the rows below. What can
   // still be spent is rounded down.
@@ -67,6 +70,9 @@ export function SafeToSpendCard({ result: r, currency }: { result: SafeResult; c
       style={styles.card}
       accessibilityRole="button"
       accessibilityState={{ expanded: open }}
+      // A screen reader takes the card as one button and cannot reach the link in it.
+      accessibilityActions={open ? [{ name: 'cashflow', label: t('cashflow.see') }] : undefined}
+      onAccessibilityAction={(e) => { if (e.nativeEvent.actionName === 'cashflow') openCashFlow(); }}
       accessibilityLabel={[
         `${t('hero.safeToSpend')} ${formatMoneyCompact(r.perDay, currency, true)} ${t('hero.aDay')}`,
         average, days, waiting, verdict, lastSaved,
@@ -104,6 +110,14 @@ export function SafeToSpendCard({ result: r, currency }: { result: SafeResult; c
           </View>
           <Text style={styles.chartTitle}>{t('hero.dailySpending')}</Text>
           <DailyBars />
+          <Pressable
+            style={styles.link}
+            onPress={openCashFlow}
+            accessibilityRole="button"
+          >
+            <Text style={styles.linkText}>{t('cashflow.see')}</Text>
+            <MaterialCommunityIcons name={dirIcon('chevron-right')} size={18} color={theme.accent} />
+          </Pressable>
         </View>
       )}
     </Pressable>
@@ -162,5 +176,16 @@ const styles = StyleSheet.create({
   rowLabel: { color: theme.text2, fontSize: sizes.sm, flexShrink: 1 },
   rowValue: { fontSize: sizes.sm, fontFamily: font.bodySemi },
   total: { borderTopWidth: 1, borderTopColor: theme.border, paddingTop: 10 },
+  link: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 2,
+    // Reaches the card's edges, so a near miss does not close the card.
+    marginHorizontal: -spacing.lg,
+    marginBottom: -spacing.lg,
+    paddingVertical: spacing.md,
+  },
+  linkText: { color: theme.accent, fontSize: sizes.md, fontFamily: font.bodySemi },
   chartTitle: { color: theme.text2, fontSize: sizes.xs, fontFamily: font.bodySemi, marginTop: spacing.sm },
 });

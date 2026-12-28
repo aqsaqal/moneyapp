@@ -412,6 +412,7 @@
   "insights.spending.empty": "Додайте операції, щоб бачити тенденції доходів і витрат.",
   "insights.spending.savePerMonth": "У середньому ви відкладаєте {amount}/міс.",
   "insights.spending.overspending": "У цьому періоді ви витрачаєте більше, ніж заробляєте.",
+  "cashflow.see": "Відкрити грошовий потік",
   "cashflow.saved": "Відкладено",
   "cashflow.ofIncome": "Від доходу",
   "cashflow.perMonth": "На місяць",

@@ -412,6 +412,7 @@
   "insights.spending.empty": "Gəlir və xərc tendensiyalarını görmək üçün əməliyyatlar əlavə edin.",
   "insights.spending.savePerMonth": "Orta hesabla ayda {amount} qənaət edirsiniz.",
   "insights.spending.overspending": "Bu dövrdə qazandığınızdan çox xərcləyirsiniz.",
+  "cashflow.see": "Pul axınına baxın",
   "cashflow.saved": "Qənaət",
   "cashflow.ofIncome": "Gəlirdən",
   "cashflow.perMonth": "Ayda",

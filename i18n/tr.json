@@ -460,6 +460,7 @@
   "insights.spending.empty": "Gelir ve gider eğilimlerini görmek için işlem ekleyin.",
   "insights.spending.savePerMonth": "Ortalama olarak ayda {amount} biriktiriyorsunuz.",
   "insights.spending.overspending": "Bu dönemde kazandığınızdan fazlasını harcıyorsunuz.",
+  "cashflow.see": "Nakit akışını gör",
   "cashflow.saved": "Biriken",
   "cashflow.ofIncome": "Gelire oranı",
   "cashflow.perMonth": "Aylık",

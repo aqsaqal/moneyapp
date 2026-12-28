@@ -412,6 +412,7 @@
   "insights.spending.empty": "మీ ఆదాయ ఖర్చు ధోరణులను చూడటానికి లావాదేవీలను జోడించండి.",
   "insights.spending.savePerMonth": "సగటున మీరు నెలకు {amount} పొదుపు చేస్తున్నారు.",
   "insights.spending.overspending": "ఈ కాలంలో మీరు సంపాదన కంటే ఎక్కువ ఖర్చు చేస్తున్నారు.",
+  "cashflow.see": "నగదు ప్రవాహం చూడండి",
   "cashflow.saved": "పొదుపు",
   "cashflow.ofIncome": "ఆదాయంలో",
   "cashflow.perMonth": "నెలకు",

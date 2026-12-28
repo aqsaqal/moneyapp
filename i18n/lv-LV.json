@@ -412,6 +412,7 @@
   "insights.spending.empty": "Pievienojiet darījumus, lai redzētu ienākumu un tēriņu tendences.",
   "insights.spending.savePerMonth": "Vidēji jūs ietaupāt {amount}/mēnesī.",
   "insights.spending.overspending": "Šajā periodā tērējat vairāk nekā nopelnāt.",
+  "cashflow.see": "Skatīt naudas plūsmu",
   "cashflow.saved": "Ietaupīts",
   "cashflow.ofIncome": "No ienākumiem",
   "cashflow.perMonth": "Mēnesī",

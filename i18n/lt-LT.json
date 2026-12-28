@@ -412,6 +412,7 @@
   "insights.spending.empty": "Pridėkite operacijų, kad matytumėte pajamų ir išlaidų tendencijas.",
   "insights.spending.savePerMonth": "Vidutiniškai sutaupote {amount}/mėn.",
   "insights.spending.overspending": "Šiuo laikotarpiu išleidžiate daugiau, nei uždirbate.",
+  "cashflow.see": "Žiūrėti pinigų srautą",
   "cashflow.saved": "Sutaupyta",
   "cashflow.ofIncome": "Nuo pajamų",
   "cashflow.perMonth": "Per mėnesį",

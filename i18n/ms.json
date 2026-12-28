@@ -411,6 +411,7 @@
   "insights.spending.empty": "Tambah transaksi untuk melihat trend pendapatan dan perbelanjaan.",
   "insights.spending.savePerMonth": "Secara purata, anda menyimpan {amount}/bulan.",
   "insights.spending.overspending": "Anda berbelanja lebih daripada pendapatan dalam tempoh ini.",
+  "cashflow.see": "Lihat aliran tunai",
   "cashflow.saved": "Disimpan",
   "cashflow.ofIncome": "Daripada pendapatan",
   "cashflow.perMonth": "Sebulan",

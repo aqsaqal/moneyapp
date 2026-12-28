@@ -460,6 +460,7 @@
   "insights.spending.empty": "Кіріс пен шығыс үрдістерін көру үшін транзакциялар қосыңыз.",
   "insights.spending.savePerMonth": "Орташа алғанда айына {amount} үнемдейсіз.",
   "insights.spending.overspending": "Бұл кезеңде табыстан көп жұмсап жатырсыз.",
+  "cashflow.see": "Ақша ағынын көру",
   "cashflow.saved": "Үнемделді",
   "cashflow.ofIncome": "Кірістен",
   "cashflow.perMonth": "Айына",

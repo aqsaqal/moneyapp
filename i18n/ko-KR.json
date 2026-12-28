@@ -461,6 +461,7 @@
   "insights.spending.empty": "거래를 추가하면 수입과 지출 추이를 확인할 수 있습니다.",
   "insights.spending.savePerMonth": "평균적으로 매월 {amount} 저축하고 있어요.",
   "insights.spending.overspending": "이 기간 수입보다 지출이 더 많습니다.",
+  "cashflow.see": "현금 흐름 보기",
   "cashflow.saved": "저축",
   "cashflow.ofIncome": "수입 대비",
   "cashflow.perMonth": "월평균",

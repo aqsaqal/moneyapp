@@ -412,6 +412,7 @@
   "insights.spending.empty": "Přidejte transakce, abyste viděli trendy příjmů a výdajů.",
   "insights.spending.savePerMonth": "V průměru ušetříte {amount}/měsíc.",
   "insights.spending.overspending": "V tomto období utrácíte více, než vyděláváte.",
+  "cashflow.see": "Zobrazit peněžní tok",
   "cashflow.saved": "Ušetřeno",
   "cashflow.ofIncome": "Z příjmů",
   "cashflow.perMonth": "Měsíčně",

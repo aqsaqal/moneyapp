@@ -412,6 +412,7 @@
   "insights.spending.empty": "Shto transaksione për të parë tendencat e të ardhurave dhe shpenzimeve.",
   "insights.spending.savePerMonth": "Mesatarisht kurseni {amount}/muaj.",
   "insights.spending.overspending": "Po shpenzoni më shumë sesa fitoni në këtë periudhë.",
+  "cashflow.see": "Shiko fluksin e parasë",
   "cashflow.saved": "Kursyer",
   "cashflow.ofIncome": "Nga të ardhurat",
   "cashflow.perMonth": "Në muaj",

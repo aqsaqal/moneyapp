@@ -461,6 +461,7 @@
   "insights.spending.empty": "取引を追加すると収入と支出の傾向が表示されます。",
   "insights.spending.savePerMonth": "平均で月に{amount}節約しています。",
   "insights.spending.overspending": "この期間は収入よりも支出が多くなっています。",
+  "cashflow.see": "キャッシュフローを見る",
   "cashflow.saved": "貯蓄",
   "cashflow.ofIncome": "収入に対する割合",
   "cashflow.perMonth": "月平均",

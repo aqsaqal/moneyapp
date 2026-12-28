@@ -412,6 +412,7 @@
   "insights.spending.empty": "Adjon hozzá tranzakciókat a bevétel- és kiadástrendek megjelenítéséhez.",
   "insights.spending.savePerMonth": "Átlagosan {amount}-t spórol havonta.",
   "insights.spending.overspending": "Ebben az időszakban többet költ, mint amennyit keres.",
+  "cashflow.see": "Pénzáramlás megnyitása",
   "cashflow.saved": "Megtakarítás",
   "cashflow.ofIncome": "A bevételből",
   "cashflow.perMonth": "Havonta",

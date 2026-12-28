@@ -19,10 +19,12 @@ import { formatMoney, formatShortNumber, type CurrencyCode } from '@/constants/c
 import { useCategoriesWithMeta } from '@/hooks/useAppData';
 import { useCategorySpending, useMonthlyIncomeSpending } from '@/hooks/useMonthlyIncomeSpending';
 import { HIDDEN_PERCENT, useOwnMoney } from '@/hooks/useOwnMoney';
+import { useSafeToSpend } from '@/hooks/useSafeToSpend';
 import { useT } from '@/hooks/useT';
+import { toneColor, verdictText } from '@/components/SafeToSpendCard';
 import { categoryChanges, comparedRanges, flowTotals, fromFirstEntry, type FlowMonth } from '@/utils/cashFlow';
 import { RTL, dirIcon, sgn, tracking } from '@/utils/direction';
-import { formatMonthYear } from '@/utils/format';
+import { formatMonthYear, monthKey } from '@/utils/format';
 import { getLocale } from '@/utils/i18n';
 import { dateText } from '@/utils/intlLocale';
 import { kv } from '@/utils/kv';
@@ -224,6 +226,8 @@ function MonthPanel({ month, currency, signed, share, tone }: {
         <Fact label={t('cashflow.saved')} value={share(sum.share)} color={sum.saved < 0 && !own.hidden ? theme.expense : theme.text1} />
       </View>
 
+      {month.monthKey === monthKey(new Date()) && <Forecast />}
+
       {changes.length > 0 && (
         <View>
           <Text style={styles.label}>{t('cashflow.changed')}</Text>
@@ -254,6 +258,24 @@ function MonthPanel({ month, currency, signed, share, tone }: {
         <Text style={styles.linkText}>{t('cashflow.seeActivity')}</Text>
         <MaterialCommunityIcons name={dirIcon('chevron-right')} size={18} color={theme.accent} />
       </Pressable>
+    </View>
+  );
+}
+
+/** Home's verdict for the running month: bills still to pay make it differ
+ *  from what is saved so far. */
+function Forecast() {
+  const t = useT();
+  const own = useOwnMoney();
+  const { currency, result, plannedIncome } = useSafeToSpend();
+  // Home gives no verdict without income either.
+  if (plannedIncome <= 0) return null;
+  const color = toneColor(result.tone);
+  const whole = (n: number) => (Math.abs(n) < 100 ? own.money(n, currency, 0) : own.compact(n, currency));
+  return (
+    <View style={styles.dotRow} accessible>
+      <View style={[styles.dot, { backgroundColor: color }]} />
+      <Text style={[styles.forecast, { color }]}>{verdictText(result, t, whole)}</Text>
     </View>
   );
 }
@@ -331,6 +353,7 @@ const styles = StyleSheet.create({
   between: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: spacing.md },
   monthName: { flexShrink: 1, color: theme.text1, fontSize: sizes.lg, fontFamily: font.displayBold },
   monthSaved: { fontSize: sizes.lg, fontFamily: font.displayBold },
+  forecast: { flexShrink: 1, fontSize: sizes.sm, fontFamily: font.bodySemi },
   against: { color: theme.text2, fontSize: sizes.xs, marginTop: 2, marginBottom: 4 },
   change: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: 9, borderTopWidth: 1, borderTopColor: theme.border },
   changeName: { flex: 1, color: theme.text1, fontSize: sizes.md },

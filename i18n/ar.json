@@ -111,6 +111,7 @@
   "insights.spending.empty": "أضف معاملات لترى اتجاهات دخلك وإنفاقك.",
   "insights.spending.savePerMonth": "في المتوسط، توفر {amount} شهريًا.",
   "insights.spending.overspending": "تنفق أكثر مما تكسب في هذه الفترة.",
+  "cashflow.see": "عرض التدفق النقدي",
   "cashflow.saved": "المدّخر",
   "cashflow.ofIncome": "من الدخل",
   "cashflow.perMonth": "شهريًا",

@@ -461,6 +461,7 @@
   "insights.spending.empty": "Ajoutez des transactions pour voir vos tendances de revenus et de dépenses.",
   "insights.spending.savePerMonth": "En moyenne, vous économisez {amount}/mois.",
   "insights.spending.overspending": "Vous dépensez plus que vos revenus sur cette période.",
+  "cashflow.see": "Voir le flux de trésorerie",
   "cashflow.saved": "Économisé",
   "cashflow.ofIncome": "Des revenus",
   "cashflow.perMonth": "Par mois",

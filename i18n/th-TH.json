@@ -412,6 +412,7 @@
   "insights.spending.empty": "เพิ่มรายการเพื่อดูแนวโน้มรายรับและรายจ่ายของคุณ",
   "insights.spending.savePerMonth": "โดยเฉลี่ยคุณออม {amount}/เดือน",
   "insights.spending.overspending": "ในช่วงนี้คุณใช้จ่ายมากกว่าที่หาได้",
+  "cashflow.see": "ดูกระแสเงินสด",
   "cashflow.saved": "ออมได้",
   "cashflow.ofIncome": "ของรายรับ",
   "cashflow.perMonth": "ต่อเดือน",

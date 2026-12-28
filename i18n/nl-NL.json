@@ -412,6 +412,7 @@
   "insights.spending.empty": "Voeg transacties toe om je inkomsten- en uitgaventrends te zien.",
   "insights.spending.savePerMonth": "Gemiddeld spaar je {amount}/maand.",
   "insights.spending.overspending": "Je geeft in deze periode meer uit dan je verdient.",
+  "cashflow.see": "Bekijk cashflow",
   "cashflow.saved": "Gespaard",
   "cashflow.ofIncome": "Van inkomsten",
   "cashflow.perMonth": "Per maand",

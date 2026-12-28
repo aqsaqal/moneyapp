@@ -412,6 +412,7 @@
   "insights.spending.empty": "Thêm giao dịch để xem xu hướng thu nhập và chi tiêu.",
   "insights.spending.savePerMonth": "Trung bình bạn tiết kiệm {amount}/tháng.",
   "insights.spending.overspending": "Bạn đang chi tiêu nhiều hơn thu nhập trong giai đoạn này.",
+  "cashflow.see": "Xem dòng tiền",
   "cashflow.saved": "Tiết kiệm",
   "cashflow.ofIncome": "Trên thu nhập",
   "cashflow.perMonth": "Mỗi tháng",

@@ -412,6 +412,7 @@
   "insights.spending.empty": "Добавете транзакции, за да видите тенденциите на приходите и разходите.",
   "insights.spending.savePerMonth": "Средно спестявате по {amount} на месец.",
   "insights.spending.overspending": "Харчите повече, отколкото печелите през този период.",
+  "cashflow.see": "Вижте паричния поток",
   "cashflow.saved": "Спестено",
   "cashflow.ofIncome": "От приходите",
   "cashflow.perMonth": "На месец",

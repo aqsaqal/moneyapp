@@ -412,6 +412,7 @@
   "insights.spending.empty": "Lisage tehinguid, et näha oma sissetuleku ja kulude trende.",
   "insights.spending.savePerMonth": "Keskmiselt säästate {amount}/kuus.",
   "insights.spending.overspending": "Sel perioodil kulutate rohkem, kui teenite.",
+  "cashflow.see": "Vaata rahavoogu",
   "cashflow.saved": "Säästetud",
   "cashflow.ofIncome": "Sissetulekust",
   "cashflow.perMonth": "Kuus",

@@ -412,6 +412,7 @@
   "insights.spending.empty": "तुमचे उत्पन्न आणि खर्चाचा कल पाहण्यासाठी व्यवहार जोडा.",
   "insights.spending.savePerMonth": "सरासरी तुम्ही दरमहा {amount} वाचवता.",
   "insights.spending.overspending": "या कालावधीत तुम्ही कमाईपेक्षा अधिक खर्च करत आहात.",
+  "cashflow.see": "रोख प्रवाह पहा",
   "cashflow.saved": "बचत",
   "cashflow.ofIncome": "उत्पन्नाचा भाग",
   "cashflow.perMonth": "दरमहा",

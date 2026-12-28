@@ -673,8 +673,13 @@ Planned as 1.6.4; Saken made it 2.0 on 2026-12-28.
   light, dark, amounts hidden, German, Arabic, All, the jump to Activity.
 - [x] The Cash flow page seen on the S26: months, All, amounts hidden, the jump
   to Activity (2026-12-28).
-- [ ] Cash flow: the last link touched the S26's button bar. Space added, not
-  seen on the phone yet.
+- [x] Cash flow: the last link touched the S26's button bar; space added, seen
+  on the S26 (2026-12-28).
+- [x] Safe to spend, opened: a "See cash flow" link under the daily bars. The
+  running month on the Cash flow page shows Home's verdict ("On track to save
+  ~…"), since unpaid bills make it differ from what is saved so far. Seen on
+  the S26 and on the iPhone simulator, also in Arabic with amounts hidden
+  (2026-12-28). The screen reader action for the link is not tried.
 - [ ] Release work, last, when Saken says so.
 
 ## Later

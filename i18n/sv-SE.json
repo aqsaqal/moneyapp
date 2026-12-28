@@ -412,6 +412,7 @@
   "insights.spending.empty": "Lägg till transaktioner för att se inkomst- och utgiftstrender.",
   "insights.spending.savePerMonth": "I genomsnitt sparar du {amount}/månad.",
   "insights.spending.overspending": "Du spenderar mer än du tjänar under den här perioden.",
+  "cashflow.see": "Visa kassaflödet",
   "cashflow.saved": "Sparat",
   "cashflow.ofIncome": "Av inkomsten",
   "cashflow.perMonth": "Per månad",

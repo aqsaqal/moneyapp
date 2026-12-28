@@ -412,6 +412,7 @@
   "insights.spending.empty": "Lisää tapahtumia nähdäksesi tulo- ja menotrendisi.",
   "insights.spending.savePerMonth": "Keskimäärin säästät {amount}/kk.",
   "insights.spending.overspending": "Tällä jaksolla kulutat enemmän kuin tienaat.",
+  "cashflow.see": "Näytä kassavirta",
   "cashflow.saved": "Säästetty",
   "cashflow.ofIncome": "Tuloista",
   "cashflow.perMonth": "Kuukaudessa",

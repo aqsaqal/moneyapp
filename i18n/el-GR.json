@@ -412,6 +412,7 @@
   "insights.spending.empty": "Προσθέστε συναλλαγές για να δείτε τις τάσεις εσόδων και δαπανών.",
   "insights.spending.savePerMonth": "Κατά μέσο όρο, εξοικονομείτε {amount}/μήνα.",
   "insights.spending.overspending": "Δαπανάτε περισσότερα από όσα κερδίζετε αυτήν την περίοδο.",
+  "cashflow.see": "Δείτε την ταμειακή ροή",
   "cashflow.saved": "Αποταμίευση",
   "cashflow.ofIncome": "Των εσόδων",
   "cashflow.perMonth": "Ανά μήνα",

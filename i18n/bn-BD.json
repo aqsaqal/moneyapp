@@ -412,6 +412,7 @@
   "insights.spending.empty": "আপনার আয় এবং ব্যয়ের প্রবণতা দেখতে লেনদেন যোগ করুন।",
   "insights.spending.savePerMonth": "গড়ে আপনি প্রতি মাসে {amount} সঞ্চয় করেন।",
   "insights.spending.overspending": "এই সময়কালে আপনি আয়ের চেয়ে বেশি ব্যয় করছেন।",
+  "cashflow.see": "নগদ প্রবাহ দেখুন",
   "cashflow.saved": "সঞ্চয়",
   "cashflow.ofIncome": "আয়ের অংশ",
   "cashflow.perMonth": "প্রতি মাসে",
