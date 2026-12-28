@@ -5,9 +5,9 @@ Last updated 2026-12-28.
 
 ## Status — 1.6.3
 
-- Flow 1.6.3 was submitted to both stores on 2026-12-28 (seen in both
-  consoles): Android version code 12 at full rollout, iOS build 14 waiting for
-  review. Both go live by themselves on approval. That exact iOS build was not
+- Flow 1.6.3 (Android version code 12) is live on Google Play, as reported by
+  Saken on 2026-12-28. iOS build 14 was submitted the same day, waits for
+  review and goes live by itself on approval. That exact iOS build was not
   run on a device; its code was run on the simulator on 2026-12-28, the
   transfer screens also in production mode (minified).
 - Flow 1.6.2 (Android version code 11) is live on Google Play since
@@ -654,6 +654,18 @@ income: no total or summary card changes. All of it is free.
   for it. Android code 12: on Play's internal track, production release
   prepared. iOS build 14: attached to 1.6.3, every text and the 1.6.2 pictures
   in place (the pictured screens did not change). Saken submitted both.
+
+## Next build — 1.6.4
+
+- [x] Accounts, Show archived: the Transfer and Adjust buttons showed through
+  the faded card (reported by Saken from the S26, 2026-12-28). Only the card's
+  contents fade now; excluded accounts had the same fault. An archived account
+  no longer slides open, since transfers don't offer archived accounts. Seen on
+  the iPhone simulator.
+- [ ] The same seen on the S26, in the dark theme.
+- [ ] Cash flow: its own page instead of the same chart again. Drawing sent to
+  Saken 2026-12-28, not agreed yet.
+- [ ] Release work, last, when Saken says so.
 
 ## Later
 

@@ -514,6 +514,8 @@ function AccountCard({
   const swipeRef = useRef<SwipeableMethods>(null);
   const isExcluded = a.includeInTotal === 0;
   const isArchived = a.archived === 1;
+  // Only the contents fade: a see-through card would show the swipe buttons behind it.
+  const dimmed = (isExcluded || isArchived) && styles.acctDimmed;
   const foreign = accountCcy !== displayCcy;
   // Rounded: adding noise left over from sums is not a change.
   const delta = roundMoney(stats?.delta ?? 0, accountCcy);
@@ -566,7 +568,9 @@ function AccountCard({
   return (
     <Swipeable
       ref={swipeRef}
-      renderRightActions={renderActions}
+      // Transfers don't offer archived accounts, so there is nothing to swipe to.
+      // The swipe stays on: switched off, a sideways drag would count as a tap.
+      renderRightActions={isArchived ? undefined : renderActions}
       overshootRight={false}
       friction={2}
       rightThreshold={40}
@@ -577,7 +581,6 @@ function AccountCard({
       <Pressable
         style={[
           styles.acctCard,
-          (isExcluded || isArchived) && styles.acctCardDimmed,
           isActive && { borderColor: theme.accent },
         ]}
         onPress={onOpen}
@@ -586,7 +589,7 @@ function AccountCard({
         accessibilityRole="button"
         accessibilityLabel={t('accounts.a11y.open', { name: a.name, balance: own.money(a.balance, accountCcy) })}
       >
-        <View style={styles.cardTop}>
+        <View style={[styles.cardTop, dimmed]}>
           <View style={[styles.iconBox, { backgroundColor: `${a.color}22` }]}>
             <Icon name={a.icon} size={20} color={a.color} />
           </View>
@@ -622,7 +625,7 @@ function AccountCard({
           </Pressable>
         </View>
 
-        <View style={styles.cardBottom}>
+        <View style={[styles.cardBottom, dimmed]}>
           <Text style={[styles.delta, { color: deltaColor }]} numberOfLines={1}>
             {deltaText}
           </Text>
@@ -630,7 +633,7 @@ function AccountCard({
         </View>
 
         {limit != null && (
-          <View style={styles.creditBlock}>
+          <View style={[styles.creditBlock, dimmed]}>
             <View style={styles.barBg}>
               <View
                 style={[
@@ -751,7 +754,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  acctCardDimmed: { opacity: 0.55 },
+  acctDimmed: { opacity: 0.55 },
   acctNameRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   acctName: { color: theme.text1, fontSize: sizes.lg, fontFamily: font.display, flexShrink: 1 },
   acctTag: {
