@@ -714,7 +714,11 @@ Planned as 1.6.4; Saken made it 2.0 on 2026-12-28.
   from Safe to spend alone does not turn the card over. Account page: a debt
   has its minus. Seen on the iPhone simulator (also French, Swahili, Arabic)
   and on the S26, from the overview card and from Safe to spend.
-- [ ] Release work, last, when Saken says so.
+- [x] Cash flow is the first side of the overview and the one shown until
+  another is picked (Saken, 2026-12-28).
+- [ ] Release work, started 2026-12-28: Google Play first, then the App Store
+  (Saken withdrew 1.6.3 there for 2.0). Android code 13, iOS build 15. Store
+  picture 7 shows Cash flow; the other seven are those of 1.6.2.
 
 ## Later
 

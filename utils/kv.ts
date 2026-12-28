@@ -164,7 +164,7 @@ export interface KVSchema {
   planSegment: string;               // 'bills' | 'budgets' | 'goals' | 'debts' — last Plan segment the user viewed
   debtsLinkedToAccounts_v1: string;  // '1' once standalone `debts` rows were linked to / converted into loan accounts
   lastExportAt: string;              // unix ms of the last successful export from Settings (shown as "Last backup")
-  accountsOverviewFace: string;      // 'net' | 'flow' — which face of the Accounts overview card is showing
+  accountsOverviewFace: string;      // 'flow' (default) | 'net' — which face of the Accounts overview card is showing
   amountMainBackfilled_v1: string;   // '1' once transactions.amount_main was filled for this profile
 }
 

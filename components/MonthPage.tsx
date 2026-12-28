@@ -90,12 +90,12 @@ export function MonthPage({ title, face, onFace, period, onPeriod, periods = PER
   );
 }
 
-/** Net worth | Cash flow, on the overview card and on top of both pages. */
+/** Cash flow | Net worth, on the overview card and on top of both pages. */
 export function FaceSwitch({ face, onFace, large }: { face: Face; onFace: (f: Face) => void; large?: boolean }) {
   const t = useT();
   return (
     <View style={[styles.faces, large && { flexShrink: 1 }]}>
-      {(['net', 'flow'] as Face[]).map((f) => {
+      {(['flow', 'net'] as Face[]).map((f) => {
         const on = f === face;
         return (
           <Pressable

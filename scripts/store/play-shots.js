@@ -6,9 +6,10 @@
 // Saves a draft per language; sending for review is a separate step (Next, Save, Publishing overview).
 async (page) => {
   const map = {zh:'zh-CN',fr:'fr-FR',de:'de-DE',id:'id',ja:'ja-JP',kk:'kk',ko:'ko-KR',pt:'pt-BR',ru:'ru-RU',es:'es-ES',tr:'tr-TR',en:'en-US',ar:'ar',ur:'ur'};
-  const TAG = 'v162';
+  const TAG = 'v200';
   // A picture identical to one of an earlier release keeps its first tag in Play's library.
-  const REUSED = (lang, shot) => shot === 'plan' && !['ar','ur'].includes(lang) ? 'v15' : null;
+  // 2.0: only accounts is new; plan has been the same since 1.5, except in Arabic and Urdu.
+  const REUSED = (lang, shot) => shot === 'accounts' ? null : shot === 'plan' && !['ar','ur'].includes(lang) ? 'v15' : 'v162';
   const shots = ['home','month','privacy','plan','event','breakdown','accounts','themes'];
   const todo = await (await page.request.get('http://127.0.0.1:8091/play-todo.json')).json();
   const out = {};
