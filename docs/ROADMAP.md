@@ -655,21 +655,26 @@ income: no total or summary card changes. All of it is free.
   prepared. iOS build 14: attached to 1.6.3, every text and the 1.6.2 pictures
   in place (the pictured screens did not change). Saken submitted both.
 
-## Next build — 1.6.4
+## Next build — 2.0
+
+Planned as 1.6.4; Saken made it 2.0 on 2026-12-28.
 
 - [x] Accounts, Show archived: the Transfer and Adjust buttons showed through
   the faded card (reported by Saken from the S26, 2026-12-28). Only the card's
   contents fade now; excluded accounts had the same fault. An archived account
   no longer slides open, since transfers don't offer archived accounts. Seen on
   the iPhone simulator.
-- [ ] The same seen on the S26, in the dark theme.
+- [x] The same seen on the S26, in the dark theme (2026-12-28).
 - [x] Cash flow: its own page instead of the same chart again (drawing agreed
   by Saken 2026-12-28). Saved in the period and its part of income, a column
   per month, and for the tapped month what changed against the month before;
   the running month is compared with the same days only. Opens with the card's
   period. New texts in 50 languages by machine. Seen on the iPhone simulator:
   light, dark, amounts hidden, German, Arabic, All, the jump to Activity.
-- [ ] The Cash flow page seen on the S26.
+- [x] The Cash flow page seen on the S26: months, All, amounts hidden, the jump
+  to Activity (2026-12-28).
+- [ ] Cash flow: the last link touched the S26's button bar. Space added, not
+  seen on the phone yet.
 - [ ] Release work, last, when Saken says so.
 
 ## Later

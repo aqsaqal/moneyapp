@@ -10,7 +10,7 @@
 
 import React, { useMemo, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { theme, spacing, font, sizes, radii } from '@/constants/theme';
@@ -46,6 +46,7 @@ export default function CashFlowScreen() {
   const router = useRouter();
   const t = useT();
   const own = useOwnMoney();
+  const insets = useSafeAreaInsets();
   const { months: asked } = useLocalSearchParams<{ months?: string }>();
   const currency = (kv.get('currency') ?? 'USD') as CurrencyCode;
   const [period, setPeriod] = useState<Period>(() => PERIODS.find((p) => String(p.value) === asked)?.value ?? 6);
@@ -91,7 +92,7 @@ export default function CashFlowScreen() {
         })}
       </View>
 
-      <ScrollView contentContainerStyle={styles.body}>
+      <ScrollView contentContainerStyle={[styles.body, { paddingBottom: insets.bottom + spacing.lg }]}>
         {empty || !month ? (
           <View style={styles.empty}>
             <MaterialCommunityIcons name="chart-bar" size={36} color={theme.text3} />
@@ -297,7 +298,7 @@ const styles = StyleSheet.create({
   periodBtnActive: { backgroundColor: theme.accent },
   periodText: { color: theme.text2, fontSize: sizes.sm, fontFamily: font.bodySemi },
   periodTextActive: { color: theme.bg },
-  body: { paddingHorizontal: spacing.lg, paddingTop: spacing.lg, paddingBottom: spacing.xxl, gap: spacing.md },
+  body: { paddingHorizontal: spacing.lg, paddingTop: spacing.lg, gap: spacing.md },
   hero: { flexDirection: 'row', alignItems: 'flex-end', gap: spacing.md },
   heroShare: { maxWidth: '40%' },
   end: { textAlign: 'right' },
