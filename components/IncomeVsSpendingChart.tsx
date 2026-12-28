@@ -47,7 +47,9 @@ const CHART_INNER_W =
 export function IncomeVsSpendingChart({ data, currency, width }: Props) {
   const own = useOwnMoney();
   const t = useT();
-  const max = Math.max(1, ...data.flatMap((d) => [d.income, d.spending]));
+  // Hidden amounts: income is a grey bar of full height, or it could be read
+  // off beside the spending.
+  const max = Math.max(1, ...data.flatMap((d) => (own.hidden ? [d.spending] : [d.income, d.spending])));
 
   // Default-scroll the chart to its right edge (most recent month) on
   // mount and whenever the period changes. Without this each new
@@ -114,7 +116,7 @@ export function IncomeVsSpendingChart({ data, currency, width }: Props) {
       >
         <View style={[styles.chart, { height: CHART_HEIGHT }]}>
         {data.map((d, i) => {
-          const incomeH = (d.income / max) * (CHART_HEIGHT - 28);
+          const incomeH = own.hidden ? CHART_HEIGHT - 28 : (d.income / max) * (CHART_HEIGHT - 28);
           const spendH = (d.spending / max) * (CHART_HEIGHT - 28);
           // For long periods (>12 months) only label every 3rd column
           // so single-letter glyphs don't get stacked vertically.
@@ -137,7 +139,7 @@ export function IncomeVsSpendingChart({ data, currency, width }: Props) {
                       styles.bar,
                       {
                         height: Math.max(2, incomeH),
-                        backgroundColor: theme.accent,
+                        backgroundColor: own.hidden ? theme.bg3 : theme.accent,
                       },
                     ]}
                   />

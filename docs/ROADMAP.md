@@ -689,7 +689,10 @@ Planned as 1.6.4; Saken made it 2.0 on 2026-12-28.
   next month (new profiles only, stored history is left as it is). New texts in
   50 languages by machine. Seen on the iPhone simulator: light, dark, amounts
   hidden, Arabic, All, an account and back.
-- [ ] Net worth seen on the S26, and that it opens with the card's period.
+- [x] Net worth seen on the S26: opens with the card's period, All, an older
+  month, an account and back (2026-12-28).
+- [x] Accounts card, Cash flow side, amounts hidden: income bars are grey and
+  equally high. Seen on the S26 (2026-12-28).
 - [ ] Release work, last, when Saken says so.
 
 ## Later
