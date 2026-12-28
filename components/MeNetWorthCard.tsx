@@ -128,7 +128,7 @@ export function MeNetWorthCard({ initialFace }: { initialFace?: Face } = {}) {
     return (
       <Pressable
         style={styles.card}
-        onPress={() => router.push('/net-worth' as never)}
+        onPress={() => router.push({ pathname: '/net-worth', params: { months: String(period) } } as never)}
         accessibilityRole="button"
         accessibilityLabel={t('netWorth.title')}
       >
@@ -154,7 +154,7 @@ export function MeNetWorthCard({ initialFace }: { initialFace?: Face } = {}) {
   return (
     <Pressable
       style={styles.card}
-      onPress={() => router.push('/net-worth' as never)}
+      onPress={() => router.push({ pathname: '/net-worth', params: { months: String(period) } } as never)}
       accessibilityRole="button"
       accessibilityLabel={t('netWorth.title')}
     >
@@ -196,8 +196,8 @@ export function MeNetWorthCard({ initialFace }: { initialFace?: Face } = {}) {
         />
         <Text style={[styles.delta, { color: trendUp ? theme.accent : theme.expense }]}>
           {own.plusMinus(trendUp ? 1 : -1)}
-          {own.money(Math.abs(delta), currency)}{' '}
-          ({trendUp ? '↑' : '↓'}{Math.abs(pct).toFixed(1)}%)
+          {own.money(Math.abs(delta), currency)}
+          {own.hidden ? '' : ` (${trendUp ? '↑' : '↓'}${Math.abs(pct).toFixed(1)}%)`}
         </Text>
         <Text style={styles.subTail}>
           {' '}{t(`account.chart.subtitle.${period === 3 ? '3m' : period === 6 ? '6m' : period === 12 ? '1y' : 'all'}`)}

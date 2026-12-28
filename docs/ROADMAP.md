@@ -680,6 +680,16 @@ Planned as 1.6.4; Saken made it 2.0 on 2026-12-28.
   ~…"), since unpaid bills make it differ from what is saved so far. Seen on
   the S26 and on the iPhone simulator, also in Arabic with amounts hidden
   (2026-12-28). The screen reader action for the link is not tried.
+- [x] Net worth: redesigned as a pair with Cash flow (drawing agreed by Saken
+  2026-12-28). A column per month, and for the tapped month which accounts
+  moved it, with "Other changes" for what they do not explain; an account opens
+  its page. Fixed with it: hidden amounts still showed the percentage (page and
+  Accounts card) and real bar heights; "All" squeezed 25 months into one width;
+  the first history calculation put entries from a month's last day into the
+  next month (new profiles only, stored history is left as it is). New texts in
+  50 languages by machine. Seen on the iPhone simulator: light, dark, amounts
+  hidden, Arabic, All, an account and back.
+- [ ] Net worth seen on the S26, and that it opens with the card's period.
 - [ ] Release work, last, when Saken says so.
 
 ## Later

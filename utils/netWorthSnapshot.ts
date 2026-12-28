@@ -162,7 +162,9 @@ export function backfillNetWorthHistory(): void {
   const now = new Date();
   // Start at the END of LAST month — today's row is owned by the
   // present-day writer (refreshTodaySnapshot).
-  let cursor = new Date(now.getFullYear(), now.getMonth(), 0);
+  // End of the day: that day's entries belong to the month they are in.
+  const monthEnd = (y: number, m: number) => new Date(y, m, 0, 23, 59, 59, 999);
+  let cursor = monthEnd(now.getFullYear(), now.getMonth());
   let idx = 0;
 
   // Build the set of months that actually had transactions. We only
@@ -205,7 +207,7 @@ export function backfillNetWorthHistory(): void {
           [dateStr, assets, debt, assets - debt],
         );
       }
-      cursor = new Date(cursor.getFullYear(), cursor.getMonth(), 0); // last day of prev month
+      cursor = monthEnd(cursor.getFullYear(), cursor.getMonth()); // last day of prev month
       // Stop when we've consumed every tx — earlier months would be
       // identical flat repeats of the starting balance.
       if (idx >= txns.length) break;
