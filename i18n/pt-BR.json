@@ -478,7 +478,7 @@
   "netWorth.change": "Variação do patrimônio líquido",
   "netWorth.empty": "Adicione contas e transações para ver seu patrimônio líquido ao longo do tempo.",
   "netWorth.subtitle.actual": "nos últimos {n} meses",
-  "netWorth.moved": "O que o mudou",
+  "netWorth.moved": "O que influenciou",
   "netWorth.other": "Outras mudanças",
   "netWorth.otherHint": "Contas adicionadas ou removidas, lançamentos passados, câmbio",
   "netWorth.windowMonths": "Últimos {n} meses",

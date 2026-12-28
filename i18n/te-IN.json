@@ -429,7 +429,7 @@
   "netWorth.change": "నికర సంపదలో మార్పు",
   "netWorth.empty": "మీ నికర సంపదను సమయానుసారం చూడటానికి ఖాతాలు మరియు లావాదేవీలను జోడించండి.",
   "netWorth.subtitle.actual": "గత {n} నెలల్లో",
-  "netWorth.moved": "ఏది మార్చింది",
+  "netWorth.moved": "మార్పుకు కారణం",
   "netWorth.other": "ఇతర మార్పులు",
   "netWorth.otherHint": "జోడించిన లేదా తొలగించిన ఖాతాలు, గత నమోదులు, మారకపు రేట్లు",
   "netWorth.windowMonths": "గత {n} నెలలు",

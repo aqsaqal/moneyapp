@@ -414,7 +414,7 @@
   "insights.spending.overspending": "本期您的支出超過收入。",
   "cashflow.see": "查看現金流",
   "cashflow.saved": "已存下",
-  "cashflow.ofIncome": "占收入",
+  "cashflow.ofIncome": "收入占比",
   "cashflow.perMonth": "每月",
   "cashflow.changed": "有哪些變化",
   "cashflow.comparedWith": "對比：{period}",

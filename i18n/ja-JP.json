@@ -463,7 +463,7 @@
   "insights.spending.overspending": "この期間は収入よりも支出が多くなっています。",
   "cashflow.see": "キャッシュフローを見る",
   "cashflow.saved": "貯蓄",
-  "cashflow.ofIncome": "収入に対する割合",
+  "cashflow.ofIncome": "収入比",
   "cashflow.perMonth": "月平均",
   "cashflow.changed": "変化した項目",
   "cashflow.comparedWith": "比較対象: {period}",

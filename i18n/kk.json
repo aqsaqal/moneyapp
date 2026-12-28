@@ -477,7 +477,7 @@
   "netWorth.change": "Таза құнның өзгерісі",
   "netWorth.empty": "Уақыт өте таза құныңызды көру үшін шоттар мен транзакциялар қосыңыз.",
   "netWorth.subtitle.actual": "соңғы {n} айда",
-  "netWorth.moved": "Не өзгертті",
+  "netWorth.moved": "Оны не өзгертті",
   "netWorth.other": "Басқа өзгерістер",
   "netWorth.otherHint": "Қосылған не жойылған шоттар, бұрынғы жазбалар, валюта бағамы",
   "netWorth.windowMonths": "Соңғы {n} ай",

@@ -429,7 +429,7 @@
   "netWorth.change": "Grynosios vertės pokytis",
   "netWorth.empty": "Pridėkite sąskaitas ir operacijas, kad matytumėte grynąją vertę laike.",
   "netWorth.subtitle.actual": "per pastaruosius {n} mėn.",
-  "netWorth.moved": "Kas jį pakeitė",
+  "netWorth.moved": "Kas ją pakeitė",
   "netWorth.other": "Kiti pokyčiai",
   "netWorth.otherHint": "Pridėtos ar pašalintos sąskaitos, ankstesni įrašai, valiutų kursai",
   "netWorth.windowMonths": "Pastarieji {n} mėn.",

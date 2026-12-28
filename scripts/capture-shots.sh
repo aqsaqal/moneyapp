@@ -7,7 +7,7 @@
 # EXPO_PUBLIC_BYPASS_ONBOARDING=1 EXPO_PUBLIC_DEV_PROFILE=Demo EXPO_PUBLIC_SCREENSHOT_CTL=1,
 # and `python3 -m http.server 8090` serving <ctl dir> (the app polls route.txt there).
 # Per language: set the app language, relaunch, rebuild the Demo profile in that language,
-# walk the screens. About a minute and a half each. METRO_LOG is Metro's output file. Compose with scripts/store-shots.py.
+# walk the screens. ONLY=accounts takes just that picture. About a minute and a half each. METRO_LOG is Metro's output file. Compose with scripts/store-shots.py.
 set -uo pipefail
 CTL="${1:?usage: capture-shots.sh <ctl dir> <output dir> [lang ...]}"; OUT="${2:?output dir}"; shift 2
 LANGS=("$@"); [ ${#LANGS[@]} -eq 0 ] && LANGS=(en es pt fr de tr id ru kk ja ko zh ar ur)
@@ -51,12 +51,13 @@ for L in "${LANGS[@]}"; do
   done
   [ -n "$ok" ] || { echo "FAILED $L: the app does not answer the controller"; exit 1; }
   sleep 4
+  if [ "${ONLY:-}" = accounts ]; then go "/accounts?face=flow" 4; shot "$D/accounts.png"; echo "captured $L"; continue; fi
   go "/" 3; shot "$D/home.png"
   go "/plan?segment=bills" 3; shot "$D/plan.png"
   go "/event/demo-ev-trip" 3.5; shot "$D/event.png"; go dismiss 2
   go "/activity?view=categories" 3.5; shot "$D/activity.png"; go "/activity?view=list" 3; shot "$D/arc.png"
   go dismiss 1.5
-  go "/accounts" 3; shot "$D/accounts.png"
+  go "/accounts?face=flow" 3; shot "$D/accounts.png"
   # "theme:" reloads the app by itself; "kv:themeId" would wait for a relaunch.
   go "/" 2
   for T in graphite ink espresso; do go "theme:$T" 13; shot "$D/theme-$T.png"; done

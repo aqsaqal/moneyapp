@@ -478,7 +478,7 @@
   "netWorth.change": "Veränderung des Nettovermögens",
   "netWorth.empty": "Füge Konten und Transaktionen hinzu, um dein Nettovermögen über die Zeit zu sehen.",
   "netWorth.subtitle.actual": "in den letzten {n} Monaten",
-  "netWorth.moved": "Was es bewegt hat",
+  "netWorth.moved": "Was es verändert hat",
   "netWorth.other": "Sonstige Änderungen",
   "netWorth.otherHint": "Hinzugefügte oder entfernte Konten, frühere Einträge, Wechselkurse",
   "netWorth.windowMonths": "Letzte {n} Monate",

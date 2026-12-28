@@ -477,7 +477,7 @@
   "netWorth.change": "Net Değerdeki Değişim",
   "netWorth.empty": "Net değerinizi zaman içinde görmek için hesap ve işlem ekleyin.",
   "netWorth.subtitle.actual": "son {n} ay içinde",
-  "netWorth.moved": "Neler değiştirdi",
+  "netWorth.moved": "Neler etkiledi",
   "netWorth.other": "Diğer değişiklikler",
   "netWorth.otherHint": "Eklenen veya kaldırılan hesaplar, geçmiş kayıtlar, döviz kurları",
   "netWorth.windowMonths": "Son {n} ay",

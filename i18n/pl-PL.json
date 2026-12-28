@@ -429,7 +429,7 @@
   "netWorth.change": "Zmiana wartości netto",
   "netWorth.empty": "Dodaj konta i transakcje, aby zobaczyć wartość netto w czasie.",
   "netWorth.subtitle.actual": "w ciągu ostatnich {n} miesięcy",
-  "netWorth.moved": "Co go zmieniło",
+  "netWorth.moved": "Co ją zmieniło",
   "netWorth.other": "Inne zmiany",
   "netWorth.otherHint": "Dodane lub usunięte konta, wcześniejsze wpisy, kursy walut",
   "netWorth.windowMonths": "Ostatnie {n} miesięcy",

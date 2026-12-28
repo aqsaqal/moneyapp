@@ -478,7 +478,7 @@
   "netWorth.change": "Cambio en patrimonio neto",
   "netWorth.empty": "Añade cuentas y transacciones para ver tu patrimonio neto en el tiempo.",
   "netWorth.subtitle.actual": "durante los últimos {n} meses",
-  "netWorth.moved": "Qué lo movió",
+  "netWorth.moved": "Qué lo ha cambiado",
   "netWorth.other": "Otros cambios",
   "netWorth.otherHint": "Cuentas añadidas o eliminadas, registros anteriores, tipos de cambio",
   "netWorth.windowMonths": "Últimos {n} meses",

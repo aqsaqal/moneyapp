@@ -429,7 +429,7 @@
   "netWorth.change": "Sprememba neto vrednosti",
   "netWorth.empty": "Dodajte račune in transakcije za prikaz spreminjanja neto vrednosti.",
   "netWorth.subtitle.actual": "v zadnjih {n} mesecih",
-  "netWorth.moved": "Kaj ga je spremenilo",
+  "netWorth.moved": "Kaj jo je spremenilo",
   "netWorth.other": "Druge spremembe",
   "netWorth.otherHint": "Dodani ali odstranjeni računi, pretekli vnosi, menjalni tečaji",
   "netWorth.windowMonths": "Zadnjih {n} mesecev",

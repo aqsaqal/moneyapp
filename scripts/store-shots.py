@@ -3,6 +3,8 @@ that matters enlarged, for every language.
 
   python3 scripts/store-shots.py <captures dir> [lang ...]
 
+ONLY=accounts makes just that picture and leaves the others as they are.
+
 <captures dir>/<lang>/<shot>.png come from scripts/capture-shots.sh (1320x2868).
 Headlines (captions) and second lines (subs) come from
 assets/store/generic/listings/<lang>.json, in the order of SHOTS.
@@ -19,6 +21,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 src = sys.argv[1]
 only = sys.argv[2:]
+one = os.environ.get('ONLY')
 LISTINGS = 'assets/store/generic/listings'
 OUT = 'build/store-out'
 OUTFIT = 'node_modules/@expo-google-fonts/outfit/%s/Outfit_%s.ttf'
@@ -238,8 +241,11 @@ for lang in langs:
         os.makedirs(out, exist_ok=True)
         # Pictures of an earlier set must not end up in an upload.
         for old in glob.glob(f'{out}/{prefix}-[0-9]-*.png'):
-            os.remove(old)
+            if not one or old.endswith(f'-{one}.png'):
+                os.remove(old)
         for i, shot in enumerate(SHOTS):
+            if one and shot != one:
+                continue
             im = compose(lang, shot, texts['captions'][i], texts['subs'][i], round(h * W / w))
             im.convert('RGB').resize((w, h), Image.LANCZOS).save(f'{out}/{prefix}-{i + 1}-{shot}.png')
     print('composed', lang)
