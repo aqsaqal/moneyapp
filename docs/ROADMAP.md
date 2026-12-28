@@ -3,13 +3,13 @@
 Living document. Dates are when a decision was made, not promises.
 Last updated 2026-12-28.
 
-## Status — 2.0 in release
+## Status — 2.0 in review at both stores
 
 - Flow 2.0 (Android version code 13) has been with the internal testers since
   2026-12-28; the production release (100%) and the new listings were sent to
-  Google the same day and go live by themselves on approval. For the App
-  Store 2.0 (iOS build 15) is prepared, with texts, pictures and review
-  notes; Saken submits it. The code of that iOS build was tapped through on
+  Google the same day and go live by themselves on approval. On the
+  App Store 2.0 (iOS build 15) was submitted the same day. Both consoles
+  showed it in review on 2026-12-28. The code of that iOS build was tapped through on
   the simulator as a new user, minified; not on a real iPhone.
 - Flow 1.6.3 (Android version code 12) is live on Google Play, as reported by
   Saken on 2026-12-28. On the App Store Saken withdrew it (iOS build 14) the
@@ -720,10 +720,10 @@ Planned as 1.6.4; Saken made it 2.0 on 2026-12-28.
   and on the S26, from the overview card and from Safe to spend.
 - [x] Cash flow is the first side of the overview and the one shown until
   another is picked (Saken, 2026-12-28).
-- [ ] Release work, started 2026-12-28: Google Play first, then the App Store
+- [x] Release work, started 2026-12-28: Google Play first, then the App Store
   (Saken withdrew 1.6.3 there for 2.0). Android code 13, iOS build 15. Store
-  picture 7 shows Cash flow; the other seven are those of 1.6.2. Sent to
-  Google 2026-12-28; the App Store version is ready for Saken to submit.
+  picture 7 shows Cash flow; the other seven are those of 1.6.2. Submitted
+  to both stores 2026-12-28.
 
 ## Later
 
