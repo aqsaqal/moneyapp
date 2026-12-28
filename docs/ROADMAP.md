@@ -693,6 +693,12 @@ Planned as 1.6.4; Saken made it 2.0 on 2026-12-28.
   month, an account and back (2026-12-28).
 - [x] Accounts card, Cash flow side, amounts hidden: income bars are grey and
   equally high. Seen on the S26 (2026-12-28).
+- [x] Accounts, overview card tidied (drawing agreed by Saken 2026-12-28):
+  Cash flow shows one figure, saved per month and its part of income, with the
+  full page's bars; Net worth has month names, and assets and debts are in the
+  tiles only. Both sides are equally high, the periods sit beside the switch
+  (below it where words are long). Seen on the iPhone simulator (light, dark
+  and hidden, Greek, Swahili, Arabic) and on the S26 (dark, hidden).
 - [ ] Release work, last, when Saken says so.
 
 ## Later

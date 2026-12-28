@@ -16,7 +16,7 @@ import { dateText } from '@/utils/intlLocale';
 export type Period = 3 | 6 | 12 | 96; // 96 = 8 years, our "All"
 
 // The same choices as the Accounts card, so a page opens on the one picked there.
-const PERIODS: { value: Period; labelKey: string }[] = [
+export const PERIODS: { value: Period; labelKey: string }[] = [
   { value: 3, labelKey: 'netWorth.period.3m' },
   { value: 6, labelKey: 'netWorth.period.6m' },
   { value: 12, labelKey: 'netWorth.period.1y' },

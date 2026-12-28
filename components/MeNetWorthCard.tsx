@@ -1,259 +1,263 @@
 // Overview card for the Accounts tab — two faces, one card.
-//   Net worth   line of monthly net worth (tap → /net-worth)
-//   Cash flow   income vs spending bars by month (tap → /insights)
-// Shared period chips; the chosen face persists per profile.
+//   Net worth   a line of month-end net worth (tap → /net-worth)
+//   Cash flow   saved per month, income up and spending down (tap → /insights)
 //
-// Layout (top → bottom):
-//   - "Net worth" label + period selector (3m / 6m / 1y / All)
-//   - Subtitle: "+$X over last 6 months (↑Y%)"
-//   - Single-line chart of monthly endpoints (victory-native).
-//   - Tap anywhere on the card → opens /net-worth full-screen detail.
-//
-// Excludes archived + include_in_total=false accounts already via the
-// snapshot writer (refreshTodaySnapshot).
+// Both faces have the same rows and heights, so the accounts below do not
+// jump when switching. Shared period; the chosen face persists per profile.
+// Assets and debts are in the tiles under the card.
 
 import React, { useState } from 'react';
-import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { CartesianChart, Line, Area } from 'victory-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { theme, font, sizes, radii, spacing } from '@/constants/theme';
-import { useOwnMoney } from '@/hooks/useOwnMoney';
-import { useT } from '@/hooks/useT';
-import { kv } from '@/utils/kv';
-import { formatMoney, type CurrencyCode } from '@/constants/currency';
-import { useMonthlyNetWorth } from '@/hooks/useMonthlyNetWorth';
+import type { CurrencyCode } from '@/constants/currency';
+import { PERIODS, firstOf, type Period } from '@/components/MonthPage';
 import { useMonthlyIncomeSpending } from '@/hooks/useMonthlyIncomeSpending';
-import { IncomeVsSpendingChart } from '@/components/IncomeVsSpendingChart';
-import { mirrored, tracking } from '@/utils/direction';
+import { useMonthlyNetWorth, type NetWorthMonth } from '@/hooks/useMonthlyNetWorth';
+import { HIDDEN_PERCENT, useOwnMoney } from '@/hooks/useOwnMoney';
+import { useT } from '@/hooks/useT';
+import { flowTotals, fromFirstEntry, type FlowMonth } from '@/utils/cashFlow';
+import { dirIcon, mirrored, sgn, tracking } from '@/utils/direction';
+import { getLocale } from '@/utils/i18n';
+import { dateText } from '@/utils/intlLocale';
+import { kv } from '@/utils/kv';
 
 type Face = 'net' | 'flow';
 
-type Period = 3 | 6 | 12 | 96;
-
-const PERIOD_OPTIONS: { value: Period; labelKey: string }[] = [
-  { value: 3, labelKey: 'netWorth.period.3m' },
-  { value: 6, labelKey: 'netWorth.period.6m' },
-  { value: 12, labelKey: 'netWorth.period.1y' },
-  { value: 96, labelKey: 'netWorth.period.all' },
-];
+const CHART_H = 100;
+const LABELS_H = 18;
 
 export function MeNetWorthCard({ initialFace }: { initialFace?: Face } = {}) {
-  const own = useOwnMoney();
   const t = useT();
-  const router = useRouter();
-  const currency = (kv.get('currency') ?? 'USD') as CurrencyCode;
   const [period, setPeriod] = useState<Period>(6);
-  const { width: winW } = useWindowDimensions();
   const [face, setFace] = useState<Face>(() => (kv.get('accountsOverviewFace') === 'flow' ? 'flow' : 'net'));
   const pickFace = (f: Face) => { kv.set('accountsOverviewFace', f); setFace(f); };
   React.useEffect(() => {
     if (initialFace) pickFace(initialFace);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialFace]);
-  const data = useMonthlyNetWorth(period);
-  const flow = useMonthlyIncomeSpending(period);
-
-  const FaceSwitch = (
-    <View style={styles.faceRow}>
-      {(['net', 'flow'] as Face[]).map((f) => (
-        <Pressable
-          key={f}
-          onPress={(e) => { e.stopPropagation?.(); pickFace(f); }}
-          style={[styles.faceBtn, face === f && styles.faceBtnActive]}
-          accessibilityRole="tab"
-          accessibilityState={{ selected: face === f }}
-        >
-          <Text style={[styles.faceText, face === f && styles.faceTextActive]}>
-            {t(f === 'net' ? 'netWorth.face.netWorth' : 'netWorth.face.cashFlow')}
-          </Text>
-        </Pressable>
-      ))}
-    </View>
-  );
-
-  if (face === 'flow') {
-    const months = flow.filter((m) => m.income > 0 || m.spending > 0);
-    const avgSaved = months.length
-      ? months.reduce((s, m) => s + m.income - m.spending, 0) / months.length
-      : 0;
-    return (
-      <Pressable
-        style={styles.card}
-        onPress={() => router.push({ pathname: '/insights', params: { months: String(period) } } as never)}
-        accessibilityRole="button"
-        accessibilityLabel={t('netWorth.face.cashFlow')}
-      >
-        {FaceSwitch}
-        <View style={styles.headRow}>
-          <View>
-            <Text style={styles.label}>{t('insights.spending.title')}</Text>
-            <Text style={[styles.value, { color: avgSaved >= 0 ? theme.accent : theme.expense }]}>
-              {own.plusMinus(avgSaved)}{own.money(Math.abs(avgSaved), currency)}
-            </Text>
-          </View>
-          <View style={styles.periodRow}>
-            {PERIOD_OPTIONS.map((p) => {
-              const active = p.value === period;
-              return (
-                <Pressable
-                  key={p.value}
-                  onPress={(e) => { e.stopPropagation?.(); setPeriod(p.value); }}
-                  style={[styles.periodBtn, active && styles.periodBtnActive]}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: active }}
-                  hitSlop={4}
-                >
-                  <Text style={[styles.periodText, active && styles.periodTextActive]}>{t(p.labelKey)}</Text>
-                </Pressable>
-              );
-            })}
-          </View>
-        </View>
-        <Text style={styles.subTail}>
-          {avgSaved >= 0
-            ? t('insights.spending.savePerMonth', { amount: own.money(avgSaved, currency) })
-            : t('insights.spending.overspending')}
-        </Text>
-        {months.length === 0 ? (
-          <Text style={styles.empty}>{t('insights.spending.empty')}</Text>
-        ) : (
-          <IncomeVsSpendingChart data={flow} currency={currency} width={winW - 2 * spacing.lg - 2 * spacing.md} />
-        )}
-      </Pressable>
-    );
-  }
-
-  if (data.length < 2) {
-    return (
-      <Pressable
-        style={styles.card}
-        onPress={() => router.push({ pathname: '/net-worth', params: { months: String(period) } } as never)}
-        accessibilityRole="button"
-        accessibilityLabel={t('netWorth.title')}
-      >
-        {FaceSwitch}
-        <Text style={styles.label}>{t('netWorth.title')}</Text>
-        <Text style={styles.empty}>{t('netWorth.empty')}</Text>
-      </Pressable>
-    );
-  }
-
-  const first = data[0].net;
-  const last = data[data.length - 1].net;
-  // Latest snapshot exposes the asset / debt split for the same date
-  // — surfaced inline so the user doesn't need a second card for it.
-  const lastAssets = data[data.length - 1].assets;
-  const lastDebt = data[data.length - 1].debt;
-  const delta = last - first;
-  const trendUp = delta >= 0;
-  const pct = first !== 0 ? (delta / Math.abs(first)) * 100 : 0;
-
-  const points = data.map((d, i) => ({ i, net: d.net }));
 
   return (
-    <Pressable
-      style={styles.card}
-      onPress={() => router.push({ pathname: '/net-worth', params: { months: String(period) } } as never)}
-      accessibilityRole="button"
-      accessibilityLabel={t('netWorth.title')}
-    >
-      {FaceSwitch}
-      <View style={styles.headRow}>
-        <View>
-          <Text style={styles.label}>{t('netWorth.title')}</Text>
-          <Text style={styles.value}>{own.minus(last)}{own.money(last, currency)}</Text>
+    <View style={styles.card}>
+      {/* Wraps to two rows where the words are long. */}
+      <View style={styles.controls}>
+        <View style={styles.pills}>
+          {(['net', 'flow'] as Face[]).map((f) => (
+            <Pressable
+              key={f}
+              onPress={() => pickFace(f)}
+              style={[styles.faceBtn, face === f && styles.faceBtnActive]}
+              hitSlop={4}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: face === f }}
+            >
+              <Text style={[styles.pillText, face === f && styles.faceTextActive]}>
+                {t(f === 'net' ? 'netWorth.face.netWorth' : 'netWorth.face.cashFlow')}
+              </Text>
+            </Pressable>
+          ))}
         </View>
-        <View style={styles.periodRow}>
-          {PERIOD_OPTIONS.map((p) => {
+        <View style={styles.pills}>
+          {PERIODS.map((p) => {
             const active = p.value === period;
             return (
               <Pressable
                 key={p.value}
-                onPress={(e) => {
-                  e.stopPropagation?.();
-                  setPeriod(p.value);
-                }}
+                onPress={() => setPeriod(p.value)}
                 style={[styles.periodBtn, active && styles.periodBtnActive]}
+                hitSlop={4}
                 accessibilityRole="button"
                 accessibilityState={{ selected: active }}
-                hitSlop={4}
               >
-                <Text style={[styles.periodText, active && styles.periodTextActive]}>
-                  {t(p.labelKey)}
-                </Text>
+                <Text style={[styles.pillText, active && styles.periodTextActive]}>{t(p.labelKey)}</Text>
               </Pressable>
             );
           })}
         </View>
       </View>
+      {face === 'net' ? <NetFace period={period} /> : <FlowFace period={period} />}
+    </View>
+  );
+}
 
-      <View style={styles.subRow}>
-        <MaterialCommunityIcons
-          name={trendUp ? 'trending-up' : 'trending-down'}
-          size={14}
-          color={trendUp ? theme.accent : theme.expense}
-        />
-        <Text style={[styles.delta, { color: trendUp ? theme.accent : theme.expense }]}>
-          {own.plusMinus(trendUp ? 1 : -1)}
-          {own.money(Math.abs(delta), currency)}
-          {own.hidden ? '' : ` (${trendUp ? '↑' : '↓'}${Math.abs(pct).toFixed(1)}%)`}
-        </Text>
-        <Text style={styles.subTail}>
-          {' '}{t(`account.chart.subtitle.${period === 3 ? '3m' : period === 6 ? '6m' : period === 12 ? '1y' : 'all'}`)}
-        </Text>
-      </View>
+function NetFace({ period }: { period: Period }) {
+  const t = useT();
+  const own = useOwnMoney();
+  const currency = (kv.get('currency') ?? 'USD') as CurrencyCode;
+  const data = useMonthlyNetWorth(period);
+  const title = t('netWorth.title');
+  if (data.length < 2) return <Body route="/net-worth" period={period} label={title} empty={t('netWorth.empty')} />;
 
-      <View style={styles.splitRow}>
-        <Text style={styles.splitLabel}>
-          {t('netWorth.assets')}{' '}
-          <Text style={[styles.splitValue, { color: theme.accent }]}>
-            {own.money(lastAssets, currency)}
-          </Text>
-        </Text>
-        <Text style={styles.splitDot}> · </Text>
-        <Text style={styles.splitLabel}>
-          {t('netWorth.debts')}{' '}
-          <Text
-            style={[
-              styles.splitValue,
-              { color: lastDebt > 0 ? theme.expense : theme.text2 },
-            ]}
-          >
-            {own.money(lastDebt, currency)}
-          </Text>
-        </Text>
-      </View>
+  const first = data[0].net;
+  const last = data[data.length - 1].net;
+  const delta = last - first;
+  const up = delta >= 0;
+  const color = up ? theme.accent : theme.expense;
+  const pct = own.hidden || first === 0 ? '' : ` (${up ? '↑' : '↓'}${Math.abs((delta / first) * 100).toFixed(1)}%)`;
 
-      <View style={[styles.chartWrap, mirrored]}>
-        <CartesianChart
-          data={points}
-          xKey="i"
-          yKeys={['net']}
-          domainPadding={{ top: 12, bottom: 12 }}
-        >
-          {({ points: cp, chartBounds }) => (
-            <>
-              <Area
-                points={cp.net}
-                y0={chartBounds.bottom}
-                color={trendUp ? `${theme.accent}33` : `${theme.expense}33`}
-                animate={{ type: 'timing', duration: 300 }}
-              />
-              <Line
-                points={cp.net}
-                color={trendUp ? theme.accent : theme.expense}
-                strokeWidth={2}
-                animate={{ type: 'timing', duration: 300 }}
-              />
-            </>
+  return (
+    <Body
+      route="/net-worth"
+      period={period}
+      label={title}
+      value={`${own.minus(last)}${own.money(last, currency)}`}
+      valueColor={theme.text1}
+      strong={`${own.plusMinus(delta)}${own.money(Math.abs(delta), currency)}${pct}`}
+      strongColor={color}
+      rest={lowerFirst(t('netWorth.windowMonths', { n: data.length }))}
+    >
+      <NetLine data={data} color={color} />
+      <MonthLabels keys={data.map((d) => d.monthKey)} atEdges />
+    </Body>
+  );
+}
+
+function NetLine({ data, color }: { data: NetWorthMonth[]; color: string }) {
+  return (
+    <View style={[{ height: CHART_H }, mirrored]}>
+      <CartesianChart
+        data={data.map((d, i) => ({ i, net: d.net }))}
+        xKey="i"
+        yKeys={['net']}
+        domainPadding={{ top: 12, bottom: 12 }}
+        xAxis={{ lineWidth: 0 }}
+        yAxis={[{ lineWidth: 0 }]}
+        frame={{ lineWidth: 0 }}
+      >
+        {({ points, chartBounds }) => (
+          <>
+            <Area points={points.net} y0={chartBounds.bottom} color={`${color}33`} animate={{ type: 'timing', duration: 300 }} />
+            <Line points={points.net} color={color} strokeWidth={2} animate={{ type: 'timing', duration: 300 }} />
+          </>
+        )}
+      </CartesianChart>
+    </View>
+  );
+}
+
+function FlowFace({ period }: { period: Period }) {
+  const t = useT();
+  const own = useOwnMoney();
+  const currency = (kv.get('currency') ?? 'USD') as CurrencyCode;
+  const all = useMonthlyIncomeSpending(period);
+  const months = period === 96 ? fromFirstEntry(all) : all;
+  const label = `${t('cashflow.saved')} · ${t('cashflow.perMonth')}`;
+  if (months.every((m) => m.income === 0 && m.spending === 0)) {
+    return <Body route="/insights" period={period} label={label} empty={t('insights.spending.empty')} />;
+  }
+
+  const { perMonth, share } = flowTotals(months);
+  const percent = own.hidden ? HIDDEN_PERCENT : `${(share ?? 0) < 0 ? sgn('−') : ''}${Math.round(Math.abs(share ?? 0) * 100)}%`;
+  const rest = lowerFirst(t('netWorth.windowMonths', { n: months.length }));
+  return (
+    <Body
+      route="/insights"
+      period={period}
+      label={label}
+      value={`${own.plusMinus(perMonth)}${own.money(Math.abs(perMonth), currency)}`}
+      // Red stars would give an overspent period away.
+      valueColor={perMonth < 0 && !own.hidden ? theme.expense : theme.accent}
+      strong={share == null ? undefined : percent}
+      strongColor={theme.text1}
+      rest={share == null ? rest : `${lowerFirst(t('cashflow.ofIncome'))} · ${rest}`}
+      restJoined={share != null}
+    >
+      <FlowBars months={months} hidden={own.hidden} />
+      <MonthLabels keys={months.map((m) => m.monthKey)} />
+    </Body>
+  );
+}
+
+/** The Cash flow page's columns in small: all months in one width. */
+function FlowBars({ months, hidden }: { months: FlowMonth[]; hidden: boolean }) {
+  const half = (CHART_H - 1) / 2;
+  // Hidden amounts: income is a grey bar of full height, or it could be read
+  // off beside the spending.
+  const top = Math.max(1, ...months.map((m) => (hidden ? m.spending : Math.max(m.income, m.spending))));
+  const h = (n: number) => (n > 0 ? Math.max(1, (n / top) * half) : 0);
+  return (
+    <View style={styles.bars}>
+      <View style={styles.axis} />
+      {months.map((m) => (
+        <View key={m.monthKey} style={styles.barCol}>
+          <View style={[styles.half, { height: half, justifyContent: 'flex-end' }]}>
+            <View style={[styles.barUp, hidden ? { height: half, backgroundColor: theme.bg3 } : { height: h(m.income) }]} />
+          </View>
+          <View style={[styles.half, { height: half, marginTop: 1 }]}>
+            <View style={[styles.barDown, { height: h(m.spending) }]} />
+          </View>
+        </View>
+      ))}
+    </View>
+  );
+}
+
+/** Month names under a chart: each one while they fit, else four of them
+ *  with the year. `atEdges`: the first and last point touch the sides. */
+function MonthLabels({ keys, atEdges }: { keys: string[]; atEdges?: boolean }) {
+  const name = (key: string, year: boolean) =>
+    dateText(firstOf(key), getLocale(), year ? { month: 'short', year: 'numeric' } : { month: 'short' });
+  const n = keys.length;
+  const each = atEdges ? n <= 6 : n <= 12;
+  const shown = each ? keys : [0, 1, 2, 3].map((i) => keys[Math.round((i * (n - 1)) / 3)]);
+  const spread = atEdges || !each;
+  return (
+    <View style={[styles.labels, spread && { justifyContent: 'space-between' }]}>
+      {shown.map((k) => (
+        <Text key={k} style={[styles.month, !spread && { flex: 1 }]} numberOfLines={1} adjustsFontSizeToFit={!spread}>
+          {name(k, n > 12)}
+        </Text>
+      ))}
+    </View>
+  );
+}
+
+/** Figure, one line under it and the chart; a tap opens the full page. */
+function Body({ route, period, label, value, valueColor, strong, strongColor, rest, restJoined, empty, children }: {
+  route: '/net-worth' | '/insights';
+  period: Period;
+  label: string;
+  value?: string;
+  valueColor?: string;
+  strong?: string;
+  strongColor?: string;
+  rest?: string;
+  /** `rest` goes on with the sentence, so no dot in between. */
+  restJoined?: boolean;
+  empty?: string;
+  children?: React.ReactNode;
+}) {
+  const router = useRouter();
+  return (
+    <Pressable
+      onPress={() => router.push({ pathname: route, params: { months: String(period) } } as never)}
+      style={styles.body}
+      accessibilityRole="button"
+      accessibilityLabel={[label, value, [strong, rest].filter(Boolean).join(' '), empty].filter(Boolean).join(', ')}
+    >
+      <View style={styles.head}>
+        <View style={{ flex: 1 }}>
+          <Text style={styles.label} numberOfLines={1}>{label}</Text>
+          {value != null && <Text style={[styles.value, { color: valueColor }]} numberOfLines={1} adjustsFontSizeToFit>{value}</Text>}
+          {rest != null && (
+            <Text style={styles.sub} numberOfLines={1} adjustsFontSizeToFit>
+              {strong != null && <Text style={{ color: strongColor, fontFamily: font.bodySemi }}>{strong}</Text>}
+              {strong != null && (restJoined ? ' ' : ' · ')}
+              {rest}
+            </Text>
           )}
-        </CartesianChart>
+        </View>
+        <MaterialCommunityIcons name={dirIcon('chevron-right')} size={22} color={theme.text3} />
       </View>
+      {empty != null ? <Text style={styles.empty}>{empty}</Text> : children}
     </Pressable>
   );
 }
 
+/** The labels start with a capital; here they go on after a figure. */
+const lowerFirst = (s: string) => s.charAt(0).toLocaleLowerCase(getLocale()) + s.slice(1);
 
 const styles = StyleSheet.create({
   card: {
@@ -262,41 +266,29 @@ const styles = StyleSheet.create({
     backgroundColor: theme.bg2,
     borderWidth: 1,
     borderColor: theme.border,
-    gap: spacing.sm,
+    gap: spacing.md,
   },
-  headRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  faceRow: {
-    flexDirection: 'row',
-    alignSelf: 'flex-start',
-    backgroundColor: theme.bg3,
-    borderRadius: radii.pill,
-    padding: 2,
-    gap: 2,
-  },
+  controls: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm },
+  pills: { flexDirection: 'row', backgroundColor: theme.bg3, borderRadius: radii.pill, padding: 2, gap: 2 },
   faceBtn: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: radii.pill },
   faceBtnActive: { backgroundColor: theme.bg1 },
-  faceText: { color: theme.text2, fontSize: 11, fontFamily: font.bodySemi },
   faceTextActive: { color: theme.text1 },
-  label: { color: theme.text2, fontSize: sizes.xs, textTransform: 'uppercase', letterSpacing: tracking(0.5) },
-  value: { color: theme.text1, fontSize: sizes.xl, fontFamily: font.displayBold, marginTop: 2 },
-  periodRow: {
-    flexDirection: 'row',
-    backgroundColor: theme.bg3,
-    borderRadius: radii.pill,
-    padding: 2,
-    gap: 2,
-  },
-  periodBtn: { paddingHorizontal: 8, paddingVertical: 4, borderRadius: radii.pill },
+  periodBtn: { paddingHorizontal: 8, paddingVertical: 5, borderRadius: radii.pill },
   periodBtnActive: { backgroundColor: theme.accent },
-  periodText: { color: theme.text2, fontSize: 11, fontFamily: font.bodySemi },
   periodTextActive: { color: theme.bg },
-  subRow: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap' },
-  splitRow: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap' },
-  splitLabel: { color: theme.text3, fontSize: sizes.sm },
-  splitValue: { color: theme.text1, fontFamily: font.bodySemi },
-  splitDot: { color: theme.text3, fontSize: sizes.sm },
-  delta: { fontSize: sizes.sm, fontFamily: font.bodySemi },
-  subTail: { color: theme.text3, fontSize: sizes.sm },
-  chartWrap: { height: 120 },
-  empty: { color: theme.text3, fontSize: sizes.sm, marginTop: 4 },
+  pillText: { color: theme.text2, fontSize: 11, fontFamily: font.bodySemi },
+  body: { gap: spacing.sm },
+  head: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  label: { color: theme.text2, fontSize: sizes.xs, textTransform: 'uppercase', letterSpacing: tracking(0.5) },
+  value: { fontSize: 26, fontFamily: font.displayBold },
+  sub: { color: theme.text2, fontSize: sizes.sm },
+  bars: { height: CHART_H, flexDirection: 'row' },
+  axis: { position: 'absolute', left: 0, right: 0, top: (CHART_H - 1) / 2, height: 1, backgroundColor: theme.border },
+  barCol: { flex: 1, alignItems: 'center' },
+  half: { width: '56%', maxWidth: 22 },
+  barUp: { backgroundColor: theme.accent, borderTopLeftRadius: 3, borderTopRightRadius: 3 },
+  barDown: { backgroundColor: theme.expense, borderBottomLeftRadius: 3, borderBottomRightRadius: 3 },
+  labels: { flexDirection: 'row', height: LABELS_H, alignItems: 'center' },
+  month: { color: theme.text2, fontSize: 11, textAlign: 'center' },
+  empty: { minHeight: CHART_H, color: theme.text2, fontSize: sizes.sm },
 });
