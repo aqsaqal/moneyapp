@@ -8,7 +8,7 @@
 //   - Narrative line below the chart
 
 import React, { useEffect, useRef } from 'react';
-import { Dimensions, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Dimensions, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { theme, font, sizes, radii, spacing } from '@/constants/theme';
 import { useOwnMoney } from '@/hooks/useOwnMoney';
 import { useT } from '@/hooks/useT';
@@ -20,12 +20,9 @@ import { RTL } from '@/utils/direction';
 interface Props {
   data: MonthlyFlow[];
   currency: CurrencyCode;
-  /** Available width for the whole chart card. Defaults to the Insights
-   *  screen layout; the Accounts overview card passes its narrower box. */
+  /** Available width for the whole chart card; the Accounts overview card
+   *  passes its narrower box. */
   width?: number;
-  /** Tap handler invoked with the month key — caller can drill into
-   *  the Activity tab filtered to that month. Optional. */
-  onPressMonth?: (monthKey: string) => void;
 }
 
 const BAR_GAP = 2;
@@ -47,7 +44,7 @@ const SCREEN_W = Dimensions.get('window').width;
 const CHART_INNER_W =
   SCREEN_W - 2 * spacing.lg - 2 * spacing.md - Y_AXIS_W;
 
-export function IncomeVsSpendingChart({ data, currency, onPressMonth, width }: Props) {
+export function IncomeVsSpendingChart({ data, currency, width }: Props) {
   const own = useOwnMoney();
   const t = useT();
   const max = Math.max(1, ...data.flatMap((d) => [d.income, d.spending]));
@@ -124,11 +121,10 @@ export function IncomeVsSpendingChart({ data, currency, onPressMonth, width }: P
           const showLabel = data.length <= 12 || i % 3 === 0;
           const label = showLabel ? monthLabel(d.monthKey) : '';
           return (
-            <Pressable
+            <View
               key={d.monthKey}
+              accessible
               style={[styles.col, { width: colW }]}
-              onPress={onPressMonth ? () => onPressMonth(d.monthKey) : undefined}
-              accessibilityRole="button"
               accessibilityLabel={`${monthLabel(d.monthKey)}: ${t('insights.spending.income')} ${own.short(d.income, currency)}, ${t('insights.spending.spending')} ${own.short(d.spending, currency)}`}
             >
               {/* Bars zone: flex:1 so it always fills the column down
@@ -157,7 +153,7 @@ export function IncomeVsSpendingChart({ data, currency, onPressMonth, width }: P
                 </View>
               </View>
               <Text style={styles.axisLabel} numberOfLines={1}>{label}</Text>
-            </Pressable>
+            </View>
           );
         })}
         </View>

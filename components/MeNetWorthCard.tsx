@@ -80,9 +80,9 @@ export function MeNetWorthCard({ initialFace }: { initialFace?: Face } = {}) {
     return (
       <Pressable
         style={styles.card}
-        onPress={() => router.push('/insights' as never)}
+        onPress={() => router.push({ pathname: '/insights', params: { months: String(period) } } as never)}
         accessibilityRole="button"
-        accessibilityLabel={t('insights.spending.title')}
+        accessibilityLabel={t('netWorth.face.cashFlow')}
       >
         {FaceSwitch}
         <View style={styles.headRow}>

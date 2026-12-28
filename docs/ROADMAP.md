@@ -663,8 +663,13 @@ income: no total or summary card changes. All of it is free.
   no longer slides open, since transfers don't offer archived accounts. Seen on
   the iPhone simulator.
 - [ ] The same seen on the S26, in the dark theme.
-- [ ] Cash flow: its own page instead of the same chart again. Drawing sent to
-  Saken 2026-12-28, not agreed yet.
+- [x] Cash flow: its own page instead of the same chart again (drawing agreed
+  by Saken 2026-12-28). Saved in the period and its part of income, a column
+  per month, and for the tapped month what changed against the month before;
+  the running month is compared with the same days only. Opens with the card's
+  period. New texts in 50 languages by machine. Seen on the iPhone simulator:
+  light, dark, amounts hidden, German, Arabic, All, the jump to Activity.
+- [ ] The Cash flow page seen on the S26.
 - [ ] Release work, last, when Saken says so.
 
 ## Later

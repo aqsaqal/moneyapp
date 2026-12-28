@@ -525,6 +525,12 @@ export function formatMoneyShort(amount: number, code: CurrencyCode = 'USD', loc
   return withSymbol(short, code, locale, sign);
 }
 
+/** formatMoneyShort without the currency, for the narrow columns of a chart. */
+export function formatShortNumber(amount: number, code: CurrencyCode = 'USD'): string {
+  const abs = Math.abs(amount);
+  return abs >= 1000 ? `${formatNumber(abs / 1000, code, undefined, abs >= 100_000 ? 0 : 1)}k` : formatNumber(abs, code, undefined, 0);
+}
+
 /** For the summary cards on Home and Activity: `$45.30`, `$1,267`, `$63.6k`,
  *  `$1234k` (see compactAmount). The sign is the caller's, as in formatMoney.
  *  `down` never rounds up. */

@@ -101,3 +101,32 @@ export function useMonthlyIncomeSpending(monthsBack: number): MonthlyFlow[] {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [monthsBack, accountCcy, displayCcy, accounts, bumpProbe]);
 }
+
+/** Spending per category between two moments, in the display currency, with
+ *  the same exclusions as the months above. */
+export function useCategorySpending(from: number, to: number): Map<string, number> {
+  const bumpProbe = useTransactions({ limit: 1 });
+  const accounts = useAccounts({ includeArchived: true });
+  const displayCcy = (kv.get('currency') ?? 'USD') as CurrencyCode;
+
+  return useMemo(() => {
+    const ccy = new Map(accounts.map((a) => [a.id, (a.currency ?? displayCcy) as CurrencyCode]));
+    const rows = getRawDB().getAllSync<{ amount: number; amount_main: number | null; account_id: string; category: string | null }>(
+      `SELECT amount, amount_main, account_id, category
+         FROM transactions
+        WHERE date >= ? AND date < ?
+          AND type = 'expense'
+          AND (category IS NULL OR category != 'adjustment')
+          AND (applied IS NULL OR applied = 1)`,
+      [from, to],
+    );
+    const sums = new Map<string, number>();
+    for (const r of rows) {
+      const v = r.amount_main ?? fxConvert(r.amount, ccy.get(r.account_id) ?? displayCcy, displayCcy);
+      const key = r.category ?? 'other';
+      sums.set(key, (sums.get(key) ?? 0) + v);
+    }
+    return sums;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [from, to, accounts, displayCcy, bumpProbe]);
+}
