@@ -13,10 +13,11 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { theme, font, sizes, radii, spacing } from '@/constants/theme';
 import type { CurrencyCode } from '@/constants/currency';
-import { PERIODS, firstOf, type Period } from '@/components/MonthPage';
+import { FaceSwitch, PERIODS, firstOf, type Period } from '@/components/MonthPage';
 import { useMonthlyIncomeSpending } from '@/hooks/useMonthlyIncomeSpending';
 import { useMonthlyNetWorth, type NetWorthMonth } from '@/hooks/useMonthlyNetWorth';
 import { HIDDEN_PERCENT, useOwnMoney } from '@/hooks/useOwnMoney';
+import { pickOverviewFace, useOverviewFace, type Face } from '@/hooks/useOverviewFace';
 import { useT } from '@/hooks/useT';
 import { flowTotals, fromFirstEntry, type FlowMonth } from '@/utils/cashFlow';
 import { dirIcon, mirrored, sgn, tracking } from '@/utils/direction';
@@ -24,41 +25,22 @@ import { getLocale } from '@/utils/i18n';
 import { dateText } from '@/utils/intlLocale';
 import { kv } from '@/utils/kv';
 
-type Face = 'net' | 'flow';
-
 const CHART_H = 100;
 const LABELS_H = 18;
 
 export function MeNetWorthCard({ initialFace }: { initialFace?: Face } = {}) {
   const t = useT();
   const [period, setPeriod] = useState<Period>(6);
-  const [face, setFace] = useState<Face>(() => (kv.get('accountsOverviewFace') === 'flow' ? 'flow' : 'net'));
-  const pickFace = (f: Face) => { kv.set('accountsOverviewFace', f); setFace(f); };
+  const face = useOverviewFace();
   React.useEffect(() => {
-    if (initialFace) pickFace(initialFace);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    if (initialFace) pickOverviewFace(initialFace);
   }, [initialFace]);
 
   return (
     <View style={styles.card}>
       {/* Wraps to two rows where the words are long. */}
       <View style={styles.controls}>
-        <View style={styles.pills}>
-          {(['net', 'flow'] as Face[]).map((f) => (
-            <Pressable
-              key={f}
-              onPress={() => pickFace(f)}
-              style={[styles.faceBtn, face === f && styles.faceBtnActive]}
-              hitSlop={4}
-              accessibilityRole="tab"
-              accessibilityState={{ selected: face === f }}
-            >
-              <Text style={[styles.pillText, face === f && styles.faceTextActive]}>
-                {t(f === 'net' ? 'netWorth.face.netWorth' : 'netWorth.face.cashFlow')}
-              </Text>
-            </Pressable>
-          ))}
-        </View>
+        <FaceSwitch face={face} onFace={pickOverviewFace} />
         <View style={styles.pills}>
           {PERIODS.map((p) => {
             const active = p.value === period;
@@ -270,9 +252,6 @@ const styles = StyleSheet.create({
   },
   controls: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm },
   pills: { flexDirection: 'row', backgroundColor: theme.bg3, borderRadius: radii.pill, padding: 2, gap: 2 },
-  faceBtn: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: radii.pill },
-  faceBtnActive: { backgroundColor: theme.bg1 },
-  faceTextActive: { color: theme.text1 },
   periodBtn: { paddingHorizontal: 8, paddingVertical: 5, borderRadius: radii.pill },
   periodBtnActive: { backgroundColor: theme.accent },
   periodTextActive: { color: theme.bg },

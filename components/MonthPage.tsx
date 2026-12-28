@@ -7,6 +7,7 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useRouter } from 'expo-router';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { theme, spacing, font, sizes, radii } from '@/constants/theme';
+import type { Face } from '@/hooks/useOverviewFace';
 import { useT } from '@/hooks/useT';
 import { RTL, tracking } from '@/utils/direction';
 import { formatMonthYear } from '@/utils/format';
@@ -35,8 +36,11 @@ const MIN_COL = 32;
 /** First day of a YYYY-MM month. */
 export const firstOf = (key: string) => { const [y, m] = key.split('-').map(Number); return new Date(y, m - 1, 1); };
 
-export function MonthPage({ title, period, onPeriod, periods = PERIODS, empty, children }: {
+export function MonthPage({ title, face, onFace, period, onPeriod, periods = PERIODS, empty, children }: {
   title: string;
+  /** Net worth and Cash flow: a switch between the two in place of the title. */
+  face?: Face;
+  onFace?: (f: Face) => void;
   period: Period;
   onPeriod: (p: Period) => void;
   periods?: typeof PERIODS;
@@ -53,7 +57,9 @@ export function MonthPage({ title, period, onPeriod, periods = PERIODS, empty, c
         <Pressable onPress={() => router.back()} hitSlop={10} accessibilityRole="button" accessibilityLabel={t('common.close')}>
           <MaterialCommunityIcons name="close" size={22} color={theme.text2} />
         </Pressable>
-        <Text style={styles.title} numberOfLines={1}>{title}</Text>
+        {face && onFace
+          ? <FaceSwitch face={face} onFace={onFace} large />
+          : <Text style={styles.title} numberOfLines={1}>{title}</Text>}
         <View style={{ width: 22 }} />
       </View>
       <View style={styles.periodRow}>
@@ -81,6 +87,32 @@ export function MonthPage({ title, period, onPeriod, periods = PERIODS, empty, c
         ) : children}
       </ScrollView>
     </SafeAreaView>
+  );
+}
+
+/** Net worth | Cash flow, on the overview card and on top of both pages. */
+export function FaceSwitch({ face, onFace, large }: { face: Face; onFace: (f: Face) => void; large?: boolean }) {
+  const t = useT();
+  return (
+    <View style={[styles.faces, large && { flexShrink: 1 }]}>
+      {(['net', 'flow'] as Face[]).map((f) => {
+        const on = f === face;
+        return (
+          <Pressable
+            key={f}
+            onPress={() => onFace(f)}
+            style={[styles.face, large && styles.faceLarge, on && styles.faceOn]}
+            hitSlop={4}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: on }}
+          >
+            <Text style={[styles.faceText, large && styles.faceTextLarge, on && { color: theme.text1 }]} numberOfLines={1} adjustsFontSizeToFit={large}>
+              {t(f === 'net' ? 'netWorth.face.netWorth' : 'netWorth.face.cashFlow')}
+            </Text>
+          </Pressable>
+        );
+      })}
+    </View>
   );
 }
 
@@ -181,6 +213,12 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.md,
   },
   title: { flexShrink: 1, color: theme.text1, fontSize: sizes.xl, fontFamily: font.displayBold },
+  faces: { flexDirection: 'row', backgroundColor: theme.bg3, borderRadius: radii.pill, padding: 2, gap: 2 },
+  face: { flexShrink: 1, paddingHorizontal: 10, paddingVertical: 5, borderRadius: radii.pill },
+  faceLarge: { paddingHorizontal: 14, paddingVertical: 7 },
+  faceOn: { backgroundColor: theme.bg1 },
+  faceText: { color: theme.text2, fontSize: 11, fontFamily: font.bodySemi },
+  faceTextLarge: { fontSize: sizes.md },
   periodRow: {
     flexDirection: 'row',
     marginHorizontal: spacing.lg,

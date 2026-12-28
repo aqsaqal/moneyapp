@@ -708,6 +708,12 @@ Planned as 1.6.4; Saken made it 2.0 on 2026-12-28.
   sometimes stayed empty on the S26. Seen on the iPhone simulator (light,
   Greek in dark, Arabic, hidden, debt, euro, no entries) and the S26 (dark,
   hidden, 8 of 8 openings drawn).
+- [x] Net worth and Cash flow pages: a switch between the two on top, as on the
+  overview card (asked by Saken 2026-12-28). Period and tapped month stay when
+  switching; the overview card shows the side picked last. Opening Cash flow
+  from Safe to spend alone does not turn the card over. Account page: a debt
+  has its minus. Seen on the iPhone simulator (also French, Swahili, Arabic);
+  not yet on the S26.
 - [ ] Release work, last, when Saken says so.
 
 ## Later

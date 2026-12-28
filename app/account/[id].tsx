@@ -204,11 +204,11 @@ export default function AccountDetail() {
           </View>
           <View style={styles.balanceRow}>
             <Text
-              style={[styles.balance, { color: account.balance >= 0 ? theme.text1 : theme.expense }]}
+              style={[styles.balance, { color: account.balance < 0 && !own.hidden ? theme.expense : theme.text1 }]}
               adjustsFontSizeToFit
               numberOfLines={1}
             >
-              {own.money(account.balance, ac)}
+              {own.minus(account.balance)}{own.money(account.balance, ac)}
             </Text>
             <Pressable
               onPress={() => setEditOpen(true)}
