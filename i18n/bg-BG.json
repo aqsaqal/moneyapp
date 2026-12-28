@@ -465,6 +465,8 @@
   "account.type.savings": "Спестявания",
   "account.type.debt": "Дълг / Заем",
   "account.type.investment": "Инвестиция",
+  "account.chart.months": "По месеци",
+  "account.flow.corrected": "Корекции на салдото",
   "account.chart.min": "Мин",
   "account.chart.max": "Макс",
   "account.chart.change": "Промяна",

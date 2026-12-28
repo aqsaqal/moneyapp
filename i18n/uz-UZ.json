@@ -465,6 +465,8 @@
   "account.type.savings": "Jamgʻarma",
   "account.type.debt": "Qarz / Kredit",
   "account.type.investment": "Investitsiya",
+  "account.chart.months": "Oylar boʻyicha",
+  "account.flow.corrected": "Balans tuzatishlari",
   "account.chart.min": "Min",
   "account.chart.max": "Maks",
   "account.chart.change": "Oʻzgarish",

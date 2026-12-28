@@ -20,7 +20,6 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { CartesianChart, Line, Area } from 'victory-native';
 import { theme, spacing, font, sizes, radii } from '@/constants/theme';
 import { useOwnMoney } from '@/hooks/useOwnMoney';
 import { useT } from '@/hooks/useT';
@@ -36,13 +35,15 @@ import {
   useTagsByTransaction,
   useSubcategoryNames,
 } from '@/hooks/useAppData';
-import { useAccountBalanceHistory } from '@/hooks/useAccountBalanceHistory';
+import { useAccountHistory } from '@/hooks/useAccountHistory';
+import { BalanceChart } from '@/components/BalanceChart';
+import { ACCOUNT_PERIODS, type Period } from '@/components/MonthPage';
 import { TransactionRow } from '@/components/TransactionRow';
 import { AccountSheet } from '@/components/AccountSheet';
 import { AccountMonthCard } from '@/components/AccountMonthCard';
 import { Icon } from '@/components/Icon';
 import { buildEditPrefill, encodePrefill } from '@/utils/prefill';
-import { ARROW, bidi, dirIcon, mirrored, tracking } from '@/utils/direction';
+import { ARROW, bidi, dirIcon, tracking } from '@/utils/direction';
 import { transferSide } from '@/utils/transfers';
 import { numericDate } from '@/utils/intlLocale';
 
@@ -62,50 +63,23 @@ export default function AccountDetail() {
   const [limit, setLimit] = useState(PAGE);
   const [menuOpen, setMenuOpen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
-  type Period = 1 | 3 | 6 | 12 | 96;
   const [period, setPeriod] = useState<Period>(6);
 
   const txns = useTransactions({ accountId: id, limit });
   const reachedLimit = txns.length >= limit;
-  // Earliest tx date for this account = practical "since" proxy. The
-  // accounts table doesn't carry a createdAt column, so we infer from
-  // the oldest activity. Null when there are no transactions yet.
-  const earliestDate = useMemo(() => {
-    if (txns.length === 0) return null;
-    const min = txns.reduce((m, t) => (t.date < m ? t.date : m), txns[0].date);
-    return new Date(min);
-  }, [txns]);
   const ac = (account?.currency as CurrencyCode | null | undefined)
     ?? ((kv.get('currency') ?? 'USD') as CurrencyCode);
 
   const accountById = useMemo(() => new Map(accounts.map((a) => [a.id, a])), [accounts]);
   const ccyOf = (accountId: string | null) => (accountById.get(accountId ?? '')?.currency as CurrencyCode | null | undefined) ?? undefined;
 
-  const history = useAccountBalanceHistory(id, period);
-  const series = useMemo(
-    () => history.map((p, i) => ({ i, bal: p.balance })),
-    [history],
+  const { days, since } = useAccountHistory(account, period);
+  const change = days[days.length - 1].balance - days[0].balance;
+  const periodKey = period === 1 ? '1m' : period === 12 ? '1y' : period === 96 ? 'all' : `${period}m`;
+  const changeText = `${own.plusMinus(change)}${own.money(Math.abs(change), ac)} ${t(`account.chart.subtitle.${periodKey}`)}`;
+  const openChart = useOncePress(() =>
+    router.push({ pathname: '/account-balance', params: { id, months: String(period) } } as never),
   );
-  // Map the selected period → subtitle key. Was naively using
-  // `history.length` which produced wrong "за последние N мес." text
-  // whenever the data started later than the window.
-  const periodKey: '1m' | '3m' | '6m' | '1y' | 'all' =
-    period === 1 ? '1m' : period === 3 ? '3m' : period === 6 ? '6m' : period === 12 ? '1y' : 'all';
-  const subtitle = useMemo(() => {
-    if (history.length < 2) return null;
-    const first = history[0].balance;
-    const last = history[history.length - 1].balance;
-    const diff = last - first;
-    const up = diff >= 0;
-    return {
-      up,
-      text:
-        own.plusMinus(diff) +
-        own.money(Math.abs(diff), ac) +
-        ' ' +
-        t(`account.chart.subtitle.${periodKey}`),
-    };
-  }, [history, ac, t, periodKey, own]);
 
   if (!account) {
     return (
@@ -248,10 +222,10 @@ export default function AccountDetail() {
           </View>
           <Text style={styles.type}>
             {t(`account.type.${account.type}`)}
-            {earliestDate && (
+            {since != null && (
               <Text style={styles.typeSince}>
                 {'  ·  '}
-                {t('account.since', { date: numericDate(earliestDate, kv.get('locale')) })}
+                {t('account.since', { date: numericDate(new Date(since), kv.get('locale')) })}
               </Text>
             )}
           </Text>
@@ -267,77 +241,37 @@ export default function AccountDetail() {
           )}
         </View>
 
-        {/* Balance chart with period selector + subtitle. Whole block
-            is a tap target — opens the full-screen expanded view. */}
-        {series.length >= 2 && (
-          <Pressable
-            style={styles.chartCard}
-            onPress={useOncePress(() =>
-              router.push({ pathname: '/account-balance', params: { id } } as never),
-            )}
-            accessibilityRole="button"
-            accessibilityLabel={t('account.chart.title')}
-          >
+        {/* The figure and the chart open the full page. */}
+        {since != null && (
+          <View style={styles.chartCard}>
             <View style={styles.chartHead}>
               <Text style={styles.sectionLabel}>{t('account.chart.title')}</Text>
               <View style={styles.periodRow}>
-                {(['1m', '3m', '6m', '1y', 'all'] as const).map((k, i) => {
-                  const v: Period = [1, 3, 6, 12, 96][i] as Period;
-                  const active = v === period;
+                {ACCOUNT_PERIODS.map((p) => {
+                  const active = p.value === period;
                   return (
                     <Pressable
-                      key={k}
-                      onPress={(e) => {
-                        e.stopPropagation?.();
-                        setPeriod(v);
-                      }}
+                      key={p.value}
+                      onPress={() => setPeriod(p.value)}
                       style={[styles.periodBtn, active && styles.periodBtnActive]}
                       hitSlop={4}
+                      accessibilityRole="button"
+                      accessibilityState={{ selected: active }}
                     >
-                      <Text style={[styles.periodText, active && styles.periodTextActive]}>
-                        {t(`netWorth.period.${k}`)}
-                      </Text>
+                      <Text style={[styles.periodText, active && styles.periodTextActive]}>{t(p.labelKey)}</Text>
                     </Pressable>
                   );
                 })}
               </View>
             </View>
-            {subtitle && (
-              <Text
-                style={[
-                  styles.chartSubtitle,
-                  { color: subtitle.up ? theme.accent : theme.expense },
-                ]}
-              >
-                {subtitle.text}
-              </Text>
-            )}
-            <View style={[styles.chartWrap, mirrored]}>
-              <CartesianChart
-                data={series}
-                xKey="i"
-                yKeys={['bal']}
-                domainPadding={{ top: 12, bottom: 12 }}
-              >
-                {({ points: cp, chartBounds }) => (
-                  <>
-                    <Area
-                      points={cp.bal}
-                      y0={chartBounds.bottom}
-                      color={`${account.color}33`}
-                      animate={{ type: 'timing', duration: 300 }}
-                    />
-                    <Line
-                      points={cp.bal}
-                      color={account.color}
-                      strokeWidth={2}
-                      animate={{ type: 'timing', duration: 300 }}
-                    />
-                  </>
-                )}
-              </CartesianChart>
-            </View>
-          </Pressable>
+            <Pressable onPress={openChart} style={{ gap: spacing.sm }} accessibilityRole="button" accessibilityLabel={`${t('account.chart.title')}, ${changeText}`}>
+              <View style={styles.chartHead}>
+                <Text style={[styles.chartSubtitle, { color: change < 0 && !own.hidden ? theme.expense : theme.accent }]}>{changeText}</Text>
+                <MaterialCommunityIcons name={dirIcon('chevron-right')} size={20} color={theme.text3} />
+              </View>
+              <BalanceChart days={days} color={account.color} currency={ac} height={110} />
+            </Pressable>
+          </View>
         )}
 
         <AccountMonthCard accountId={account.id} currency={ac} />
@@ -479,7 +413,6 @@ const styles = StyleSheet.create({
     borderRadius: radii.md,
   },
   archivedText: { color: theme.warning, fontSize: sizes.xs, fontFamily: font.bodySemi },
-  chartWrap: { height: 120 },
   chartCard: {
     padding: spacing.md,
     borderRadius: radii.lg,

@@ -465,6 +465,8 @@
   "account.type.savings": "Tiết kiệm",
   "account.type.debt": "Nợ / Vay",
   "account.type.investment": "Đầu tư",
+  "account.chart.months": "Theo từng tháng",
+  "account.flow.corrected": "Điều chỉnh số dư",
   "account.chart.min": "Tối thiểu",
   "account.chart.max": "Tối đa",
   "account.chart.change": "Thay đổi",

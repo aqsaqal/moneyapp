@@ -513,6 +513,8 @@
   "account.type.savings": "Tabungan",
   "account.type.debt": "Utang / Pinjaman",
   "account.type.investment": "Investasi",
+  "account.chart.months": "Per bulan",
+  "account.flow.corrected": "Koreksi saldo",
   "account.chart.min": "Min",
   "account.chart.max": "Maks",
   "account.chart.change": "Perubahan",

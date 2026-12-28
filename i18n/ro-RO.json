@@ -465,6 +465,8 @@
   "account.type.savings": "Economii",
   "account.type.debt": "Datorie / Împrumut",
   "account.type.investment": "Investiție",
+  "account.chart.months": "Lună de lună",
+  "account.flow.corrected": "Corecții ale soldului",
   "account.chart.min": "Min",
   "account.chart.max": "Max",
   "account.chart.change": "Schimbare",

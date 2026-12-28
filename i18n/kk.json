@@ -513,6 +513,8 @@
   "account.type.savings": "Жинақ",
   "account.type.debt": "Қарыз / Несие",
   "account.type.investment": "Инвестиция",
+  "account.chart.months": "Айлар бойынша",
+  "account.flow.corrected": "Баланс түзетулері",
   "account.chart.min": "Мин",
   "account.chart.max": "Макс",
   "account.chart.change": "Өзгеріс",

@@ -465,6 +465,8 @@
   "account.type.savings": "Spoření",
   "account.type.debt": "Dluh / Půjčka",
   "account.type.investment": "Investice",
+  "account.chart.months": "Po měsících",
+  "account.flow.corrected": "Opravy zůstatku",
   "account.chart.min": "Min",
   "account.chart.max": "Max",
   "account.chart.change": "Změna",

@@ -465,6 +465,8 @@
   "account.type.savings": "Säästöt",
   "account.type.debt": "Velka / Laina",
   "account.type.investment": "Sijoitus",
+  "account.chart.months": "Kuukausittain",
+  "account.flow.corrected": "Saldon korjaukset",
   "account.chart.min": "Min",
   "account.chart.max": "Maks",
   "account.chart.change": "Muutos",

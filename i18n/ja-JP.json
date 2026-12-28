@@ -514,6 +514,8 @@
   "account.type.savings": "貯金",
   "account.type.debt": "借金 / ローン",
   "account.type.investment": "投資",
+  "account.chart.months": "月ごと",
+  "account.flow.corrected": "残高の修正",
   "account.chart.min": "最低",
   "account.chart.max": "最高",
   "account.chart.change": "変化",

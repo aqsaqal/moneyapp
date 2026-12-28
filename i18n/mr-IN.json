@@ -465,6 +465,8 @@
   "account.type.savings": "बचत",
   "account.type.debt": "कर्ज / ऋण",
   "account.type.investment": "गुंतवणूक",
+  "account.chart.months": "महिन्यानुसार",
+  "account.flow.corrected": "शिल्लक दुरुस्त्या",
   "account.chart.min": "किमान",
   "account.chart.max": "कमाल",
   "account.chart.change": "बदल",

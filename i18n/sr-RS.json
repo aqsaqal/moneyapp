@@ -465,6 +465,8 @@
   "account.type.savings": "Уштеда",
   "account.type.debt": "Дуг / Кредит",
   "account.type.investment": "Улагање",
+  "account.chart.months": "По месецима",
+  "account.flow.corrected": "Исправке стања",
   "account.chart.min": "Мин",
   "account.chart.max": "Макс",
   "account.chart.change": "Промена",

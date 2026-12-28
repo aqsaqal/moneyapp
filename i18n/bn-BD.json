@@ -465,6 +465,8 @@
   "account.type.savings": "সঞ্চয়",
   "account.type.debt": "ঋণ / লোন",
   "account.type.investment": "বিনিয়োগ",
+  "account.chart.months": "মাস অনুযায়ী",
+  "account.flow.corrected": "ব্যালেন্স সংশোধন",
   "account.chart.min": "সর্বনিম্ন",
   "account.chart.max": "সর্বোচ্চ",
   "account.chart.change": "পরিবর্তন",

@@ -514,6 +514,8 @@
   "account.type.savings": "Sparkonto",
   "account.type.debt": "Schulden / Kredit",
   "account.type.investment": "Investition",
+  "account.chart.months": "Monat für Monat",
+  "account.flow.corrected": "Saldokorrekturen",
   "account.chart.min": "Min",
   "account.chart.max": "Max",
   "account.chart.change": "Veränderung",

@@ -465,6 +465,8 @@
   "account.type.savings": "Risparmi",
   "account.type.debt": "Debito / Prestito",
   "account.type.investment": "Investimento",
+  "account.chart.months": "Mese per mese",
+  "account.flow.corrected": "Correzioni del saldo",
   "account.chart.min": "Min",
   "account.chart.max": "Max",
   "account.chart.change": "Variazione",

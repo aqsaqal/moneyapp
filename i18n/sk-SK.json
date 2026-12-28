@@ -465,6 +465,8 @@
   "account.type.savings": "Sporenie",
   "account.type.debt": "Dlh / Pôžička",
   "account.type.investment": "Investícia",
+  "account.chart.months": "Po mesiacoch",
+  "account.flow.corrected": "Opravy zostatku",
   "account.chart.min": "Min",
   "account.chart.max": "Max",
   "account.chart.change": "Zmena",

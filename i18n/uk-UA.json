@@ -465,6 +465,8 @@
   "account.type.savings": "Заощадження",
   "account.type.debt": "Борг / Позика",
   "account.type.investment": "Інвестиція",
+  "account.chart.months": "За місяцями",
+  "account.flow.corrected": "Коригування балансу",
   "account.chart.min": "Мін",
   "account.chart.max": "Макс",
   "account.chart.change": "Зміна",

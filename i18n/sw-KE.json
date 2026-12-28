@@ -465,6 +465,8 @@
   "account.type.savings": "Akiba",
   "account.type.debt": "Deni / Mkopo",
   "account.type.investment": "Uwekezaji",
+  "account.chart.months": "Mwezi kwa mwezi",
+  "account.flow.corrected": "Marekebisho ya salio",
   "account.chart.min": "Min",
   "account.chart.max": "Max",
   "account.chart.change": "Mabadiliko",

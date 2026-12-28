@@ -464,6 +464,8 @@
   "account.type.savings": "Simpanan",
   "account.type.debt": "Hutang / Pinjaman",
   "account.type.investment": "Pelaburan",
+  "account.chart.months": "Mengikut bulan",
+  "account.flow.corrected": "Pembetulan baki",
   "account.chart.min": "Min",
   "account.chart.max": "Maks",
   "account.chart.change": "Perubahan",

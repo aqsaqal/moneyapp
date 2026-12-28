@@ -3,11 +3,11 @@
 
 import type { Transaction } from '@/utils/db/schema';
 
-type Tx = Pick<Transaction, 'type' | 'amount' | 'toAmount' | 'accountId' | 'toAccountId' | 'category' | 'applied' | 'date'>;
+export type AccountTx = Pick<Transaction, 'type' | 'amount' | 'toAmount' | 'accountId' | 'toAccountId' | 'category' | 'applied' | 'date'>;
 
 /** Which way a transfer runs, seen from one account. Undefined for
  *  anything that is not a transfer of that account. */
-export function transferSide(tx: Pick<Tx, 'type' | 'accountId' | 'toAccountId'>, accountId: string | null | undefined): 'in' | 'out' | undefined {
+export function transferSide(tx: Pick<AccountTx, 'type' | 'accountId' | 'toAccountId'>, accountId: string | null | undefined): 'in' | 'out' | undefined {
   if (tx.type !== 'transfer' || !accountId) return undefined;
   if (tx.accountId === accountId) return 'out';
   return tx.toAccountId === accountId ? 'in' : undefined;
@@ -17,7 +17,7 @@ export interface AccountFlow { income: number; expense: number; in: number; out:
 
 /** What one account took in and paid out, in its own currency. Scheduled
  *  entries have not happened yet; balance corrections are neither. */
-export function accountFlow(txns: Tx[], accountId: string): AccountFlow {
+export function accountFlow(txns: AccountTx[], accountId: string): AccountFlow {
   const f: AccountFlow = { income: 0, expense: 0, in: 0, out: 0 };
   for (const tx of txns) {
     if (tx.applied === 0 || tx.category === 'adjustment') continue;
@@ -33,11 +33,11 @@ export function accountFlow(txns: Tx[], accountId: string): AccountFlow {
 
 export interface TransferRoute { key: string; from: string; to: string; total: number }
 
-export const routeKey = (tx: Pick<Tx, 'accountId' | 'toAccountId'>): string => `${tx.accountId ?? ''}>${tx.toAccountId ?? ''}`;
+export const routeKey = (tx: Pick<AccountTx, 'accountId' | 'toAccountId'>): string => `${tx.accountId ?? ''}>${tx.toAccountId ?? ''}`;
 
 /** Transfers added up per from → to pair, largest first. `value` turns one
  *  into the display currency. */
-export function transferRoutes<T extends Tx>(txns: T[], value: (tx: T) => number): TransferRoute[] {
+export function transferRoutes<T extends AccountTx>(txns: T[], value: (tx: T) => number): TransferRoute[] {
   const m = new Map<string, TransferRoute>();
   for (const tx of txns) {
     if (tx.type !== 'transfer') continue;

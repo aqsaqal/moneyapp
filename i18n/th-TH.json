@@ -465,6 +465,8 @@
   "account.type.savings": "เงินออม",
   "account.type.debt": "หนี้ / เงินกู้",
   "account.type.investment": "การลงทุน",
+  "account.chart.months": "รายเดือน",
+  "account.flow.corrected": "การแก้ไขยอดคงเหลือ",
   "account.chart.min": "ต่ำสุด",
   "account.chart.max": "สูงสุด",
   "account.chart.change": "การเปลี่ยนแปลง",

@@ -465,6 +465,8 @@
   "account.type.savings": "Αποταμίευση",
   "account.type.debt": "Χρέος / Δάνειο",
   "account.type.investment": "Επένδυση",
+  "account.chart.months": "Ανά μήνα",
+  "account.flow.corrected": "Διορθώσεις υπολοίπου",
   "account.chart.min": "Ελάχ.",
   "account.chart.max": "Μέγ.",
   "account.chart.change": "Μεταβολή",

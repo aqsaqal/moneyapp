@@ -465,6 +465,8 @@
   "account.type.savings": "Spaargeld",
   "account.type.debt": "Schuld / Lening",
   "account.type.investment": "Investering",
+  "account.chart.months": "Maand voor maand",
+  "account.flow.corrected": "Saldocorrecties",
   "account.chart.min": "Min",
   "account.chart.max": "Max",
   "account.chart.change": "Verandering",

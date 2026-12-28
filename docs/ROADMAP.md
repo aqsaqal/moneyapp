@@ -699,6 +699,15 @@ Planned as 1.6.4; Saken made it 2.0 on 2026-12-28.
   tiles only. Both sides are equally high, the periods sit beside the switch
   (below it where words are long). Seen on the iPhone simulator (light, dark
   and hidden, Greek, Swahili, Arabic) and on the S26 (dark, hidden).
+- [x] Account balance, new full page and calmer small chart (drawing agreed by
+  Saken 2026-12-28): every day's balance instead of one a week (lowest and
+  highest were wrong), dates, a zero line, a finger on the chart shows that
+  day, month by month with what came in and went out. Opens with the period
+  picked on the account page. "Since" on the account page is the real first
+  entry, not the oldest of the 50 loaded. Drawn with SVG: the chart library
+  sometimes stayed empty on the S26. Seen on the iPhone simulator (light,
+  Greek in dark, Arabic, hidden, debt, euro, no entries) and the S26 (dark,
+  hidden, 8 of 8 openings drawn).
 - [ ] Release work, last, when Saken says so.
 
 ## Later

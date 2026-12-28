@@ -548,6 +548,8 @@
   "settings.fabAction.label": "Swap FAB tap and long-press",
   "settings.fabAction.bodyOff": "Tap → Smart Add · long-press → Category grid",
   "settings.fabAction.bodyOn": "Tap → Category grid · long-press → Smart Add",
+  "account.chart.months": "Month by month",
+  "account.flow.corrected": "Balance corrections",
   "account.chart.min": "Min",
   "account.chart.max": "Max",
   "account.chart.change": "Change",

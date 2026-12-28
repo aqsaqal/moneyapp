@@ -540,6 +540,8 @@
   "settings.fabAction.label": "FAB ٹیپ اور لانگ پریس بدلیں",
   "settings.fabAction.bodyOff": "ٹیپ ← اسمارٹ ایڈ · لانگ پریس ← کیٹیگری گرڈ",
   "settings.fabAction.bodyOn": "ٹیپ ← کیٹیگری گرڈ · لانگ پریس ← اسمارٹ ایڈ",
+  "account.chart.months": "ماہ بہ ماہ",
+  "account.flow.corrected": "بیلنس کی درستیاں",
   "account.chart.min": "کم سے کم",
   "account.chart.max": "زیادہ سے زیادہ",
   "account.chart.change": "تبدیلی",

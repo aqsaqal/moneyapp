@@ -465,6 +465,8 @@
   "account.type.savings": "Santaupos",
   "account.type.debt": "Skola / Paskola",
   "account.type.investment": "Investicija",
+  "account.chart.months": "Pagal mėnesius",
+  "account.flow.corrected": "Likučio pataisymai",
   "account.chart.min": "Min",
   "account.chart.max": "Maks",
   "account.chart.change": "Pokytis",

@@ -465,6 +465,8 @@
   "account.type.savings": "बचत",
   "account.type.debt": "ऋण / उधार",
   "account.type.investment": "निवेश",
+  "account.chart.months": "महीनेवार",
+  "account.flow.corrected": "बैलेंस सुधार",
   "account.chart.min": "न्यूनतम",
   "account.chart.max": "अधिकतम",
   "account.chart.change": "बदलाव",

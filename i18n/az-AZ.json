@@ -465,6 +465,8 @@
   "account.type.savings": "Yığım",
   "account.type.debt": "Borc / Kredit",
   "account.type.investment": "İnvestisiya",
+  "account.chart.months": "Aylar üzrə",
+  "account.flow.corrected": "Balans düzəlişləri",
   "account.chart.min": "Min",
   "account.chart.max": "Maks",
   "account.chart.change": "Dəyişiklik",

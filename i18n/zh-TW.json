@@ -465,6 +465,8 @@
   "account.type.savings": "儲蓄",
   "account.type.debt": "債務 / 貸款",
   "account.type.investment": "投資",
+  "account.chart.months": "逐月明細",
+  "account.flow.corrected": "餘額更正",
   "account.chart.min": "最低",
   "account.chart.max": "最高",
   "account.chart.change": "變化",

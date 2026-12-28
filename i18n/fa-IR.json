@@ -465,6 +465,8 @@
   "account.type.savings": "پس‌انداز",
   "account.type.debt": "بدهی / وام",
   "account.type.investment": "سرمایه‌گذاری",
+  "account.chart.months": "ماه به ماه",
+  "account.flow.corrected": "اصلاح موجودی",
   "account.chart.min": "حداقل",
   "account.chart.max": "حداکثر",
   "account.chart.change": "تغییر",

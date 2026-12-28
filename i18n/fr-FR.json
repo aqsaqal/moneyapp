@@ -514,6 +514,8 @@
   "account.type.savings": "Épargne",
   "account.type.debt": "Dette / Prêt",
   "account.type.investment": "Investissement",
+  "account.chart.months": "Mois par mois",
+  "account.flow.corrected": "Corrections du solde",
   "account.chart.min": "Min",
   "account.chart.max": "Max",
   "account.chart.change": "Variation",

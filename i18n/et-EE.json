@@ -465,6 +465,8 @@
   "account.type.savings": "Säästud",
   "account.type.debt": "Võlg / Laen",
   "account.type.investment": "Investeering",
+  "account.chart.months": "Kuude kaupa",
+  "account.flow.corrected": "Saldo parandused",
   "account.chart.min": "Min",
   "account.chart.max": "Maks",
   "account.chart.change": "Muutus",

@@ -13,7 +13,7 @@ import { formatMonthYear } from '@/utils/format';
 import { getLocale } from '@/utils/i18n';
 import { dateText } from '@/utils/intlLocale';
 
-export type Period = 3 | 6 | 12 | 96; // 96 = 8 years, our "All"
+export type Period = 1 | 3 | 6 | 12 | 96; // 96 = 8 years, our "All"
 
 // The same choices as the Accounts card, so a page opens on the one picked there.
 export const PERIODS: { value: Period; labelKey: string }[] = [
@@ -23,8 +23,11 @@ export const PERIODS: { value: Period; labelKey: string }[] = [
   { value: 96, labelKey: 'netWorth.period.all' },
 ];
 
+/** One account's balance is worth a look over a single month, too. */
+export const ACCOUNT_PERIODS: typeof PERIODS = [{ value: 1, labelKey: 'netWorth.period.1m' }, ...PERIODS];
+
 /** The period handed over in the route, else six months. */
-export const periodFrom = (param?: string): Period => PERIODS.find((p) => String(p.value) === param)?.value ?? 6;
+export const periodFrom = (param?: string, periods = PERIODS): Period => periods.find((p) => String(p.value) === param)?.value ?? 6;
 
 const BAR_ZONE = 76;
 const MIN_COL = 32;
@@ -32,10 +35,11 @@ const MIN_COL = 32;
 /** First day of a YYYY-MM month. */
 export const firstOf = (key: string) => { const [y, m] = key.split('-').map(Number); return new Date(y, m - 1, 1); };
 
-export function MonthPage({ title, period, onPeriod, empty, children }: {
+export function MonthPage({ title, period, onPeriod, periods = PERIODS, empty, children }: {
   title: string;
   period: Period;
   onPeriod: (p: Period) => void;
+  periods?: typeof PERIODS;
   /** Shown instead of the content while there is nothing to draw. */
   empty?: string;
   children?: React.ReactNode;
@@ -53,7 +57,7 @@ export function MonthPage({ title, period, onPeriod, empty, children }: {
         <View style={{ width: 22 }} />
       </View>
       <View style={styles.periodRow}>
-        {PERIODS.map((p) => {
+        {periods.map((p) => {
           const active = p.value === period;
           return (
             <Pressable

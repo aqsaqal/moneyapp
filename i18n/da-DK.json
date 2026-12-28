@@ -465,6 +465,8 @@
   "account.type.savings": "Opsparing",
   "account.type.debt": "Gæld / Lån",
   "account.type.investment": "Investering",
+  "account.chart.months": "Måned for måned",
+  "account.flow.corrected": "Saldorettelser",
   "account.chart.min": "Min",
   "account.chart.max": "Maks",
   "account.chart.change": "Ændring",

@@ -465,6 +465,8 @@
   "account.type.savings": "Kursime",
   "account.type.debt": "Borxh / Hua",
   "account.type.investment": "Investim",
+  "account.chart.months": "Muaj pas muaji",
+  "account.flow.corrected": "Korrigjime të bilancit",
   "account.chart.min": "Min",
   "account.chart.max": "Maks",
   "account.chart.change": "Ndryshim",

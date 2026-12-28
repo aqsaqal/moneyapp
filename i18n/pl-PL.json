@@ -465,6 +465,8 @@
   "account.type.savings": "Oszczędności",
   "account.type.debt": "Dług / Pożyczka",
   "account.type.investment": "Inwestycja",
+  "account.chart.months": "Miesiąc po miesiącu",
+  "account.flow.corrected": "Korekty salda",
   "account.chart.min": "Min",
   "account.chart.max": "Maks",
   "account.chart.change": "Zmiana",

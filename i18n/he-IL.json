@@ -465,6 +465,8 @@
   "account.type.savings": "חיסכון",
   "account.type.debt": "חוב / הלוואה",
   "account.type.investment": "השקעה",
+  "account.chart.months": "לפי חודשים",
+  "account.flow.corrected": "תיקוני יתרה",
   "account.chart.min": "מינ׳",
   "account.chart.max": "מקס׳",
   "account.chart.change": "שינוי",

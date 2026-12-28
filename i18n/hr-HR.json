@@ -465,6 +465,8 @@
   "account.type.savings": "Štednja",
   "account.type.debt": "Dug / Kredit",
   "account.type.investment": "Ulaganje",
+  "account.chart.months": "Po mjesecima",
+  "account.flow.corrected": "Ispravci stanja",
   "account.chart.min": "Min",
   "account.chart.max": "Maks",
   "account.chart.change": "Promjena",

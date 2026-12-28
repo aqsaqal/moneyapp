@@ -514,6 +514,8 @@
   "account.type.savings": "储蓄",
   "account.type.debt": "债务 / 贷款",
   "account.type.investment": "投资",
+  "account.chart.months": "逐月明细",
+  "account.flow.corrected": "余额更正",
   "account.chart.min": "最低",
   "account.chart.max": "最高",
   "account.chart.change": "变化",

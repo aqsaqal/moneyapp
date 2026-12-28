@@ -465,6 +465,8 @@
   "account.type.savings": "Prihranki",
   "account.type.debt": "Dolg / Posojilo",
   "account.type.investment": "Naložba",
+  "account.chart.months": "Po mesecih",
+  "account.flow.corrected": "Popravki stanja",
   "account.chart.min": "Min",
   "account.chart.max": "Maks",
   "account.chart.change": "Sprememba",

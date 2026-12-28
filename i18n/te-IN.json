@@ -465,6 +465,8 @@
   "account.type.savings": "పొదుపు",
   "account.type.debt": "రుణం / లోన్",
   "account.type.investment": "పెట్టుబడి",
+  "account.chart.months": "నెలవారీగా",
+  "account.flow.corrected": "బ్యాలెన్స్ సవరణలు",
   "account.chart.min": "కనిష్ఠ",
   "account.chart.max": "గరిష్ఠ",
   "account.chart.change": "మార్పు",

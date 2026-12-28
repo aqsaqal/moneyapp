@@ -465,6 +465,8 @@
   "account.type.savings": "Ipon",
   "account.type.debt": "Utang / Loan",
   "account.type.investment": "Pamumuhunan",
+  "account.chart.months": "Buwan-buwan",
+  "account.flow.corrected": "Mga pagtatama ng balanse",
   "account.chart.min": "Min",
   "account.chart.max": "Maks",
   "account.chart.change": "Pagbabago",

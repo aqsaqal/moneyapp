@@ -465,6 +465,8 @@
   "account.type.savings": "சேமிப்பு",
   "account.type.debt": "கடன் / லோன்",
   "account.type.investment": "முதலீடு",
+  "account.chart.months": "மாத வாரியாக",
+  "account.flow.corrected": "இருப்புத் திருத்தங்கள்",
   "account.chart.min": "குறை",
   "account.chart.max": "அதிக",
   "account.chart.change": "மாற்றம்",

@@ -514,6 +514,8 @@
   "account.type.savings": "저축",
   "account.type.debt": "부채 / 대출",
   "account.type.investment": "투자",
+  "account.chart.months": "월별",
+  "account.flow.corrected": "잔액 수정",
   "account.chart.min": "최저",
   "account.chart.max": "최고",
   "account.chart.change": "변동",
