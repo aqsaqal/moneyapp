@@ -359,6 +359,18 @@ English is the source; everything else is generated from it.
   a contact sheet of every language before uploading. (5) An Android build
   leaves about 3.5 GB in `android/app/build`; keep the bundle and
   `mapping.txt`, then it can go before the iOS archive.
+- When only one picture changed (2.0, 2026-12-28): `ONLY=accounts` for the
+  capture and compose scripts, `REUSED` in `play-shots.js` for the rest, and
+  `{"locales":[...],"only":"accounts"}` as the to-do list of `asc-shots.js`,
+  which swaps that picture in its old place (five locales fit in one run).
+- A browser run longer than 120 seconds moves to the background and goes on.
+  Never start a second one on the same page: they overwrite each other. Two
+  or three Play languages per run, then read every language back.
+- After renaming a withdrawn App Store version its old build stays attached:
+  attach the new one, then check which build the version holds.
+- New-user check without a second native build: copy the simulator app, put
+  the archive's `main.jsbundle` and `assets` in it, sign it ad hoc and
+  install it fresh. Valid only when the native code is the same.
 - No "no ads" or "free" in Play's short description: Play treats them as
   price or promotion words and may not promote the app. The note on the
   page only goes away after saving and reloading.

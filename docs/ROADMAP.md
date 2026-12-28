@@ -3,13 +3,17 @@
 Living document. Dates are when a decision was made, not promises.
 Last updated 2026-12-28.
 
-## Status — 1.6.3
+## Status — 2.0 in release
 
+- Flow 2.0 (Android version code 13) has been with the internal testers since
+  2026-12-28; the production release (100%) and the new listings were sent to
+  Google the same day and go live by themselves on approval. For the App
+  Store 2.0 (iOS build 15) is prepared, with texts, pictures and review
+  notes; Saken submits it. The code of that iOS build was tapped through on
+  the simulator as a new user, minified; not on a real iPhone.
 - Flow 1.6.3 (Android version code 12) is live on Google Play, as reported by
-  Saken on 2026-12-28. iOS build 14 was submitted the same day, waits for
-  review and goes live by itself on approval. That exact iOS build was not
-  run on a device; its code was run on the simulator on 2026-12-28, the
-  transfer screens also in production mode (minified).
+  Saken on 2026-12-28. On the App Store Saken withdrew it (iOS build 14) the
+  same day for 2.0; it never reached users there.
 - Flow 1.6.2 (Android version code 11) is live on Google Play since
   2026-12-27, with new pictures in 14 languages. On the App Store Saken
   withdrew it (iOS build 13) on 2026-12-28 for 1.6.3; it never reached users
@@ -18,8 +22,8 @@ Last updated 2026-12-28.
   stores when Saken withdrew it on 2026-12-27 for 1.6.2. It never reached
   users.
 - Flow 1.6 (Android version code 8) was live on Google Play before it. On the
-  App Store 1.5 to 1.6.2 were never released: it goes from 1.4 straight to
-  1.6.3, and What's New there covers them all.
+  App Store 1.5 to 1.6.3 were never released: it goes from 1.4 straight to
+  2.0, and What's New there covers them all.
 - Flow 1.4 (iOS build 6, Android version code 6) went live on both stores,
   as reported by Saken on 2026-12-10. The live builds were not opened to
   confirm, at their request.
@@ -718,7 +722,8 @@ Planned as 1.6.4; Saken made it 2.0 on 2026-12-28.
   another is picked (Saken, 2026-12-28).
 - [ ] Release work, started 2026-12-28: Google Play first, then the App Store
   (Saken withdrew 1.6.3 there for 2.0). Android code 13, iOS build 15. Store
-  picture 7 shows Cash flow; the other seven are those of 1.6.2.
+  picture 7 shows Cash flow; the other seven are those of 1.6.2. Sent to
+  Google 2026-12-28; the App Store version is ready for Saken to submit.
 
 ## Later
 
