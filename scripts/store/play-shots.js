@@ -34,9 +34,9 @@ async (page) => {
     const box = n => page.locator('[role=checkbox][aria-label="'+n+'"]:visible').first();
     const clear = async () => { for (let i=0;i<20;i++) { const rm = page.locator('button:visible[aria-label^="Remove '+l+'-phone"]'); if (await rm.count()===0) break; await rm.first().click(); await page.waitForTimeout(600); } };
     // The library shows only the newest pictures; sending a known file again brings it up, not a copy.
-    let missing = 0; for (const n of names) missing += await box(n).count() ? 0 : 1;
-    if (missing) {
-      await page.locator('input[type=file]').first().setInputFiles(files.map(n=>'/Users/admin/dev/projects/moneyapp/.playwright-mcp/up/'+l+'/'+n));
+    const missing = []; for (const n of names) if (!await box(n).count()) missing.push(n);
+    if (missing.length) {
+      await page.locator('input[type=file]').first().setInputFiles(missing.map(n=>'/Users/admin/dev/projects/moneyapp/.playwright-mcp/up/'+l+'/'+n));
       for (let i=0;i<40;i++) { await page.waitForTimeout(1500); let ok = 0; for (const n of names) ok += await box(n).count() ? 1 : 0; if (ok === 8) break; }
       await page.waitForTimeout(3000);
     }
